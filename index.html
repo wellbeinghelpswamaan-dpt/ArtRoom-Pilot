@@ -491,11 +491,8 @@
     updateActivityBadge();
   }
 
-  // UPDATED: Added Blank Canvas option to Coloring and Mandala
   function renderTemplates(){
     const grid=document.getElementById('template-grid'); grid.innerHTML='';
-    
-    // Helper to create the Blank Canvas card
     const createBlankCard = () => {
       const c=document.createElement('div'); 
       c.className='template-card'+(state.template==='blank'?' active':''); 
@@ -515,14 +512,14 @@
     };
 
     if(state.activity==='mandala'){
-      createBlankCard(); // Add blank first
+      createBlankCard();
       ['easy','medium','complex'].forEach(level=>{
         if(!mandalaTemplates[level])return;
         const h=document.createElement('div'); h.style.gridColumn='1/-1'; h.style.fontWeight='600'; h.style.fontSize='.8rem'; h.style.color='var(--accent)'; h.textContent=level[0].toUpperCase()+level.slice(1); grid.appendChild(h);
         mandalaTemplates[level].forEach(t=>{ const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); broadcastSetup(); }; grid.appendChild(c); });
       });
     } else if(state.activity==='coloring'){
-      createBlankCard(); // Add blank first
+      createBlankCard();
       coloringTemplates.forEach(t=>{ const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); broadcastSetup(); }; grid.appendChild(c); });
     } else {
       const c=document.createElement('div'); c.className='template-card active'; c.innerHTML='<div style="color:var(--text-muted);font-size:.8rem;">Blank</div>'; c.onclick=()=>{ state.template='blank'; state.currentTemplateSource=null; templateOverlay.innerHTML=''; rasterizeTemplate(null); broadcastSetup(); }; grid.appendChild(c);
@@ -624,7 +621,64 @@
   function undoAction(){ if(state.history.length>1){ state.history.pop(); if(state.shapes.length)state.shapes.pop(); state.selectedShape=null; const img=new Image(); img.src=state.history[state.history.length-1]; img.onload=()=>{ strokesCtx.clearRect(0,0,strokesCanvas.width,strokesCanvas.height); strokesCtx.drawImage(img,0,0); redrawAll(); broadcastCanvas(); }; } }
   function clearCanvas(){ strokesCtx.fillStyle='#FFFFFF'; strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height); state.shapes=[]; state.selectedShape=null; redrawAll(); saveState(); broadcastCanvas(); }
   function downloadCanvas(){ const l=document.createElement('a'); l.download=`artroom-${state.sessionCode||'art'}.png`; l.href=getCompositeCanvas().toDataURL('image/png'); l.click(); }
-  function floodFill(sx,sy,fillColor){ const id=strokesCtx.getImageData(0,0,strokesCanvas.width,strokesCanvas.height); const td=templateCtx.getImageData(0,0,templateCanvas.width,templateCanvas.height); const d=id.data, t=td.data, W=strokesCanvas.width, H=strokesCanvas.height; const sp=(sy*W+sx)*4; const tgt=[d[sp],d[sp+1],d[sp+2]]; const f=hexToRgb(fillColor); if(tgt[0]===f.r&&tgt[1]===f.g&&tgt[2]===f.b)return; const stack=[[sx,sy]]; const vis=new Uint8Array(W*H); while(stack.length){ const [x,y]=stack.pop(); if(x<0||x>=W||y<0||y>=H)continue; const idx=y*W+x; if(vis[idx])continue; const ti=idx*4; const alpha = t[ti+3]; if (alpha > 50) { const lum = 0.299*t[ti] + 0.587*t[ti+1] + 0.114*t[ti+2]; if (lum < 128) continue; } const pos=idx*4; if(Math.abs(d[pos]-tgt[0])>15||Math.abs(d[pos+1]-tgt[1])>15||Math.abs(d[pos+2]-tgt[2])>15)continue; d[pos]=f.r; d[pos+1]=f.g; d[pos+2]=f.b; d[pos+3]=255; vis[idx]=1; stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]); } strokesCtx.putImageData(id,0,0); redrawAll(); }
+  
+  // FIXED: Flood fill now checks the main visible canvas (which includes shapes) for boundaries
+  function floodFill(sx,sy,fillColor){ 
+    // 1. Get data from the MAIN visible canvas (contains strokes + shapes)
+    const mainId = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const mainData = mainId.data;
+    
+    // 2. Get data from template canvas (contains template outlines)
+    const td = templateCtx.getImageData(0, 0, templateCanvas.width, templateCanvas.height);
+    const t = td.data;
+    
+    const W = canvas.width, H = canvas.height;
+    const sp = (sy * W + sx) * 4;
+    
+    // Target color is what's currently visible on the main canvas at the click point
+    const tgt = [mainData[sp], mainData[sp+1], mainData[sp+2]];
+    const f = hexToRgb(fillColor);
+    
+    if (tgt[0]===f.r && tgt[1]===f.g && tgt[2]===f.b) return;
+    
+    // We write the fill to the strokes layer
+    const strokesId = strokesCtx.getImageData(0, 0, W, H);
+    const d = strokesId.data;
+    
+    const stack = [[sx, sy]];
+    const vis = new Uint8Array(W * H);
+    
+    while (stack.length) {
+      const [x, y] = stack.pop();
+      if (x < 0 || x >= W || y < 0 || y >= H) continue;
+      const idx = y * W + x;
+      if (vis[idx]) continue;
+      const pos = idx * 4;
+      
+      // BOUNDARY CHECK 1: Template lines
+      const alpha = t[pos+3];
+      if (alpha > 50) {
+        const lum = 0.299*t[pos] + 0.587*t[pos+1] + 0.114*t[pos+2];
+        if (lum < 128) continue;
+      }
+      
+      // BOUNDARY CHECK 2: Visible pixels on main canvas (Shapes & Strokes)
+      if (Math.abs(mainData[pos] - tgt[0]) > 15 || 
+          Math.abs(mainData[pos+1] - tgt[1]) > 15 || 
+          Math.abs(mainData[pos+2] - tgt[2]) > 15) {
+        continue; 
+      }
+      
+      // Fill the strokes layer
+      d[pos] = f.r; d[pos+1] = f.g; d[pos+2] = f.b; d[pos+3] = 255;
+      vis[idx] = 1;
+      stack.push([x+1,y], [x-1,y], [x,y+1], [x,y-1]);
+    }
+    
+    strokesCtx.putImageData(strokesId, 0, 0);
+    redrawAll();
+  }
+
   function clearTemplate(){ state.currentTemplateSource=null; state.template=null; state.templateReady=false; templateOverlay.innerHTML=''; templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height); document.querySelectorAll('.template-card').forEach(c=>c.classList.remove('active')); broadcastSetup(); redrawAll(); }
 
   canvas.addEventListener('mousedown',startDraw); canvas.addEventListener('mousemove',draw); canvas.addEventListener('mouseup',stopDraw); canvas.addEventListener('mouseleave',stopDraw);
