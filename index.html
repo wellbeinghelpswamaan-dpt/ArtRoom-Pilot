@@ -19,7 +19,6 @@
     height: 100vh; display: flex; flex-direction: column; overflow: hidden;
   }
   
-  /* Auth & Session Screens */
   #auth-screen {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: var(--bg-main); z-index: 2000;
@@ -41,8 +40,16 @@
   .auth-box button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
   .auth-box .toggle-link { color: var(--accent); cursor: pointer; font-size: 0.9rem; text-decoration: underline; }
   .error-msg { color: #c0392b; font-size: 0.9rem; margin-bottom: 12px; display: none; }
+  .success-msg { color: #27ae60; font-size: 0.9rem; margin-bottom: 12px; display: none; }
+  
+  .connection-status {
+    position: fixed; bottom: 10px; right: 10px; padding: 6px 12px;
+    border-radius: 4px; font-size: 0.8rem; z-index: 9999;
+  }
+  .connection-status.ok { background: #d4edda; color: #155724; }
+  .connection-status.error { background: #f8d7da; color: #721c24; }
+  .connection-status.loading { background: #fff3cd; color: #856404; }
 
-  /* Main Layout */
   header {
     background: var(--bg-panel); border-bottom: 1px solid var(--border);
     padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; z-index: 10;
@@ -53,7 +60,6 @@
   
   main { flex: 1; display: flex; overflow: hidden; }
   
-  /* Host Sidebar */
   #host-sidebar {
     width: 300px; background: var(--bg-panel); border-right: 1px solid var(--border);
     padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px;
@@ -64,12 +70,7 @@
     color: var(--text-muted); margin-bottom: 12px;
   }
   
-  /* Grid View for Thumbnails */
-  .guest-grid { 
-    display: grid; 
-    grid-template-columns: 1fr 1fr; 
-    gap: 12px; 
-  }
+  .guest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .guest-thumb {
     border: 2px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer;
     transition: all 0.2s; background: var(--bg-main);
@@ -77,8 +78,7 @@
   .guest-thumb:hover, .guest-thumb.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); }
   .guest-thumb img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: white; }
   .guest-thumb .guest-name {
-    padding: 6px; font-size: 0.8rem; font-weight: 600; text-align: center;
-    color: var(--text-main);
+    padding: 6px; font-size: 0.8rem; font-weight: 600; text-align: center; color: var(--text-main);
   }
   
   .template-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
@@ -97,7 +97,6 @@
   }
   .upload-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* Workspace */
   #workspace { flex: 1; display: flex; flex-direction: column; background: var(--bg-main); }
   #toolbar {
     background: var(--bg-panel); border-bottom: 1px solid var(--border);
@@ -140,17 +139,18 @@
 </head>
 <body>
 
-<!-- Auth Screen -->
+<div id="connection-status" class="connection-status loading">Connecting to database...</div>
+
 <div id="auth-screen">
   <div class="auth-box">
     <h2>🎨 Art Room</h2>
     
-    <!-- Host Login -->
     <div id="host-login-form">
       <h3 style="margin-bottom:16px; font-size:1.1rem;">Host Login</h3>
       <input type="email" id="host-email" placeholder="Email address">
       <input type="password" id="host-password" placeholder="Password">
       <div class="error-msg" id="host-error"></div>
+      <div class="success-msg" id="host-success"></div>
       <button onclick="handleHostLogin()">Log In</button>
       <button class="secondary" onclick="handleHostSignup()">Create Host Account</button>
       <p style="margin-top:16px; font-size:0.9rem;">
@@ -158,14 +158,13 @@
       </p>
     </div>
 
-    <!-- Guest Join -->
     <div id="guest-join-form" class="hidden">
       <h3 style="margin-bottom:16px; font-size:1.1rem;">Join Session</h3>
       <input type="text" id="guest-name" placeholder="Your Name">
       <input type="email" id="guest-email" placeholder="Your Email">
       <input type="text" id="session-code-input" placeholder="Session Code (e.g., ART-1234)" style="text-transform:uppercase;">
       <div class="error-msg" id="guest-error"></div>
-      <button onclick="handleGuestJoin()">Join Session Immediately</button>
+      <button onclick="handleGuestJoin()">Join Session</button>
       <p style="margin-top:16px; font-size:0.9rem;">
         Are you a therapist? <span class="toggle-link" onclick="showHostLogin()">Log In as Host</span>
       </p>
@@ -173,7 +172,6 @@
   </div>
 </div>
 
-<!-- Main App (Hidden until auth) -->
 <header id="app-header" class="hidden">
   <h1>🎨 Art Room</h1>
   <div class="session-info">
@@ -184,7 +182,6 @@
 </header>
 
 <main id="app-main" class="hidden">
-  <!-- Host Sidebar -->
   <aside id="host-sidebar" class="hidden">
     <div class="sidebar-section">
       <h3>Session Control</h3>
@@ -205,7 +202,6 @@
     </div>
   </aside>
 
-  <!-- Workspace -->
   <section id="workspace">
     <div id="toolbar">
       <div class="tool-group">
@@ -244,7 +240,25 @@
   // ==========================================
   const SUPABASE_URL = 'https://onvierszfarwsxcwskbf.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ooU0_7hf0mIQdAe5eBDQFQ_X5MX-m_9';
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  
+  let supabase;
+  try {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    console.log('✅ Supabase client created successfully');
+    updateConnectionStatus('ok', 'Connected to database');
+  } catch (err) {
+    console.error('❌ Failed to create Supabase client:', err);
+    updateConnectionStatus('error', 'Database connection failed');
+  }
+
+  function updateConnectionStatus(type, message) {
+    const el = document.getElementById('connection-status');
+    el.className = `connection-status ${type}`;
+    el.textContent = message;
+    if (type === 'ok') {
+      setTimeout(() => el.style.display = 'none', 3000);
+    }
+  }
 
   // ==========================================
   // 2. STATE MANAGEMENT
@@ -275,55 +289,165 @@
   // 3. AUTH & SESSION LOGIC
   // ==========================================
   function showGuestJoin() {
-    document.getElementById('host-login-form').classList.add('hidden');
-    document.getElementById('guest-join-form').classList.remove('hidden');
+    document.getElementById('host-login-form').classList.remove('hidden');
+    document.getElementById('guest-join-form').classList.add('hidden');
+    clearMessages();
   }
 
   function showHostLogin() {
     document.getElementById('guest-join-form').classList.add('hidden');
     document.getElementById('host-login-form').classList.remove('hidden');
+    clearMessages();
+  }
+
+  function clearMessages() {
+    document.querySelectorAll('.error-msg, .success-msg').forEach(el => {
+      el.style.display = 'none';
+      el.textContent = '';
+    });
   }
 
   async function handleHostSignup() {
-    const email = document.getElementById('host-email').value;
+    clearMessages();
+    const email = document.getElementById('host-email').value.trim();
     const password = document.getElementById('host-password').value;
-    if (!email || !password) return showError('host-error', 'Please fill all fields');
+    
+    if (!email || !password) {
+      return showError('host-error', 'Please fill in both email and password');
+    }
+    
+    if (password.length < 6) {
+      return showError('host-error', 'Password must be at least 6 characters');
+    }
 
-    const { data, error } = await supabase.auth.signUp({ email, password });
-    if (error) return showError('host-error', error.message);
+    console.log('📝 Attempting signup for:', email);
+    updateConnectionStatus('loading', 'Creating account...');
 
-    await supabase.from('profiles').insert({ email, role: 'host', subscription_tier: 'free' });
-    showError('host-error', 'Account created! Please log in.', '#2ECC71');
+    try {
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      
+      if (error) {
+        console.error('❌ Signup error:', error);
+        updateConnectionStatus('error', 'Signup failed');
+        return showError('host-error', 'Signup failed: ' + error.message);
+      }
+
+      console.log('✅ Signup successful:', data);
+
+      // Create profile record
+      const { error: profileError } = await supabase.from('profiles').insert({ 
+        email, 
+        role: 'host', 
+        subscription_tier: 'free' 
+      });
+      
+      if (profileError) {
+        console.error('❌ Profile creation error:', profileError);
+        // Don't fail the whole process - user can still log in
+      }
+
+      updateConnectionStatus('ok', 'Account created!');
+      showSuccess('host-success', '✅ Account created! You can now log in.');
+    } catch (err) {
+      console.error('❌ Unexpected error:', err);
+      updateConnectionStatus('error', 'Error creating account');
+      showError('host-error', 'Error: ' + err.message);
+    }
   }
 
   async function handleHostLogin() {
-    const email = document.getElementById('host-email').value;
+    clearMessages();
+    const email = document.getElementById('host-email').value.trim();
     const password = document.getElementById('host-password').value;
-    if (!email || !password) return showError('host-error', 'Please fill all fields');
+    
+    if (!email || !password) {
+      return showError('host-error', 'Please fill in both email and password');
+    }
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return showError('host-error', error.message);
+    console.log('🔐 Attempting login for:', email);
+    updateConnectionStatus('loading', 'Logging in...');
 
-    const { data: profile } = await supabase.from('profiles').select('*').eq('email', email).single();
-    state.user = profile;
-    state.isHost = true;
-    enterApp();
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      
+      if (error) {
+        console.error('❌ Login error:', error);
+        updateConnectionStatus('error', 'Login failed');
+        return showError('host-error', 'Login failed: ' + error.message);
+      }
+
+      console.log('✅ Login successful:', data);
+
+      // Get or create profile
+      let { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('email', email)
+        .single();
+      
+      if (profileError || !profile) {
+        console.log('⚠️ No profile found, creating one...');
+        await supabase.from('profiles').insert({ 
+          email, 
+          role: 'host', 
+          subscription_tier: 'free' 
+        });
+        const { data: newProfile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('email', email)
+          .single();
+        profile = newProfile;
+      }
+
+      state.user = profile;
+      state.isHost = true;
+      updateConnectionStatus('ok', 'Logged in as host');
+      enterApp();
+    } catch (err) {
+      console.error('❌ Unexpected error:', err);
+      updateConnectionStatus('error', 'Login error');
+      showError('host-error', 'Error: ' + err.message);
+    }
   }
 
   async function handleGuestJoin() {
-    const name = document.getElementById('guest-name').value;
-    const email = document.getElementById('guest-email').value;
+    clearMessages();
+    const name = document.getElementById('guest-name').value.trim();
+    const email = document.getElementById('guest-email').value.trim();
     const code = document.getElementById('session-code-input').value.trim().toUpperCase();
     
-    if (!name || !email || !code) return showError('guest-error', 'Please fill all fields');
+    if (!name || !email || !code) {
+      return showError('guest-error', 'Please fill in all fields');
+    }
 
-    const { data: session, error } = await supabase.from('sessions').select('*').eq('code', code).eq('is_active', true).single();
-    if (error || !session) return showError('guest-error', 'Invalid or expired session code');
+    console.log('👋 Guest joining:', name, email, code);
+    updateConnectionStatus('loading', 'Joining session...');
 
-    state.user = { email, name, role: 'guest' };
-    state.sessionCode = code;
-    state.isHost = false;
-    enterApp();
+    try {
+      const { data: session, error } = await supabase
+        .from('sessions')
+        .select('*')
+        .eq('code', code)
+        .eq('is_active', true)
+        .single();
+      
+      if (error || !session) {
+        console.error('❌ Session lookup error:', error);
+        updateConnectionStatus('error', 'Session not found');
+        return showError('guest-error', 'Invalid or expired session code. Ask the host for the correct code.');
+      }
+
+      state.user = { email, name, role: 'guest' };
+      state.sessionCode = code;
+      state.isHost = false;
+      updateConnectionStatus('ok', 'Joined session');
+      enterApp();
+    } catch (err) {
+      console.error('❌ Unexpected error:', err);
+      updateConnectionStatus('error', 'Error joining');
+      showError('guest-error', 'Error: ' + err.message);
+    }
   }
 
   function enterApp() {
@@ -331,7 +455,9 @@
     document.getElementById('app-header').classList.remove('hidden');
     document.getElementById('app-main').classList.remove('hidden');
     
-    document.getElementById('user-display').textContent = state.isHost ? `Host: ${state.user.email}` : `Guest: ${state.user.name}`;
+    document.getElementById('user-display').textContent = state.isHost 
+      ? `Host: ${state.user.email}` 
+      : `Guest: ${state.user.name}`;
 
     if (state.isHost) {
       document.getElementById('host-sidebar').classList.remove('hidden');
@@ -352,10 +478,15 @@
     location.reload();
   }
 
-  function showError(id, msg, color = '#c0392b') {
+  function showError(id, msg) {
     const el = document.getElementById(id);
     el.textContent = msg;
-    el.style.color = color;
+    el.style.display = 'block';
+  }
+
+  function showSuccess(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
     el.style.display = 'block';
   }
 
@@ -363,14 +494,19 @@
   // 4. SESSION & REALTIME LOGIC
   // ==========================================
   async function createSession() {
-    // Generate short, memorable code: ART-XXXX
     const code = 'ART-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+    console.log('🎨 Creating session:', code);
+    
     const { error } = await supabase.from('sessions').insert({
       code,
       host_id: state.user.id,
       host_email: state.user.email
     });
-    if (error) return alert('Error creating session: ' + error.message);
+    
+    if (error) {
+      console.error('❌ Session creation error:', error);
+      return alert('Error creating session: ' + error.message);
+    }
 
     state.sessionCode = code;
     document.getElementById('session-display').classList.remove('hidden');
@@ -396,6 +532,7 @@
   }
 
   function joinSessionRealtime(code, isHost = false) {
+    console.log('📡 Joining realtime channel:', code);
     state.channel = supabase.channel(`session-${code}`);
     
     state.channel.on('broadcast', { event: 'canvas-update' }, (payload) => {
@@ -407,7 +544,9 @@
           loadCanvasFromDataUrl(payload.payload.dataUrl);
         }
       }
-    }).subscribe();
+    }).subscribe((status) => {
+      console.log('📡 Channel subscription status:', status);
+    });
 
     if (isHost) {
       state.channel.on('broadcast', { event: 'guest-joined' }, () => {
@@ -442,12 +581,10 @@
     const grid = document.getElementById('guest-grid');
     grid.innerHTML = '';
     
-    // 1. Add "You" (current user) first
     const myDataUrl = strokesCanvas.toDataURL();
     const myName = state.isHost ? 'Host (You)' : (state.user.name + ' (You)');
     addThumbnailToGrid(grid, myName, myDataUrl, true);
 
-    // 2. Add others
     const others = Object.keys(state.guestCanvases).filter(email => email !== state.user.email);
     others.forEach(email => {
       const name = email.split('@')[0];
@@ -467,7 +604,6 @@
     div.onclick = () => {
       document.querySelectorAll('.guest-thumb').forEach(t => t.classList.remove('active'));
       div.classList.add('active');
-      // In a full app, this could swap the main canvas view. For pilot, it just highlights.
     };
     container.appendChild(div);
   }
@@ -477,7 +613,10 @@
   // ==========================================
   async function loadCustomTemplates() {
     const { data, error } = await supabase.from('custom_templates').select('*').eq('host_id', state.user.id);
-    if (error) return console.error(error);
+    if (error) {
+      console.error('❌ Template load error:', error);
+      return;
+    }
     
     state.customTemplates = data || [];
     renderTemplateList();
