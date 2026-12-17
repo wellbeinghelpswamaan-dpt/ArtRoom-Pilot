@@ -25,18 +25,37 @@
   .error-msg{color:#c0392b;font-size:.9rem;margin-bottom:10px;display:none;}
   .success-msg{color:#27ae60;font-size:.9rem;margin-bottom:10px;display:none;}
 
-  header{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;z-index:50;min-height:60px;flex-wrap:wrap;gap:8px;}
-  header h1{font-size:1.1rem;font-weight:600;color:var(--accent);}
-  .header-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
-  .session-code-display{background:var(--accent-light);padding:6px 12px;border-radius:6px;font-weight:700;color:var(--accent);font-size:1rem;letter-spacing:1px;border:1px dashed var(--accent);}
-  .action-btn{padding:8px 12px;background:transparent;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.85rem;white-space:nowrap;}
+  header{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;z-index:50;min-height:50px;gap:8px;}
+  header h1{font-size:1rem;font-weight:600;color:var(--accent);white-space:nowrap;}
+  .header-left{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .header-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;}
+  .session-code-display{background:var(--accent-light);padding:4px 10px;border-radius:6px;font-weight:700;color:var(--accent);font-size:.9rem;letter-spacing:1px;border:1px dashed var(--accent);}
+  .action-btn{padding:6px 10px;background:transparent;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.8rem;white-space:nowrap;}
   .action-btn:hover{background:var(--bg-main);}
   .action-btn.warn{color:#c0392b;border-color:#e6b8b3;}
   .action-btn.primary{background:var(--accent);color:white;border-color:var(--accent);}
   .action-btn.locked{background:#f8d7da;color:#721c24;border-color:#f5c6cb;}
-  #sidebar-toggle{display:none;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text-main);}
+  
+  /* FIXED: Make hamburger button always visible and prominent */
+  #sidebar-toggle{
+    background:var(--accent);
+    color:white;
+    border:none;
+    border-radius:6px;
+    width:40px;
+    height:40px;
+    font-size:1.3rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    box-shadow:0 2px 8px rgba(0,0,0,0.15);
+  }
+  #sidebar-toggle:hover{background:#4a5c4c;}
+  
   .view-only-badge{background:#fff3cd;color:#856404;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600;}
-  .activity-badge{background:var(--accent);color:white;padding:4px 12px;border-radius:12px;font-size:.8rem;font-weight:600;}
+  .activity-badge{background:var(--accent);color:white;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600;white-space:nowrap;}
 
   main{flex:1;display:flex;overflow:hidden;position:relative;}
   
@@ -45,19 +64,31 @@
   .sidebar-section h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
   .close-sidebar{display:none;font-size:1.5rem;cursor:pointer;color:var(--text-muted);background:none;border:none;}
   
+  /* FIXED: Better mobile sidebar */
   @media (max-width: 768px) {
-    #sidebar-toggle{display:block;}
-    #host-sidebar{position:fixed;top:0;left:0;height:100vh;width:85%;max-width:320px;z-index:100;transform:translateX(-100%);transition:transform 0.3s ease;box-shadow:4px 0 15px rgba(0,0,0,0.1);}
+    #host-sidebar{
+      position:fixed;
+      top:0;
+      left:0;
+      height:100vh;
+      width:85%;
+      max-width:320px;
+      z-index:100;
+      transform:translateX(-100%);
+      transition:transform 0.3s ease;
+      box-shadow:4px 0 15px rgba(0,0,0,0.2);
+      overflow-y:auto;
+    }
     #host-sidebar.open{transform:translateX(0);}
     .close-sidebar{display:block;}
-    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:99;}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
     .sidebar-overlay.show{display:block;}
-    /* Auto-open hint for mobile hosts */
-    .mobile-hint{display:block;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:white;padding:10px 20px;border-radius:20px;font-size:.85rem;z-index:101;animation:fadeInOut 3s ease-in-out;pointer-events:none;}
-    @keyframes fadeInOut{0%{opacity:0;transform:translateX(-50%) translateY(20px);}20%{opacity:1;transform:translateX(-50%) translateY(0);}80%{opacity:1;transform:translateX(-50%) translateY(0);}100%{opacity:0;transform:translateX(-50%) translateY(-20px);}}
-  }
-  @media (min-width: 769px) {
-    .mobile-hint{display:none;}
+    
+    /* Make header more compact on mobile */
+    header{padding:6px 8px;min-height:45px;}
+    header h1{font-size:.9rem;}
+    #sidebar-toggle{width:36px;height:36px;font-size:1.2rem;}
+    .activity-badge{font-size:.7rem;padding:3px 8px;}
   }
 
   .option-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -82,22 +113,22 @@
   .upload-btn:disabled{opacity:.5;cursor:not-allowed;}
 
   #workspace{flex:1;display:flex;flex-direction:column;background:var(--bg-main);min-width:0;position:relative;overflow:hidden;}
-  #toolbar{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;overflow-x:auto;flex-shrink:0;}
-  .tool-group{display:flex;gap:6px;padding-right:10px;border-right:1px solid var(--border);align-items:center;}
+  #toolbar{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:6px 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-x:auto;flex-shrink:0;}
+  .tool-group{display:flex;gap:4px;padding-right:8px;border-right:1px solid var(--border);align-items:center;}
   .tool-group:last-child{border-right:none;}
-  .tool-btn{width:36px;height:36px;border:2px solid transparent;background:var(--bg-main);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+  .tool-btn{width:32px;height:32px;border:2px solid transparent;background:var(--bg-main);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
   .tool-btn.active{border-color:var(--accent);background:var(--accent-light);}
   .tool-btn:disabled{opacity:.4;cursor:not-allowed;}
-  .shape-btn{width:30px;height:30px;border:2px solid var(--border);background:white;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .shape-btn{width:28px;height:28px;border:2px solid var(--border);background:white;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
   .shape-btn.active{border-color:var(--accent);}
-  .shape-btn svg{width:18px;height:18px;}
+  .shape-btn svg{width:16px;height:16px;}
   .color-palette{display:flex;gap:4px;flex-wrap:wrap;}
-  .color-swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
+  .color-swatch{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
   .color-swatch.active{border-color:var(--text-main);}
-  .mirror-select{padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:white;font-size:.8rem;}
+  .mirror-select{padding:4px 6px;border:1px solid var(--border);border-radius:4px;background:white;font-size:.75rem;}
 
-  #canvas-container{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;overflow:hidden;}
-  #drawing-area{width:100%;max-width:800px;aspect-ratio:4/3;background:var(--bg-canvas);border-radius:8px;box-shadow:var(--shadow);position:relative;overflow:hidden;max-height:calc(100vh - 140px);}
+  #canvas-container{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;min-height:0;overflow:hidden;}
+  #drawing-area{width:100%;max-width:800px;aspect-ratio:4/3;background:var(--bg-canvas);border-radius:8px;box-shadow:var(--shadow);position:relative;overflow:hidden;max-height:calc(100vh - 120px);}
   #main-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;}
   #template-overlay{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:2;}
   #template-overlay svg,#template-overlay img{width:90%;height:90%;object-fit:contain;}
@@ -139,16 +170,15 @@
 </div>
 
 <header id="app-header" class="hidden">
-  <div style="display:flex;align-items:center;gap:10px;">
+  <div class="header-left">
     <button id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
     <h1>🎨 Art Room</h1>
     <span id="activity-badge" class="activity-badge hidden">Free Draw</span>
-    <span id="view-only-badge" class="view-only-badge hidden">👁️ VIEW ONLY</span>
   </div>
   <div class="header-controls">
-    <span id="user-display" style="font-size:.85rem;color:var(--text-muted);"></span>
-    <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:8px;">
-      <span style="font-size:.8rem;">Code:</span>
+    <span id="user-display" style="font-size:.75rem;color:var(--text-muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;"></span>
+    <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:6px;">
+      <span style="font-size:.75rem;">Code:</span>
       <span class="session-code-display" id="session-code-display"></span>
     </div>
     <button class="action-btn" id="view-only-btn" onclick="toggleViewOnly()" style="display:none;">👁️ View Only</button>
@@ -225,7 +255,7 @@
         <button class="tool-btn" data-tool="tape">📏</button>
       </div>
       <div class="tool-group">
-        <input type="range" id="brush-size" min="2" max="50"" value="8" style="width:80px;">
+        <input type="range" id="brush-size" min="2" max="50" value="8" style="width:80px;">
       </div>
       <div class="tool-group" id="shapes-group">
         <button class="shape-btn" data-shape="circle"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#333" stroke-width="2"/></svg></button>
@@ -376,16 +406,10 @@
       document.getElementById('template-section').style.display='block';
       document.getElementById('custom-section').style.display='block';
       document.getElementById('view-only-btn').style.display='block';
-      // FIXED: Auto-open sidebar on mobile for hosts
-      document.getElementById('host-sidebar').classList.add('open');
+      // Auto-open sidebar on mobile for hosts
       if(window.innerWidth <= 768) {
+        document.getElementById('host-sidebar').classList.add('open');
         document.getElementById('sidebar-overlay').classList.add('show');
-        // Show mobile hint
-        const hint = document.createElement('div');
-        hint.className = 'mobile-hint';
-        hint.textContent = '👆 Tap ☰ to access controls';
-        document.body.appendChild(hint);
-        setTimeout(() => hint.remove(), 3500);
       }
       loadCustomTemplates();
       applyActivity(state.activity);
