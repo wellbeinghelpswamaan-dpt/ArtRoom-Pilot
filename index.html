@@ -18,7 +18,6 @@
     background: var(--bg-main); color: var(--text-main);
     height: 100vh; display: flex; flex-direction: column; overflow: hidden;
   }
-  
   #auth-screen {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: var(--bg-main); z-index: 2000;
@@ -41,7 +40,6 @@
   .auth-box .toggle-link { color: var(--accent); cursor: pointer; font-size: 0.9rem; text-decoration: underline; }
   .error-msg { color: #c0392b; font-size: 0.9rem; margin-bottom: 12px; display: none; }
   .success-msg { color: #27ae60; font-size: 0.9rem; margin-bottom: 12px; display: none; }
-  
   .connection-status {
     position: fixed; bottom: 10px; right: 10px; padding: 6px 12px;
     border-radius: 4px; font-size: 0.8rem; z-index: 9999;
@@ -49,7 +47,6 @@
   .connection-status.ok { background: #d4edda; color: #155724; }
   .connection-status.error { background: #f8d7da; color: #721c24; }
   .connection-status.loading { background: #fff3cd; color: #856404; }
-
   header {
     background: var(--bg-panel); border-bottom: 1px solid var(--border);
     padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; z-index: 10;
@@ -57,9 +54,7 @@
   header h1 { font-size: 1.25rem; font-weight: 600; color: var(--accent); }
   .session-info { font-size: 0.9rem; color: var(--text-muted); display: flex; align-items: center; gap: 12px; }
   .session-code { background: var(--accent-light); padding: 4px 12px; border-radius: 4px; font-weight: 600; color: var(--accent); letter-spacing: 1px; }
-  
   main { flex: 1; display: flex; overflow: hidden; }
-  
   #host-sidebar {
     width: 300px; background: var(--bg-panel); border-right: 1px solid var(--border);
     padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px;
@@ -69,7 +64,6 @@
     font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;
     color: var(--text-muted); margin-bottom: 12px;
   }
-  
   .guest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .guest-thumb {
     border: 2px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer;
@@ -80,7 +74,6 @@
   .guest-thumb .guest-name {
     padding: 6px; font-size: 0.8rem; font-weight: 600; text-align: center; color: var(--text-main);
   }
-  
   .template-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
   .template-item {
     display: flex; align-items: center; gap: 8px; padding: 8px;
@@ -96,7 +89,6 @@
     border-radius: 6px; cursor: pointer; color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;
   }
   .upload-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
   #workspace { flex: 1; display: flex; flex-direction: column; background: var(--bg-main); }
   #toolbar {
     background: var(--bg-panel); border-bottom: 1px solid var(--border);
@@ -110,18 +102,15 @@
   }
   .tool-btn:hover { background: var(--accent-light); }
   .tool-btn.active { border-color: var(--accent); background: var(--accent-light); }
-  
   .color-palette { display: flex; gap: 6px; }
   .color-swatch { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
   .color-swatch.active { border-color: var(--text-main); }
-  
   .action-btn {
     padding: 8px 16px; background: transparent; border: 1px solid var(--border);
     border-radius: 6px; cursor: pointer; font-size: 0.9rem;
   }
   .action-btn:hover { background: var(--bg-main); }
   .action-btn.warn { color: #c0392b; border-color: #e6b8b3; }
-
   #canvas-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
   #drawing-area {
     width: 100%; max-width: 800px; aspect-ratio: 4/3; background: var(--bg-canvas);
@@ -133,7 +122,6 @@
     pointer-events: none; display: flex; align-items: center; justify-content: center;
   }
   #template-overlay svg, #template-overlay img { width: 90%; height: 90%; object-fit: contain; }
-
   .hidden { display: none !important; }
 </style>
 </head>
@@ -144,7 +132,6 @@
 <div id="auth-screen">
   <div class="auth-box">
     <h2>🎨 Art Room</h2>
-    
     <div id="host-login-form">
       <h3 style="margin-bottom:16px; font-size:1.1rem;">Host Login</h3>
       <input type="email" id="host-email" placeholder="Email address">
@@ -157,7 +144,6 @@
         Not a host? <span class="toggle-link" onclick="showGuestJoin()">Join as Guest</span>
       </p>
     </div>
-
     <div id="guest-join-form" class="hidden">
       <h3 style="margin-bottom:16px; font-size:1.1rem;">Join Session</h3>
       <input type="text" id="guest-name" placeholder="Your Name">
@@ -188,12 +174,10 @@
       <button class="action-btn" onclick="createSession()" style="width:100%; margin-bottom:12px; background:var(--accent); color:white;" id="create-session-btn">Create New Session</button>
       <button class="action-btn warn" onclick="endSession()" style="width:100%; display:none;" id="end-session-btn">End Session</button>
     </div>
-
     <div class="sidebar-section" id="guests-section" style="display:none;">
       <h3>Live Canvases (<span id="guest-count">0</span>)</h3>
       <div class="guest-grid" id="guest-grid"></div>
     </div>
-
     <div class="sidebar-section">
       <h3>Custom Templates (<span id="template-count">0</span>/5)</h3>
       <div class="template-list" id="template-list"></div>
@@ -224,7 +208,6 @@
         <button class="action-btn" onclick="downloadCanvas()">💾 Save</button>
       </div>
     </div>
-
     <div id="canvas-container">
       <div id="drawing-area">
         <canvas id="main-canvas"></canvas>
@@ -235,15 +218,12 @@
 </main>
 
 <script>
-  // ==========================================
-  // 1. SUPABASE INITIALIZATION
-  // ==========================================
   const SUPABASE_URL = 'https://onvierszfarwsxcwskbf.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ooU0_7hf0mIQdAe5eBDQFQ_X5MX-m_9';
   
-  let supabase;
+  let supabaseClient;
   try {
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     console.log('✅ Supabase client created successfully');
     updateConnectionStatus('ok', 'Connected to database');
   } catch (err) {
@@ -255,27 +235,14 @@
     const el = document.getElementById('connection-status');
     el.className = `connection-status ${type}`;
     el.textContent = message;
-    if (type === 'ok') {
-      setTimeout(() => el.style.display = 'none', 3000);
-    }
+    if (type === 'ok') setTimeout(() => el.style.display = 'none', 3000);
   }
 
-  // ==========================================
-  // 2. STATE MANAGEMENT
-  // ==========================================
   const state = {
-    user: null,
-    sessionCode: null,
-    isHost: false,
-    tool: 'brush',
-    color: '#333333',
-    brushSize: 8,
-    isDrawing: false,
-    lastX: 0,
-    lastY: 0,
-    customTemplates: [],
-    channel: null,
-    guestCanvases: {} 
+    user: null, sessionCode: null, isHost: false,
+    tool: 'brush', color: '#333333', brushSize: 8,
+    isDrawing: false, lastX: 0, lastY: 0,
+    customTemplates: [], channel: null, guestCanvases: {} 
   };
 
   const colors = ['#333333', '#E74C3C', '#E67E22', '#F1C40F', '#2ECC71', '#3498DB', '#9B59B6', '#FFFFFF'];
@@ -285,12 +252,9 @@
   const strokesCanvas = document.createElement('canvas');
   const strokesCtx = strokesCanvas.getContext('2d');
 
-  // ==========================================
-  // 3. AUTH & SESSION LOGIC
-  // ==========================================
   function showGuestJoin() {
-    document.getElementById('host-login-form').classList.remove('hidden');
-    document.getElementById('guest-join-form').classList.add('hidden');
+    document.getElementById('host-login-form').classList.add('hidden');
+    document.getElementById('guest-join-form').classList.remove('hidden');
     clearMessages();
   }
 
@@ -302,8 +266,7 @@
 
   function clearMessages() {
     document.querySelectorAll('.error-msg, .success-msg').forEach(el => {
-      el.style.display = 'none';
-      el.textContent = '';
+      el.style.display = 'none'; el.textContent = '';
     });
   }
 
@@ -311,40 +274,25 @@
     clearMessages();
     const email = document.getElementById('host-email').value.trim();
     const password = document.getElementById('host-password').value;
-    
-    if (!email || !password) {
-      return showError('host-error', 'Please fill in both email and password');
-    }
-    
-    if (password.length < 6) {
-      return showError('host-error', 'Password must be at least 6 characters');
-    }
+    if (!email || !password) return showError('host-error', 'Please fill in both email and password');
+    if (password.length < 6) return showError('host-error', 'Password must be at least 6 characters');
 
     console.log('📝 Attempting signup for:', email);
     updateConnectionStatus('loading', 'Creating account...');
 
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password });
-      
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) {
         console.error('❌ Signup error:', error);
         updateConnectionStatus('error', 'Signup failed');
         return showError('host-error', 'Signup failed: ' + error.message);
       }
-
       console.log('✅ Signup successful:', data);
 
-      // Create profile record
-      const { error: profileError } = await supabase.from('profiles').insert({ 
-        email, 
-        role: 'host', 
-        subscription_tier: 'free' 
+      const { error: profileError } = await supabaseClient.from('profiles').insert({ 
+        email, role: 'host', subscription_tier: 'free' 
       });
-      
-      if (profileError) {
-        console.error('❌ Profile creation error:', profileError);
-        // Don't fail the whole process - user can still log in
-      }
+      if (profileError) console.error('❌ Profile creation error:', profileError);
 
       updateConnectionStatus('ok', 'Account created!');
       showSuccess('host-success', '✅ Account created! You can now log in.');
@@ -359,44 +307,30 @@
     clearMessages();
     const email = document.getElementById('host-email').value.trim();
     const password = document.getElementById('host-password').value;
-    
-    if (!email || !password) {
-      return showError('host-error', 'Please fill in both email and password');
-    }
+    if (!email || !password) return showError('host-error', 'Please fill in both email and password');
 
     console.log('🔐 Attempting login for:', email);
     updateConnectionStatus('loading', 'Logging in...');
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) {
         console.error('❌ Login error:', error);
         updateConnectionStatus('error', 'Login failed');
         return showError('host-error', 'Login failed: ' + error.message);
       }
-
       console.log('✅ Login successful:', data);
 
-      // Get or create profile
-      let { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('email', email)
-        .single();
+      let { data: profile, error: profileError } = await supabaseClient
+        .from('profiles').select('*').eq('email', email).single();
       
       if (profileError || !profile) {
         console.log('⚠️ No profile found, creating one...');
-        await supabase.from('profiles').insert({ 
-          email, 
-          role: 'host', 
-          subscription_tier: 'free' 
+        await supabaseClient.from('profiles').insert({ 
+          email, role: 'host', subscription_tier: 'free' 
         });
-        const { data: newProfile } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('email', email)
-          .single();
+        const { data: newProfile } = await supabaseClient
+          .from('profiles').select('*').eq('email', email).single();
         profile = newProfile;
       }
 
@@ -416,26 +350,19 @@
     const name = document.getElementById('guest-name').value.trim();
     const email = document.getElementById('guest-email').value.trim();
     const code = document.getElementById('session-code-input').value.trim().toUpperCase();
-    
-    if (!name || !email || !code) {
-      return showError('guest-error', 'Please fill in all fields');
-    }
+    if (!name || !email || !code) return showError('guest-error', 'Please fill in all fields');
 
     console.log('👋 Guest joining:', name, email, code);
     updateConnectionStatus('loading', 'Joining session...');
 
     try {
-      const { data: session, error } = await supabase
-        .from('sessions')
-        .select('*')
-        .eq('code', code)
-        .eq('is_active', true)
-        .single();
+      const { data: session, error } = await supabaseClient
+        .from('sessions').select('*').eq('code', code).eq('is_active', true).single();
       
       if (error || !session) {
         console.error('❌ Session lookup error:', error);
         updateConnectionStatus('error', 'Session not found');
-        return showError('guest-error', 'Invalid or expired session code. Ask the host for the correct code.');
+        return showError('guest-error', 'Invalid or expired session code.');
       }
 
       state.user = { email, name, role: 'guest' };
@@ -454,10 +381,8 @@
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('app-header').classList.remove('hidden');
     document.getElementById('app-main').classList.remove('hidden');
-    
     document.getElementById('user-display').textContent = state.isHost 
-      ? `Host: ${state.user.email}` 
-      : `Guest: ${state.user.name}`;
+      ? `Host: ${state.user.email}` : `Guest: ${state.user.name}`;
 
     if (state.isHost) {
       document.getElementById('host-sidebar').classList.remove('hidden');
@@ -467,46 +392,33 @@
       document.getElementById('session-code-display').textContent = state.sessionCode;
       joinSessionRealtime(state.sessionCode);
     }
-
     initCanvas();
     initUI();
   }
 
   function logout() {
     if (state.channel) state.channel.unsubscribe();
-    supabase.auth.signOut();
+    supabaseClient.auth.signOut();
     location.reload();
   }
 
   function showError(id, msg) {
     const el = document.getElementById(id);
-    el.textContent = msg;
-    el.style.display = 'block';
+    el.textContent = msg; el.style.display = 'block';
   }
 
   function showSuccess(id, msg) {
     const el = document.getElementById(id);
-    el.textContent = msg;
-    el.style.display = 'block';
+    el.textContent = msg; el.style.display = 'block';
   }
 
-  // ==========================================
-  // 4. SESSION & REALTIME LOGIC
-  // ==========================================
   async function createSession() {
     const code = 'ART-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     console.log('🎨 Creating session:', code);
-    
-    const { error } = await supabase.from('sessions').insert({
-      code,
-      host_id: state.user.id,
-      host_email: state.user.email
+    const { error } = await supabaseClient.from('sessions').insert({
+      code, host_id: state.user.id, host_email: state.user.email
     });
-    
-    if (error) {
-      console.error('❌ Session creation error:', error);
-      return alert('Error creating session: ' + error.message);
-    }
+    if (error) return alert('Error creating session: ' + error.message);
 
     state.sessionCode = code;
     document.getElementById('session-display').classList.remove('hidden');
@@ -514,13 +426,12 @@
     document.getElementById('create-session-btn').style.display = 'none';
     document.getElementById('end-session-btn').style.display = 'block';
     document.getElementById('guests-section').style.display = 'block';
-
     joinSessionRealtime(code, true);
   }
 
   async function endSession() {
     if (!confirm('End session? All guest canvases will be cleared.')) return;
-    await supabase.from('sessions').update({ is_active: false }).eq('code', state.sessionCode);
+    await supabaseClient.from('sessions').update({ is_active: false }).eq('code', state.sessionCode);
     if (state.channel) state.channel.unsubscribe();
     state.sessionCode = null;
     document.getElementById('session-display').classList.add('hidden');
@@ -533,30 +444,22 @@
 
   function joinSessionRealtime(code, isHost = false) {
     console.log('📡 Joining realtime channel:', code);
-    state.channel = supabase.channel(`session-${code}`);
-    
+    state.channel = supabaseClient.channel(`session-${code}`);
     state.channel.on('broadcast', { event: 'canvas-update' }, (payload) => {
       if (isHost) {
         state.guestCanvases[payload.payload.email] = payload.payload.dataUrl;
         renderGuestGrid();
       } else {
-        if (payload.payload.isHost) {
-          loadCanvasFromDataUrl(payload.payload.dataUrl);
-        }
+        if (payload.payload.isHost) loadCanvasFromDataUrl(payload.payload.dataUrl);
       }
-    }).subscribe((status) => {
-      console.log('📡 Channel subscription status:', status);
-    });
+    }).subscribe((status) => console.log('📡 Channel status:', status));
 
     if (isHost) {
-      state.channel.on('broadcast', { event: 'guest-joined' }, () => {
-        renderGuestGrid();
-      });
+      state.channel.on('broadcast', { event: 'guest-joined' }, () => renderGuestGrid());
     } else {
       setTimeout(() => {
         state.channel.send({
-          type: 'broadcast',
-          event: 'guest-joined',
+          type: 'broadcast', event: 'guest-joined',
           payload: { email: state.user.email, name: state.user.name }
         });
       }, 1000);
@@ -567,40 +470,28 @@
     if (!state.channel || !state.sessionCode) return;
     const dataUrl = strokesCanvas.toDataURL();
     state.channel.send({
-      type: 'broadcast',
-      event: 'canvas-update',
-      payload: {
-        email: state.user.email,
-        isHost: state.isHost,
-        dataUrl: dataUrl
-      }
+      type: 'broadcast', event: 'canvas-update',
+      payload: { email: state.user.email, isHost: state.isHost, dataUrl }
     });
   }
 
   function renderGuestGrid() {
     const grid = document.getElementById('guest-grid');
     grid.innerHTML = '';
-    
     const myDataUrl = strokesCanvas.toDataURL();
     const myName = state.isHost ? 'Host (You)' : (state.user.name + ' (You)');
     addThumbnailToGrid(grid, myName, myDataUrl, true);
-
     const others = Object.keys(state.guestCanvases).filter(email => email !== state.user.email);
     others.forEach(email => {
-      const name = email.split('@')[0];
-      addThumbnailToGrid(grid, name, state.guestCanvases[email], false);
+      addThumbnailToGrid(grid, email.split('@')[0], state.guestCanvases[email], false);
     });
-    
     document.getElementById('guest-count').textContent = others.length + 1;
   }
 
   function addThumbnailToGrid(container, name, dataUrl, isSelf) {
     const div = document.createElement('div');
     div.className = `guest-thumb ${isSelf ? 'active' : ''}`;
-    div.innerHTML = `
-      <img src="${dataUrl}" alt="${name}">
-      <div class="guest-name">${name}</div>
-    `;
+    div.innerHTML = `<img src="${dataUrl}" alt="${name}"><div class="guest-name">${name}</div>`;
     div.onclick = () => {
       document.querySelectorAll('.guest-thumb').forEach(t => t.classList.remove('active'));
       div.classList.add('active');
@@ -608,16 +499,9 @@
     container.appendChild(div);
   }
 
-  // ==========================================
-  // 5. CUSTOM TEMPLATES (Max 5)
-  // ==========================================
   async function loadCustomTemplates() {
-    const { data, error } = await supabase.from('custom_templates').select('*').eq('host_id', state.user.id);
-    if (error) {
-      console.error('❌ Template load error:', error);
-      return;
-    }
-    
+    const { data, error } = await supabaseClient.from('custom_templates').select('*').eq('host_id', state.user.id);
+    if (error) return console.error('❌ Template load error:', error);
     state.customTemplates = data || [];
     renderTemplateList();
   }
@@ -626,12 +510,10 @@
     const list = document.getElementById('template-list');
     const countEl = document.getElementById('template-count');
     const uploadBtn = document.getElementById('upload-template-btn');
-    
     list.innerHTML = '';
     countEl.textContent = state.customTemplates.length;
     uploadBtn.disabled = state.customTemplates.length >= 5;
     uploadBtn.textContent = state.customTemplates.length >= 5 ? 'Limit Reached (5/5)' : '+ Add Template';
-
     state.customTemplates.forEach(t => {
       const div = document.createElement('div');
       div.className = 'template-item';
@@ -651,19 +533,14 @@
   async function handleTemplateUpload(event) {
     const file = event.target.files[0];
     if (!file || state.customTemplates.length >= 5) return;
-
     const reader = new FileReader();
     reader.onload = async (e) => {
       const imageData = e.target.result;
-      const { error } = await supabase.from('custom_templates').insert({
-        host_id: state.user.id,
-        name: file.name,
-        image_data: imageData
+      const { error } = await supabaseClient.from('custom_templates').insert({
+        host_id: state.user.id, name: file.name, image_data: imageData
       });
-
-      if (error) {
-        alert('Error: ' + error.message);
-      } else {
+      if (error) alert('Error: ' + error.message);
+      else {
         loadCustomTemplates();
         templateOverlay.innerHTML = `<img src="${imageData}" style="width:90%; height:90%; object-fit:contain;">`;
       }
@@ -674,19 +551,14 @@
 
   async function deleteTemplate(id) {
     if (!confirm('Delete this template?')) return;
-    await supabase.from('custom_templates').delete().eq('id', id);
+    await supabaseClient.from('custom_templates').delete().eq('id', id);
     loadCustomTemplates();
   }
 
-  // ==========================================
-  // 6. CANVAS & DRAWING LOGIC
-  // ==========================================
   function initCanvas() {
     const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = rect.width;
-    canvas.height = rect.height;
-    strokesCanvas.width = rect.width;
-    strokesCanvas.height = rect.height;
+    canvas.width = rect.width; canvas.height = rect.height;
+    strokesCanvas.width = rect.width; strokesCanvas.height = rect.height;
     strokesCtx.fillStyle = '#FFFFFF';
     strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
     redrawAll();
@@ -706,7 +578,6 @@
       };
       palette.appendChild(swatch);
     });
-
     document.querySelectorAll('.tool-btn').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
@@ -714,7 +585,6 @@
         state.tool = btn.dataset.tool;
       };
     });
-
     document.getElementById('brush-size').addEventListener('input', (e) => {
       state.brushSize = parseInt(e.target.value);
       document.getElementById('size-display').textContent = state.brushSize;
@@ -727,33 +597,26 @@
     const scaleY = canvas.height / rect.height;
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY
-    };
+    return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
   }
 
   function startDraw(e) {
     e.preventDefault();
     state.isDrawing = true;
     const pos = getPos(e);
-    
     if (state.tool === 'fill') {
       floodFill(Math.floor(pos.x), Math.floor(pos.y), state.color);
       state.isDrawing = false;
       broadcastCanvas();
       return;
     }
-
-    state.lastX = pos.x;
-    state.lastY = pos.y;
+    state.lastX = pos.x; state.lastY = pos.y;
   }
 
   function draw(e) {
     e.preventDefault();
     if (!state.isDrawing) return;
     const pos = getPos(e);
-    
     strokesCtx.beginPath();
     strokesCtx.moveTo(state.lastX, state.lastY);
     strokesCtx.lineTo(pos.x, pos.y);
@@ -764,9 +627,7 @@
     strokesCtx.globalAlpha = state.tool === 'brush' ? 0.8 : 1.0;
     strokesCtx.stroke();
     strokesCtx.globalAlpha = 1.0;
-    
-    state.lastX = pos.x;
-    state.lastY = pos.y;
+    state.lastX = pos.x; state.lastY = pos.y;
     redrawAll();
   }
 
@@ -813,26 +674,20 @@
     const height = strokesCanvas.height;
     const startPos = (startY * width + startX) * 4;
     const targetColor = [data[startPos], data[startPos+1], data[startPos+2], data[startPos+3]];
-    
     const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(fillColor);
     const fill = result ? {
       r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16)
     } : { r: 0, g: 0, b: 0 };
-
     if (targetColor[0] === fill.r && targetColor[1] === fill.g && targetColor[2] === fill.b) return;
-
     const stack = [[startX, startY]];
     const visited = new Uint8Array(width * height);
-
     while (stack.length > 0) {
       const [x, y] = stack.pop();
       if (x < 0 || x >= width || y < 0 || y >= height) continue;
       const idx = y * width + x;
       if (visited[idx]) continue;
-      
       const pos = idx * 4;
       if (Math.abs(data[pos] - targetColor[0]) > 15 || Math.abs(data[pos+1] - targetColor[1]) > 15 || Math.abs(data[pos+2] - targetColor[2]) > 15) continue;
-
       data[pos] = fill.r; data[pos+1] = fill.g; data[pos+2] = fill.b; data[pos+3] = 255;
       visited[idx] = 1;
       stack.push([x+1, y], [x-1, y], [x, y+1], [x, y-1]);
