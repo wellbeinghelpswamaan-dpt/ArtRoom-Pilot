@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Art Room - Real-Time Collaboration</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg-main: #F9F7F2; --bg-panel: #FFFFFF; --bg-canvas: #FFFFFF;
+    --accent: #5C715E; --accent-light: #E8ECE8;
+    --text-main: #333333; --text-muted: #777777;
+    --border: #E0DCD3; --shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-main); color: var(--text-main);
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  
+  /* Auth & Session Screens */
+  #auth-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--bg-main); z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .auth-box {
+    background: var(--bg-panel); padding: 40px; border-radius: 12px;
+    box-shadow: var(--shadow); width: 100%; max-width: 400px; text-align: center;
+  }
+  .auth-box h2 { margin-bottom: 24px; color: var(--accent); }
+  .auth-box input {
+    width: 100%; padding: 12px; margin-bottom: 16px; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 1rem;
+  }
+  .auth-box button {
+    width: 100%; padding: 12px; background: var(--accent); color: white;
+    border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; margin-bottom: 12px;
+  }
+  .auth-box button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .auth-box .toggle-link { color: var(--accent); cursor: pointer; font-size: 0.9rem; text-decoration: underline; }
+  .error-msg { color: #c0392b; font-size: 0.9rem; margin-bottom: 12px; display: none; }
+
+  /* Main Layout */
+  header {
+    background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; z-index: 10;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 600; color: var(--accent); }
+  .session-info { font-size: 0.9rem; color: var(--text-muted); display: flex; align-items: center; gap: 12px; }
+  .session-code { background: var(--accent-light); padding: 4px 12px; border-radius: 4px; font-weight: 600; color: var(--accent); letter-spacing: 1px; }
+  
+  main { flex: 1; display: flex; overflow: hidden; }
+  
+  /* Host Sidebar */
+  #host-sidebar {
+    width: 300px; background: var(--bg-panel); border-right: 1px solid var(--border);
+    padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px;
+  }
+  #host-sidebar.hidden { display: none; }
+  .sidebar-section h3 {
+    font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-muted); margin-bottom: 12px;
+  }
+  
+  /* Grid View for Thumbnails */
+  .guest-grid { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 12px; 
+  }
+  .guest-thumb {
+    border: 2px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer;
+    transition: all 0.2s; background: var(--bg-main);
+  }
+  .guest-thumb:hover, .guest-thumb.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); }
+  .guest-thumb img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: white; }
+  .guest-thumb .guest-name {
+    padding: 6px; font-size: 0.8rem; font-weight: 600; text-align: center;
+    color: var(--text-main);
+  }
+  
+  .template-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
+  .template-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px;
+    background: var(--bg-main); border-radius: 6px; font-size: 0.9rem; cursor: pointer;
+  }
+  .template-item:hover { background: var(--accent-light); }
+  .template-item img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; }
+  .template-item .delete-btn {
+    margin-left: auto; color: #c0392b; cursor: pointer; font-size: 1.2rem; padding: 0 4px;
+  }
+  .upload-btn {
+    width: 100%; padding: 10px; border: 2px dashed var(--border); background: transparent;
+    border-radius: 6px; cursor: pointer; color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;
+  }
+  .upload-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Workspace */
+  #workspace { flex: 1; display: flex; flex-direction: column; background: var(--bg-main); }
+  #toolbar {
+    background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .tool-group { display: flex; gap: 8px; padding-right: 16px; border-right: 1px solid var(--border); align-items: center; }
+  .tool-group:last-child { border-right: none; }
+  .tool-btn {
+    width: 40px; height: 40px; border: 2px solid transparent; background: var(--bg-main);
+    border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+  }
+  .tool-btn:hover { background: var(--accent-light); }
+  .tool-btn.active { border-color: var(--accent); background: var(--accent-light); }
+  
+  .color-palette { display: flex; gap: 6px; }
+  .color-swatch { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+  .color-swatch.active { border-color: var(--text-main); }
+  
+  .action-btn {
+    padding: 8px 16px; background: transparent; border: 1px solid var(--border);
+    border-radius: 6px; cursor: pointer; font-size: 0.9rem;
+  }
+  .action-btn:hover { background: var(--bg-main); }
+  .action-btn.warn { color: #c0392b; border-color: #e6b8b3; }
+
+  #canvas-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  #drawing-area {
+    width: 100%; max-width: 800px; aspect-ratio: 4/3; background: var(--bg-canvas);
+    border-radius: 12px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  #main-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: crosshair; }
+  #template-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; display: flex; align-items: center; justify-content: center;
+  }
+  #template-overlay svg, #template-overlay img { width: 90%; height: 90%; object-fit: contain; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <h2>🎨 Art Room</h2>
+    
+    <!-- Host Login -->
+    <div id="host-login-form">
+      <h3 style="margin-bottom:16px; font-size:1.1rem;">Host Login</h3>
+      <input type="email" id="host-email" placeholder="Email address">
+      <input type="password" id="host-password" placeholder="Password">
+      <div class="error-msg" id="host-error"></div>
+      <button onclick="handleHostLogin()">Log In</button>
+      <button class="secondary" onclick="handleHostSignup()">Create Host Account</button>
+      <p style="margin-top:16px; font-size:0.9rem;">
+        Not a host? <span class="toggle-link" onclick="showGuestJoin()">Join as Guest</span>
+      </p>
+    </div>
+
+    <!-- Guest Join -->
+    <div id="guest-join-form" class="hidden">
+      <h3 style="margin-bottom:16px; font-size:1.1rem;">Join Session</h3>
+      <input type="text" id="guest-name" placeholder="Your Name">
+      <input type="email" id="guest-email" placeholder="Your Email">
+      <input type="text" id="session-code-input" placeholder="Session Code (e.g., ART-1234)" style="text-transform:uppercase;">
+      <div class="error-msg" id="guest-error"></div>
+      <button onclick="handleGuestJoin()">Join Session Immediately</button>
+      <p style="margin-top:16px; font-size:0.9rem;">
+        Are you a therapist? <span class="toggle-link" onclick="showHostLogin()">Log In as Host</span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Main App (Hidden until auth) -->
+<header id="app-header" class="hidden">
+  <h1>🎨 Art Room</h1>
+  <div class="session-info">
+    <span id="user-display"></span>
+    <span id="session-display" class="hidden">Session: <span class="session-code" id="session-code-display"></span></span>
+    <button class="action-btn warn" onclick="logout()" style="margin-left:12px;">Logout</button>
+  </div>
+</header>
+
+<main id="app-main" class="hidden">
+  <!-- Host Sidebar -->
+  <aside id="host-sidebar" class="hidden">
+    <div class="sidebar-section">
+      <h3>Session Control</h3>
+      <button class="action-btn" onclick="createSession()" style="width:100%; margin-bottom:12px; background:var(--accent); color:white;" id="create-session-btn">Create New Session</button>
+      <button class="action-btn warn" onclick="endSession()" style="width:100%; display:none;" id="end-session-btn">End Session</button>
+    </div>
+
+    <div class="sidebar-section" id="guests-section" style="display:none;">
+      <h3>Live Canvases (<span id="guest-count">0</span>)</h3>
+      <div class="guest-grid" id="guest-grid"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Custom Templates (<span id="template-count">0</span>/5)</h3>
+      <div class="template-list" id="template-list"></div>
+      <button class="upload-btn" id="upload-template-btn" onclick="document.getElementById('template-file').click()">+ Add Template</button>
+      <input type="file" id="template-file" hidden accept="image/*" onchange="handleTemplateUpload(event)">
+    </div>
+  </aside>
+
+  <!-- Workspace -->
+  <section id="workspace">
+    <div id="toolbar">
+      <div class="tool-group">
+        <button class="tool-btn active" data-tool="brush" title="Brush">🖌️</button>
+        <button class="tool-btn" data-tool="pen" title="Pen">✒️</button>
+        <button class="tool-btn" data-tool="fill" title="Fill">🪣</button>
+        <button class="tool-btn" data-tool="eraser" title="Eraser">🧽</button>
+      </div>
+      <div class="tool-group">
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem;">
+          Size: <input type="range" id="brush-size" min="2" max="50" value="8" style="width:80px;">
+          <span id="size-display">8</span>
+        </label>
+      </div>
+      <div class="tool-group">
+        <div class="color-palette" id="color-palette"></div>
+      </div>
+      <div class="tool-group" style="margin-left:auto; border-right:none;">
+        <button class="action-btn" onclick="clearCanvas()">Clear</button>
+        <button class="action-btn" onclick="downloadCanvas()">💾 Save</button>
+      </div>
+    </div>
+
+    <div id="canvas-container">
+      <div id="drawing-area">
+        <canvas id="main-canvas"></canvas>
+        <div id="template-overlay"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ==========================================
+  // 1. SUPABASE INITIALIZATION
+  // ==========================================
+  const SUPABASE_URL = 'https://onvierszfarwsxcwskbf.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_ooU0_7hf0mIQdAe5eBDQFQ_X5MX-m_9';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // ==========================================
+  // 2. STATE MANAGEMENT
+  // ==========================================
+  const state = {
+    user: null,
+    sessionCode: null,
+    isHost: false,
+    tool: 'brush',
+    color: '#333333',
+    brushSize: 8,
+    isDrawing: false,
+    lastX: 0,
+    lastY: 0,
+    customTemplates: [],
+    channel: null,
+    guestCanvases: {} 
+  };
+
+  const colors = ['#333333', '#E74C3C', '#E67E22', '#F1C40F', '#2ECC71', '#3498DB', '#9B59B6', '#FFFFFF'];
+  const canvas = document.getElementById('main-canvas');
+  const ctx = canvas.getContext('2d');
+  const templateOverlay = document.getElementById('template-overlay');
+  const strokesCanvas = document.createElement('canvas');
+  const strokesCtx = strokesCanvas.getContext('2d');
+
+  // ==========================================
+  // 3. AUTH & SESSION LOGIC
+  // ==========================================
+  function showGuestJoin() {
+    document.getElementById('host-login-form').classList.add('hidden');
+    document.getElementById('guest-join-form').classList.remove('hidden');
+  }
+
+  function showHostLogin() {
+    document.getElementById('guest-join-form').classList.add('hidden');
+    document.getElementById('host-login-form').classList.remove('hidden');
+  }
+
+  async function handleHostSignup() {
+    const email = document.getElementById('host-email').value;
+    const password = document.getElementById('host-password').value;
+    if (!email || !password) return showError('host-error', 'Please fill all fields');
+
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) return showError('host-error', error.message);
+
+    await supabase.from('profiles').insert({ email, role: 'host', subscription_tier: 'free' });
+    showError('host-error', 'Account created! Please log in.', '#2ECC71');
+  }
+
+  async function handleHostLogin() {
+    const email = document.getElementById('host-email').value;
+    const password = document.getElementById('host-password').value;
+    if (!email || !password) return showError('host-error', 'Please fill all fields');
+
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return showError('host-error', error.message);
+
+    const { data: profile } = await supabase.from('profiles').select('*').eq('email', email).single();
+    state.user = profile;
+    state.isHost = true;
+    enterApp();
+  }
+
+  async function handleGuestJoin() {
+    const name = document.getElementById('guest-name').value;
+    const email = document.getElementById('guest-email').value;
+    const code = document.getElementById('session-code-input').value.trim().toUpperCase();
+    
+    if (!name || !email || !code) return showError('guest-error', 'Please fill all fields');
+
+    const { data: session, error } = await supabase.from('sessions').select('*').eq('code', code).eq('is_active', true).single();
+    if (error || !session) return showError('guest-error', 'Invalid or expired session code');
+
+    state.user = { email, name, role: 'guest' };
+    state.sessionCode = code;
+    state.isHost = false;
+    enterApp();
+  }
+
+  function enterApp() {
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app-header').classList.remove('hidden');
+    document.getElementById('app-main').classList.remove('hidden');
+    
+    document.getElementById('user-display').textContent = state.isHost ? `Host: ${state.user.email}` : `Guest: ${state.user.name}`;
+
+    if (state.isHost) {
+      document.getElementById('host-sidebar').classList.remove('hidden');
+      loadCustomTemplates();
+    } else {
+      document.getElementById('session-display').classList.remove('hidden');
+      document.getElementById('session-code-display').textContent = state.sessionCode;
+      joinSessionRealtime(state.sessionCode);
+    }
+
+    initCanvas();
+    initUI();
+  }
+
+  function logout() {
+    if (state.channel) state.channel.unsubscribe();
+    supabase.auth.signOut();
+    location.reload();
+  }
+
+  function showError(id, msg, color = '#c0392b') {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.style.color = color;
+    el.style.display = 'block';
+  }
+
+  // ==========================================
+  // 4. SESSION & REALTIME LOGIC
+  // ==========================================
+  async function createSession() {
+    // Generate short, memorable code: ART-XXXX
+    const code = 'ART-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+    const { error } = await supabase.from('sessions').insert({
+      code,
+      host_id: state.user.id,
+      host_email: state.user.email
+    });
+    if (error) return alert('Error creating session: ' + error.message);
+
+    state.sessionCode = code;
+    document.getElementById('session-display').classList.remove('hidden');
+    document.getElementById('session-code-display').textContent = code;
+    document.getElementById('create-session-btn').style.display = 'none';
+    document.getElementById('end-session-btn').style.display = 'block';
+    document.getElementById('guests-section').style.display = 'block';
+
+    joinSessionRealtime(code, true);
+  }
+
+  async function endSession() {
+    if (!confirm('End session? All guest canvases will be cleared.')) return;
+    await supabase.from('sessions').update({ is_active: false }).eq('code', state.sessionCode);
+    if (state.channel) state.channel.unsubscribe();
+    state.sessionCode = null;
+    document.getElementById('session-display').classList.add('hidden');
+    document.getElementById('create-session-btn').style.display = 'block';
+    document.getElementById('end-session-btn').style.display = 'none';
+    document.getElementById('guests-section').style.display = 'none';
+    document.getElementById('guest-grid').innerHTML = '';
+    clearCanvas();
+  }
+
+  function joinSessionRealtime(code, isHost = false) {
+    state.channel = supabase.channel(`session-${code}`);
+    
+    state.channel.on('broadcast', { event: 'canvas-update' }, (payload) => {
+      if (isHost) {
+        state.guestCanvases[payload.payload.email] = payload.payload.dataUrl;
+        renderGuestGrid();
+      } else {
+        if (payload.payload.isHost) {
+          loadCanvasFromDataUrl(payload.payload.dataUrl);
+        }
+      }
+    }).subscribe();
+
+    if (isHost) {
+      state.channel.on('broadcast', { event: 'guest-joined' }, () => {
+        renderGuestGrid();
+      });
+    } else {
+      setTimeout(() => {
+        state.channel.send({
+          type: 'broadcast',
+          event: 'guest-joined',
+          payload: { email: state.user.email, name: state.user.name }
+        });
+      }, 1000);
+    }
+  }
+
+  function broadcastCanvas() {
+    if (!state.channel || !state.sessionCode) return;
+    const dataUrl = strokesCanvas.toDataURL();
+    state.channel.send({
+      type: 'broadcast',
+      event: 'canvas-update',
+      payload: {
+        email: state.user.email,
+        isHost: state.isHost,
+        dataUrl: dataUrl
+      }
+    });
+  }
+
+  function renderGuestGrid() {
+    const grid = document.getElementById('guest-grid');
+    grid.innerHTML = '';
+    
+    // 1. Add "You" (current user) first
+    const myDataUrl = strokesCanvas.toDataURL();
+    const myName = state.isHost ? 'Host (You)' : (state.user.name + ' (You)');
+    addThumbnailToGrid(grid, myName, myDataUrl, true);
+
+    // 2. Add others
+    const others = Object.keys(state.guestCanvases).filter(email => email !== state.user.email);
+    others.forEach(email => {
+      const name = email.split('@')[0];
+      addThumbnailToGrid(grid, name, state.guestCanvases[email], false);
+    });
+    
+    document.getElementById('guest-count').textContent = others.length + 1;
+  }
+
+  function addThumbnailToGrid(container, name, dataUrl, isSelf) {
+    const div = document.createElement('div');
+    div.className = `guest-thumb ${isSelf ? 'active' : ''}`;
+    div.innerHTML = `
+      <img src="${dataUrl}" alt="${name}">
+      <div class="guest-name">${name}</div>
+    `;
+    div.onclick = () => {
+      document.querySelectorAll('.guest-thumb').forEach(t => t.classList.remove('active'));
+      div.classList.add('active');
+      // In a full app, this could swap the main canvas view. For pilot, it just highlights.
+    };
+    container.appendChild(div);
+  }
+
+  // ==========================================
+  // 5. CUSTOM TEMPLATES (Max 5)
+  // ==========================================
+  async function loadCustomTemplates() {
+    const { data, error } = await supabase.from('custom_templates').select('*').eq('host_id', state.user.id);
+    if (error) return console.error(error);
+    
+    state.customTemplates = data || [];
+    renderTemplateList();
+  }
+
+  function renderTemplateList() {
+    const list = document.getElementById('template-list');
+    const countEl = document.getElementById('template-count');
+    const uploadBtn = document.getElementById('upload-template-btn');
+    
+    list.innerHTML = '';
+    countEl.textContent = state.customTemplates.length;
+    uploadBtn.disabled = state.customTemplates.length >= 5;
+    uploadBtn.textContent = state.customTemplates.length >= 5 ? 'Limit Reached (5/5)' : '+ Add Template';
+
+    state.customTemplates.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'template-item';
+      div.innerHTML = `
+        <img src="${t.image_data}">
+        <span style="flex:1; overflow:hidden; text-overflow:ellipsis;">${t.name}</span>
+        <span class="delete-btn" onclick="deleteTemplate('${t.id}')">×</span>
+      `;
+      div.onclick = (e) => {
+        if (e.target.classList.contains('delete-btn')) return;
+        templateOverlay.innerHTML = `<img src="${t.image_data}" style="width:90%; height:90%; object-fit:contain;">`;
+      };
+      list.appendChild(div);
+    });
+  }
+
+  async function handleTemplateUpload(event) {
+    const file = event.target.files[0];
+    if (!file || state.customTemplates.length >= 5) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const imageData = e.target.result;
+      const { error } = await supabase.from('custom_templates').insert({
+        host_id: state.user.id,
+        name: file.name,
+        image_data: imageData
+      });
+
+      if (error) {
+        alert('Error: ' + error.message);
+      } else {
+        loadCustomTemplates();
+        templateOverlay.innerHTML = `<img src="${imageData}" style="width:90%; height:90%; object-fit:contain;">`;
+      }
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+
+  async function deleteTemplate(id) {
+    if (!confirm('Delete this template?')) return;
+    await supabase.from('custom_templates').delete().eq('id', id);
+    loadCustomTemplates();
+  }
+
+  // ==========================================
+  // 6. CANVAS & DRAWING LOGIC
+  // ==========================================
+  function initCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    strokesCanvas.width = rect.width;
+    strokesCanvas.height = rect.height;
+    strokesCtx.fillStyle = '#FFFFFF';
+    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
+    redrawAll();
+  }
+
+  function initUI() {
+    const palette = document.getElementById('color-palette');
+    colors.forEach(c => {
+      const swatch = document.createElement('div');
+      swatch.className = `color-swatch ${c === state.color ? 'active' : ''}`;
+      swatch.style.backgroundColor = c;
+      if (c === '#FFFFFF') swatch.style.border = '2px solid #ccc';
+      swatch.onclick = () => {
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+        swatch.classList.add('active');
+        state.color = c;
+      };
+      palette.appendChild(swatch);
+    });
+
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tool = btn.dataset.tool;
+      };
+    });
+
+    document.getElementById('brush-size').addEventListener('input', (e) => {
+      state.brushSize = parseInt(e.target.value);
+      document.getElementById('size-display').textContent = state.brushSize;
+    });
+  }
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    state.isDrawing = true;
+    const pos = getPos(e);
+    
+    if (state.tool === 'fill') {
+      floodFill(Math.floor(pos.x), Math.floor(pos.y), state.color);
+      state.isDrawing = false;
+      broadcastCanvas();
+      return;
+    }
+
+    state.lastX = pos.x;
+    state.lastY = pos.y;
+  }
+
+  function draw(e) {
+    e.preventDefault();
+    if (!state.isDrawing) return;
+    const pos = getPos(e);
+    
+    strokesCtx.beginPath();
+    strokesCtx.moveTo(state.lastX, state.lastY);
+    strokesCtx.lineTo(pos.x, pos.y);
+    strokesCtx.strokeStyle = state.tool === 'eraser' ? '#FFFFFF' : state.color;
+    strokesCtx.lineWidth = state.tool === 'eraser' ? 20 : state.brushSize;
+    strokesCtx.lineCap = 'round';
+    strokesCtx.lineJoin = 'round';
+    strokesCtx.globalAlpha = state.tool === 'brush' ? 0.8 : 1.0;
+    strokesCtx.stroke();
+    strokesCtx.globalAlpha = 1.0;
+    
+    state.lastX = pos.x;
+    state.lastY = pos.y;
+    redrawAll();
+  }
+
+  function stopDraw(e) {
+    if (state.isDrawing) {
+      state.isDrawing = false;
+      broadcastCanvas();
+    }
+  }
+
+  function redrawAll() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(strokesCanvas, 0, 0);
+  }
+
+  function loadCanvasFromDataUrl(dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      strokesCtx.clearRect(0, 0, strokesCanvas.width, strokesCanvas.height);
+      strokesCtx.drawImage(img, 0, 0);
+      redrawAll();
+    };
+    img.src = dataUrl;
+  }
+
+  function clearCanvas() {
+    strokesCtx.fillStyle = '#FFFFFF';
+    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
+    redrawAll();
+    broadcastCanvas();
+  }
+
+  function downloadCanvas() {
+    const link = document.createElement('a');
+    link.download = `artroom-${state.sessionCode || 'artwork'}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function floodFill(startX, startY, fillColor) {
+    const imageData = strokesCtx.getImageData(0, 0, strokesCanvas.width, strokesCanvas.height);
+    const data = imageData.data;
+    const width = strokesCanvas.width;
+    const height = strokesCanvas.height;
+    const startPos = (startY * width + startX) * 4;
+    const targetColor = [data[startPos], data[startPos+1], data[startPos+2], data[startPos+3]];
+    
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(fillColor);
+    const fill = result ? {
+      r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16)
+    } : { r: 0, g: 0, b: 0 };
+
+    if (targetColor[0] === fill.r && targetColor[1] === fill.g && targetColor[2] === fill.b) return;
+
+    const stack = [[startX, startY]];
+    const visited = new Uint8Array(width * height);
+
+    while (stack.length > 0) {
+      const [x, y] = stack.pop();
+      if (x < 0 || x >= width || y < 0 || y >= height) continue;
+      const idx = y * width + x;
+      if (visited[idx]) continue;
+      
+      const pos = idx * 4;
+      if (Math.abs(data[pos] - targetColor[0]) > 15 || Math.abs(data[pos+1] - targetColor[1]) > 15 || Math.abs(data[pos+2] - targetColor[2]) > 15) continue;
+
+      data[pos] = fill.r; data[pos+1] = fill.g; data[pos+2] = fill.b; data[pos+3] = 255;
+      visited[idx] = 1;
+      stack.push([x+1, y], [x-1, y], [x, y+1], [x, y-1]);
+    }
+    strokesCtx.putImageData(imageData, 0, 0);
+    redrawAll();
+  }
+
+  window.addEventListener('resize', initCanvas);
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', draw, { passive: false });
+  canvas.addEventListener('touchend', stopDraw);
+</script>
+</body>
+</html>
