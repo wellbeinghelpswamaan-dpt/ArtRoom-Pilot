@@ -342,7 +342,6 @@
     }catch(err){ showError('host-error',err.message); }
   }
 
-  // FIXED: Guest join now only requires name + code (no email)
   async function handleGuestJoin(){
     clearMessages();
     const name=document.getElementById('guest-name').value.trim();
@@ -364,9 +363,7 @@
     document.getElementById('app-header').classList.remove('hidden');
     document.getElementById('app-main').classList.remove('hidden');
     document.getElementById('user-display').textContent=(state.isHost?'Host: ':'Guest: ')+(state.user.email||state.user.name);
-    
     updateActivityBadge();
-    
     if(state.isHost){
       document.getElementById('host-sidebar').classList.remove('hidden');
       document.getElementById('activity-section').style.display='block';
@@ -396,48 +393,21 @@
   }
 
   function logout(){ if(state.channel)state.channel.unsubscribe(); supabaseClient.auth.signOut(); location.reload(); }
-
-  function toggleSidebar(){
-    const sb=document.getElementById('host-sidebar');
-    const ov=document.getElementById('sidebar-overlay');
-    sb.classList.toggle('open');
-    ov.classList.toggle('show');
-  }
-
+  function toggleSidebar(){ document.getElementById('host-sidebar').classList.toggle('open'); document.getElementById('sidebar-overlay').classList.toggle('show'); }
   function toggleViewOnly(){
     state.viewOnly=!state.viewOnly;
     const btn=document.getElementById('view-only-btn');
     const badge=document.getElementById('view-only-badge');
     const toolbar=document.getElementById('toolbar');
-    
-    if(state.viewOnly){
-      btn.textContent='🔓 Unlock';
-      btn.classList.add('locked');
-      badge.classList.remove('hidden');
-      toolbar.style.opacity='0.4';
-      toolbar.style.pointerEvents='none';
-    }else{
-      btn.textContent='👁️ View Only';
-      btn.classList.remove('locked');
-      badge.classList.add('hidden');
-      toolbar.style.opacity='1';
-      toolbar.style.pointerEvents='auto';
-    }
+    if(state.viewOnly){ btn.textContent='🔓 Unlock'; btn.classList.add('locked'); badge.classList.remove('hidden'); toolbar.style.opacity='0.4'; toolbar.style.pointerEvents='none'; }
+    else{ btn.textContent='👁️ View Only'; btn.classList.remove('locked'); badge.classList.add('hidden'); toolbar.style.opacity='1'; toolbar.style.pointerEvents='auto'; }
   }
-
-  // NEW: Toggle host demo visibility for guests
   function toggleHostDemo(){
     state.showHostDemo=!state.showHostDemo;
     const btn=document.getElementById('toggle-demo-btn');
     const overlay=document.getElementById('host-demo-overlay');
-    
-    if(state.showHostDemo){
-      btn.textContent='🙈 Hide Demo';
-      overlay.classList.add('show');
-    }else{
-      btn.textContent='👁️ Show Demo';
-      overlay.classList.remove('show');
-    }
+    if(state.showHostDemo){ btn.textContent='🙈 Hide Demo'; overlay.classList.add('show'); }
+    else{ btn.textContent='👁️ Show Demo'; overlay.classList.remove('show'); }
   }
 
   async function createSession(){
@@ -453,7 +423,6 @@
     joinSessionRealtime(code,true);
     if(window.innerWidth <= 768) toggleSidebar();
   }
-  
   async function endSession(){
     if(!confirm('End session?'))return;
     await supabaseClient.from('sessions').update({is_active:false}).eq('code',state.sessionCode);
@@ -471,24 +440,11 @@
   function joinSessionRealtime(code,isHost){
     state.channel=supabaseClient.channel(`session-${code}`);
     state.channel.on('broadcast',{event:'canvas-update'},p=>{
-      if(isHost){ 
-        state.guestCanvases[p.payload.guestId||p.payload.email]={dataUrl:p.payload.dataUrl,composite:p.payload.composite}; 
-        renderGuestGrid(); 
-      } else if(p.payload.isHostDemo && state.showHostDemo){
-        // Guest receives host demo and displays it
-        document.getElementById('host-demo-img').src=p.payload.dataUrl;
-        document.getElementById('host-demo-overlay').classList.add('show');
-      }
+      if(isHost){ state.guestCanvases[p.payload.guestId||p.payload.email]={dataUrl:p.payload.dataUrl,composite:p.payload.composite}; renderGuestGrid(); } 
+      else if(p.payload.isHostDemo && state.showHostDemo){ document.getElementById('host-demo-img').src=p.payload.dataUrl; document.getElementById('host-demo-overlay').classList.add('show'); }
     });
     state.channel.on('broadcast',{event:'setup-update'},p=>{
-      if(!isHost){ 
-        applyActivity(p.payload.activity); 
-        if(p.payload.templateSvg){ 
-          state.currentTemplateSource=p.payload.templateSvg; 
-          templateOverlay.innerHTML=p.payload.templateSvg; 
-          rasterizeTemplate(p.payload.templateSvg);
-        }
-      }
+      if(!isHost){ applyActivity(p.payload.activity); if(p.payload.templateSvg){ state.currentTemplateSource=p.payload.templateSvg; templateOverlay.innerHTML=p.payload.templateSvg; rasterizeTemplate(p.payload.templateSvg);} }
     });
     state.channel.on('broadcast',{event:'request-setup'},()=>{ if(isHost) broadcastSetup(); });
     state.channel.on('broadcast',{event:'session-end'},()=>{ if(!isHost){ alert('Session ended.'); logout(); } });
@@ -496,44 +452,17 @@
     if(!isHost) setTimeout(()=>state.channel.send({type:'broadcast',event:'request-setup',payload:{}}),800);
   }
 
-  // FIXED: Host broadcasts as demo for guests to see
   function broadcastCanvas(){ 
     if(!state.channel||!state.sessionCode)return; 
-    const now=Date.now();
-    if(now-state.lastBroadcast<500) return;
-    state.lastBroadcast=now;
-    
-    const composite=getCompositeCanvas();
-    const thumbnail=getThumbnailCanvas(200);
-    
-    state.channel.send({
-      type:'broadcast',event:'canvas-update',
-      payload:{
-        guestId:state.guestId||state.user.email,
-        email:state.user.email,
-        dataUrl:thumbnail.toDataURL('image/jpeg',0.7),
-        composite:composite.toDataURL('image/jpeg',0.7),
-        isHostDemo:state.isHost
-      }
-    }); 
+    const now=Date.now(); if(now-state.lastBroadcast<500) return; state.lastBroadcast=now;
+    const composite=getCompositeCanvas(); const thumbnail=getThumbnailCanvas(200);
+    state.channel.send({type:'broadcast',event:'canvas-update',payload:{guestId:state.guestId||state.user.email,email:state.user.email,dataUrl:thumbnail.toDataURL('image/jpeg',0.7),composite:composite.toDataURL('image/jpeg',0.7),isHostDemo:state.isHost}}); 
   }
-
-  function getThumbnailCanvas(size){
-    const thumb=document.createElement('canvas');
-    thumb.width=size; thumb.height=size*0.75;
-    const t=thumb.getContext('2d');
-    t.drawImage(canvas,0,0,size,size*0.75);
-    return thumb;
-  }
-
-  function broadcastSetup(){ 
-    if(!state.channel||!state.sessionCode)return; 
-    state.channel.send({type:'broadcast',event:'setup-update',payload:{activity:state.activity,templateSvg:state.currentTemplateSource}}); 
-  }
+  function getThumbnailCanvas(size){ const thumb=document.createElement('canvas'); thumb.width=size; thumb.height=size*0.75; const t=thumb.getContext('2d'); t.drawImage(canvas,0,0,size,size*0.75); return thumb; }
+  function broadcastSetup(){ if(!state.channel||!state.sessionCode)return; state.channel.send({type:'broadcast',event:'setup-update',payload:{activity:state.activity,templateSvg:state.currentTemplateSource}}); }
 
   function getCompositeCanvas(){
-    const comp=document.createElement('canvas');
-    comp.width=canvas.width; comp.height=canvas.height;
+    const comp=document.createElement('canvas'); comp.width=canvas.width; comp.height=canvas.height;
     const c=comp.getContext('2d');
     c.fillStyle='#FFFFFF'; c.fillRect(0,0,comp.width,comp.height);
     c.drawImage(strokesCanvas,0,0);
@@ -561,20 +490,45 @@
     if(state.isHost) renderTemplates();
     updateActivityBadge();
   }
+
+  // UPDATED: Added Blank Canvas option to Coloring and Mandala
   function renderTemplates(){
     const grid=document.getElementById('template-grid'); grid.innerHTML='';
+    
+    // Helper to create the Blank Canvas card
+    const createBlankCard = () => {
+      const c=document.createElement('div'); 
+      c.className='template-card'+(state.template==='blank'?' active':''); 
+      c.innerHTML='<div style="color:var(--text-muted);font-size:.8rem;text-align:center;">Blank<br>Canvas</div>'; 
+      c.onclick=()=>{ 
+        document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); 
+        c.classList.add('active'); 
+        state.template='blank'; 
+        state.currentTemplateSource=null; 
+        state.templateReady=false; 
+        templateOverlay.innerHTML=''; 
+        templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height); 
+        broadcastSetup(); 
+        redrawAll(); 
+      }; 
+      grid.appendChild(c);
+    };
+
     if(state.activity==='mandala'){
+      createBlankCard(); // Add blank first
       ['easy','medium','complex'].forEach(level=>{
         if(!mandalaTemplates[level])return;
         const h=document.createElement('div'); h.style.gridColumn='1/-1'; h.style.fontWeight='600'; h.style.fontSize='.8rem'; h.style.color='var(--accent)'; h.textContent=level[0].toUpperCase()+level.slice(1); grid.appendChild(h);
         mandalaTemplates[level].forEach(t=>{ const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); broadcastSetup(); }; grid.appendChild(c); });
       });
     } else if(state.activity==='coloring'){
+      createBlankCard(); // Add blank first
       coloringTemplates.forEach(t=>{ const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); broadcastSetup(); }; grid.appendChild(c); });
     } else {
       const c=document.createElement('div'); c.className='template-card active'; c.innerHTML='<div style="color:var(--text-muted);font-size:.8rem;">Blank</div>'; c.onclick=()=>{ state.template='blank'; state.currentTemplateSource=null; templateOverlay.innerHTML=''; rasterizeTemplate(null); broadcastSetup(); }; grid.appendChild(c);
     }
   }
+
   document.addEventListener('click',e=>{ const b=e.target.closest('#activity-options .option-btn'); if(b){ applyActivity(b.dataset.val); broadcastSetup(); } });
   document.addEventListener('change',e=>{ if(e.target.id==='mirror-count') state.mirrorCount=parseInt(e.target.value); });
 
@@ -592,21 +546,13 @@
     const grid=document.getElementById('guest-grid'); if(!grid)return; grid.innerHTML='';
     addThumb(grid,'You (Host)',getCompositeCanvas().toDataURL('image/jpeg',0.7),true);
     const guests=Object.keys(state.guestCanvases).filter(id=>id!==(state.guestId||state.user.email));
-    guests.forEach(id=>{ 
-      const g=state.guestCanvases[id];
-      addThumb(grid,id.startsWith('guest-')?id.substring(6):id.split('@')[0],g.composite||g.dataUrl,false); 
-    });
+    guests.forEach(id=>{ const g=state.guestCanvases[id]; addThumb(grid,id.startsWith('guest-')?id.substring(6):id.split('@')[0],g.composite||g.dataUrl,false); });
     document.getElementById('guest-count').textContent=guests.length;
   }
   function addThumb(container,name,url,isSelf){ 
-    const d=document.createElement('div'); 
-    d.className='guest-thumb'+(isSelf?' active':''); 
+    const d=document.createElement('div'); d.className='guest-thumb'+(isSelf?' active':''); 
     d.innerHTML=`${!isSelf?'<div class="live-badge">LIVE</div>':''}<img src="${url}"><div class="guest-name">${name}</div>`; 
-    d.onclick=()=>{ 
-      document.querySelectorAll('.guest-thumb').forEach(x=>x.classList.remove('active')); 
-      d.classList.add('active'); 
-      if(!isSelf) openViewer(url); 
-    }; 
+    d.onclick=()=>{ document.querySelectorAll('.guest-thumb').forEach(x=>x.classList.remove('active')); d.classList.add('active'); if(!isSelf) openViewer(url); }; 
     container.appendChild(d); 
   }
   function openViewer(url){ document.getElementById('viewer-img').src=url; document.getElementById('viewer-modal').classList.add('show'); }
