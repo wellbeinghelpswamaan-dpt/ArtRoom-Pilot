@@ -52,6 +52,12 @@
     .close-sidebar{display:block;}
     .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:99;}
     .sidebar-overlay.show{display:block;}
+    /* Auto-open hint for mobile hosts */
+    .mobile-hint{display:block;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:white;padding:10px 20px;border-radius:20px;font-size:.85rem;z-index:101;animation:fadeInOut 3s ease-in-out;pointer-events:none;}
+    @keyframes fadeInOut{0%{opacity:0;transform:translateX(-50%) translateY(20px);}20%{opacity:1;transform:translateX(-50%) translateY(0);}80%{opacity:1;transform:translateX(-50%) translateY(0);}100%{opacity:0;transform:translateX(-50%) translateY(-20px);}}
+  }
+  @media (min-width: 769px) {
+    .mobile-hint{display:none;}
   }
 
   .option-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -219,7 +225,7 @@
         <button class="tool-btn" data-tool="tape">📏</button>
       </div>
       <div class="tool-group">
-        <input type="range" id="brush-size" min="2" max="50" value="8" style="width:80px;">
+        <input type="range" id="brush-size" min="2" max="50"" value="8" style="width:80px;">
       </div>
       <div class="tool-group" id="shapes-group">
         <button class="shape-btn" data-shape="circle"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#333" stroke-width="2"/></svg></button>
@@ -370,7 +376,17 @@
       document.getElementById('template-section').style.display='block';
       document.getElementById('custom-section').style.display='block';
       document.getElementById('view-only-btn').style.display='block';
-      if(window.innerWidth > 768) document.getElementById('host-sidebar').classList.add('open');
+      // FIXED: Auto-open sidebar on mobile for hosts
+      document.getElementById('host-sidebar').classList.add('open');
+      if(window.innerWidth <= 768) {
+        document.getElementById('sidebar-overlay').classList.add('show');
+        // Show mobile hint
+        const hint = document.createElement('div');
+        hint.className = 'mobile-hint';
+        hint.textContent = '👆 Tap ☰ to access controls';
+        document.body.appendChild(hint);
+        setTimeout(() => hint.remove(), 3500);
+      }
       loadCustomTemplates();
       applyActivity(state.activity);
       renderTemplates();
@@ -621,64 +637,39 @@
   function undoAction(){ if(state.history.length>1){ state.history.pop(); if(state.shapes.length)state.shapes.pop(); state.selectedShape=null; const img=new Image(); img.src=state.history[state.history.length-1]; img.onload=()=>{ strokesCtx.clearRect(0,0,strokesCanvas.width,strokesCanvas.height); strokesCtx.drawImage(img,0,0); redrawAll(); broadcastCanvas(); }; } }
   function clearCanvas(){ strokesCtx.fillStyle='#FFFFFF'; strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height); state.shapes=[]; state.selectedShape=null; redrawAll(); saveState(); broadcastCanvas(); }
   function downloadCanvas(){ const l=document.createElement('a'); l.download=`artroom-${state.sessionCode||'art'}.png`; l.href=getCompositeCanvas().toDataURL('image/png'); l.click(); }
-  
-  // FIXED: Flood fill now checks the main visible canvas (which includes shapes) for boundaries
   function floodFill(sx,sy,fillColor){ 
-    // 1. Get data from the MAIN visible canvas (contains strokes + shapes)
     const mainId = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const mainData = mainId.data;
-    
-    // 2. Get data from template canvas (contains template outlines)
     const td = templateCtx.getImageData(0, 0, templateCanvas.width, templateCanvas.height);
     const t = td.data;
-    
     const W = canvas.width, H = canvas.height;
     const sp = (sy * W + sx) * 4;
-    
-    // Target color is what's currently visible on the main canvas at the click point
     const tgt = [mainData[sp], mainData[sp+1], mainData[sp+2]];
     const f = hexToRgb(fillColor);
-    
     if (tgt[0]===f.r && tgt[1]===f.g && tgt[2]===f.b) return;
-    
-    // We write the fill to the strokes layer
     const strokesId = strokesCtx.getImageData(0, 0, W, H);
     const d = strokesId.data;
-    
     const stack = [[sx, sy]];
     const vis = new Uint8Array(W * H);
-    
     while (stack.length) {
       const [x, y] = stack.pop();
       if (x < 0 || x >= W || y < 0 || y >= H) continue;
       const idx = y * W + x;
       if (vis[idx]) continue;
       const pos = idx * 4;
-      
-      // BOUNDARY CHECK 1: Template lines
       const alpha = t[pos+3];
       if (alpha > 50) {
         const lum = 0.299*t[pos] + 0.587*t[pos+1] + 0.114*t[pos+2];
         if (lum < 128) continue;
       }
-      
-      // BOUNDARY CHECK 2: Visible pixels on main canvas (Shapes & Strokes)
-      if (Math.abs(mainData[pos] - tgt[0]) > 15 || 
-          Math.abs(mainData[pos+1] - tgt[1]) > 15 || 
-          Math.abs(mainData[pos+2] - tgt[2]) > 15) {
-        continue; 
-      }
-      
-      // Fill the strokes layer
+      if (Math.abs(mainData[pos] - tgt[0]) > 15 || Math.abs(mainData[pos+1] - tgt[1]) > 15 || Math.abs(mainData[pos+2] - tgt[2]) > 15) continue;
       d[pos] = f.r; d[pos+1] = f.g; d[pos+2] = f.b; d[pos+3] = 255;
       vis[idx] = 1;
       stack.push([x+1,y], [x-1,y], [x,y+1], [x,y-1]);
     }
-    
     strokesCtx.putImageData(strokesId, 0, 0);
     redrawAll();
   }
-
   function clearTemplate(){ state.currentTemplateSource=null; state.template=null; state.templateReady=false; templateOverlay.innerHTML=''; templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height); document.querySelectorAll('.template-card').forEach(c=>c.classList.remove('active')); broadcastSetup(); redrawAll(); }
 
   canvas.addEventListener('mousedown',startDraw); canvas.addEventListener('mousemove',draw); canvas.addEventListener('mouseup',stopDraw); canvas.addEventListener('mouseleave',stopDraw);
