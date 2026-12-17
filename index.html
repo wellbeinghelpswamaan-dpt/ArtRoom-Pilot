@@ -523,31 +523,142 @@
     const bs=document.getElementById('brush-size'); if(!bs._bound){ bs._bound=true; bs.addEventListener('input',e=>{ state.brushSize=parseInt(e.target.value); document.getElementById('size-display').textContent=state.brushSize; }); }
   }
   function getPos(e){ const r=canvas.getBoundingClientRect(); const sx=canvas.width/r.width, sy=canvas.height/r.height; const cx=e.touches?e.touches[0].clientX:e.clientX, cy=e.touches?e.touches[0].clientY:e.clientY; return {x:(cx-r.left)*sx,y:(cy-r.top)*sy}; }
-  function startDraw(e){ e.preventDefault(); const p=getPos(e); state.isDrawing=true;
-    if(state.tool==='fill'){ floodFill(Math.floor(p.x),Math.floor(p.y),state.color); state.isDrawing=false; broadcastCanvas(); return; }
-    if(state.tool==='text'){ createTextInput(p.x,p.y); state.isDrawing=false; return; }
-    if(state.tool==='select'){ const ti=findTapeAt(p.x,p.y); if(ti>=0){ state.tapes.splice(ti,1); redrawAll(); broadcastCanvas(); state.isDrawing=false; return; } const sh=findShapeAt(p.x,p.y); if(sh){ state.selectedShape=sh; state.originalShape={...sh}; state.dragOffset={x:p.x-sh.x1,y:p.y-sh.y1}; } else state.selectedShape=null; redrawAll(); state.isDrawing=false; return; }
-    if(state.tool.startsWith('mandala-')){ placeMirroredStamps(p.x,p.y); saveState(); broadcastCanvas(); state.isDrawing=false; return; }
-    if(state.tool==='tape'){ state.tapeStart={x:p.x,y:p.y}; state.tapePreview=null; return; }
-    if(state.tool==='shape'){ state.startX=p.x; state.startY=p.y; state.lastX=p.x; state.lastY=p.y; return; }
-    state.lastX=p.x; state.lastY=p.y;
+  
+  function startDraw(e){ 
+    e.preventDefault(); 
+    const p=getPos(e); 
+    state.isDrawing=true;
+    
+    if(state.tool==='fill'){ 
+      floodFill(Math.floor(p.x),Math.floor(p.y),state.color); 
+      state.isDrawing=false; 
+      broadcastCanvas(); 
+      return; 
+    }
+    if(state.tool==='text'){ 
+      createTextInput(p.x,p.y); 
+      state.isDrawing=false; 
+      return; 
+    }
+    if(state.tool==='select'){ 
+      const ti=findTapeAt(p.x,p.y); 
+      if(ti>=0){ 
+        state.tapes.splice(ti,1); 
+        redrawAll(); 
+        broadcastCanvas(); 
+        state.isDrawing=false; 
+        return; 
+      } 
+      const sh=findShapeAt(p.x,p.y); 
+      if(sh){ 
+        state.selectedShape=sh; 
+        state.originalShape={...sh}; 
+        state.dragOffset={x:p.x-sh.x1, y:p.y-sh.y1}; 
+        state.isDrawing = true; // FIXED: Allow dragging
+        redrawAll(); 
+        return; 
+      } else { 
+        state.selectedShape=null; 
+        state.isDrawing = false; 
+        redrawAll(); 
+        return; 
+      } 
+    }
+    if(state.tool.startsWith('mandala-')){ 
+      placeMirroredStamps(p.x,p.y); 
+      saveState(); 
+      broadcastCanvas(); 
+      state.isDrawing=false; 
+      return; 
+    }
+    if(state.tool==='tape'){ 
+      state.tapeStart={x:p.x,y:p.y}; 
+      state.tapePreview=null; 
+      return; 
+    }
+    if(state.tool==='shape'){ 
+      state.startX=p.x; 
+      state.startY=p.y; 
+      state.lastX=p.x; 
+      state.lastY=p.y; 
+      return; 
+    }
+    state.lastX=p.x; 
+    state.lastY=p.y;
   }
-  function draw(e){ e.preventDefault(); if(!state.isDrawing)return; const p=getPos(e);
-    if(state.tool==='select'&&state.selectedShape){ const w=state.originalShape.x2-state.originalShape.x1,h=state.originalShape.y2-state.originalShape.y1; state.selectedShape.x1=p.x-state.dragOffset.x; state.selectedShape.y1=p.y-state.dragOffset.y; state.selectedShape.x2=state.selectedShape.x1+w; state.selectedShape.y2=state.selectedShape.y1+h; redrawAll(); return; }
-    if(state.tool==='tape'&&state.tapeStart){ state.tapePreview={x1:state.tapeStart.x,y1:state.tapeStart.y,x2:p.x,y2:p.y,width:state.brushSize}; redrawAll(); return; }
-    if(state.tool==='shape'){ redrawAll(); drawShape(state.startX,state.startY,p.x,p.y,state.color,true); state.lastX=p.x; state.lastY=p.y; return; }
-    drawLine(state.lastX,state.lastY,p.x,p.y); state.lastX=p.x; state.lastY=p.y;
+
+  function draw(e){ 
+    e.preventDefault(); 
+    if(!state.isDrawing)return; 
+    const p=getPos(e);
+    
+    if(state.tool==='select'&&state.selectedShape){ 
+      const w=state.originalShape.x2-state.originalShape.x1;
+      const h=state.originalShape.y2-state.originalShape.y1; 
+      state.selectedShape.x1=p.x-state.dragOffset.x; 
+      state.selectedShape.y1=p.y-state.dragOffset.y; 
+      state.selectedShape.x2=state.selectedShape.x1+w; 
+      state.selectedShape.y2=state.selectedShape.y1+h; 
+      redrawAll(); 
+      return; 
+    }
+    if(state.tool==='tape'&&state.tapeStart){ 
+      state.tapePreview={x1:state.tapeStart.x,y1:state.tapeStart.y,x2:p.x,y2:p.y,width:state.brushSize}; 
+      redrawAll(); 
+      return; 
+    }
+    if(state.tool==='shape'){ 
+      redrawAll(); 
+      drawShape(state.startX,state.startY,p.x,p.y,state.color,true); 
+      state.lastX=p.x; 
+      state.lastY=p.y; 
+      return; 
+    }
+    drawLine(state.lastX,state.lastY,p.x,p.y); 
+    state.lastX=p.x; 
+    state.lastY=p.y;
   }
-  function stopDraw(){ if(!state.isDrawing)return;
-    if(state.tool==='shape'){ state.shapes.push({type:state.shape,x1:state.startX,y1:state.startY,x2:state.lastX,y2:state.lastY,color:state.color}); redrawAll(); saveState(); broadcastCanvas(); }
-    else if(state.tool==='select'&&state.selectedShape){ saveState(); broadcastCanvas(); }
-    else if(state.tool==='tape'&&state.tapePreview){ state.tapes.push({...state.tapePreview}); state.tapePreview=null; state.tapeStart=null; redrawAll(); broadcastCanvas(); }
-    else if(['brush','pen','eraser'].includes(state.tool)){ saveState(); broadcastCanvas(); }
+
+  function stopDraw(){ 
+    if(!state.isDrawing)return;
+    if(state.tool==='shape'){ 
+      state.shapes.push({type:state.shape,x1:state.startX,y1:state.startY,x2:state.lastX,y2:state.lastY,color:state.color}); 
+      redrawAll(); 
+      saveState(); 
+      broadcastCanvas(); 
+    }
+    else if(state.tool==='select'&&state.selectedShape){ 
+      saveState(); 
+      broadcastCanvas(); 
+    }
+    else if(state.tool==='tape'&&state.tapePreview){ 
+      state.tapes.push({...state.tapePreview}); 
+      state.tapePreview=null; 
+      state.tapeStart=null; 
+      redrawAll(); 
+      broadcastCanvas(); 
+    }
+    else if(['brush','pen','eraser'].includes(state.tool)){ 
+      saveState(); 
+      broadcastCanvas(); 
+    }
     state.isDrawing=false;
   }
-  function drawLine(x1,y1,x2,y2){ strokesCtx.beginPath(); strokesCtx.moveTo(x1,y1); strokesCtx.lineTo(x2,y2); strokesCtx.strokeStyle=state.tool==='eraser'?'#FFFFFF':state.color; strokesCtx.lineWidth=state.tool==='pen'?2:(state.tool==='eraser'?20:state.brushSize); strokesCtx.lineCap='round'; strokesCtx.lineJoin='round'; strokesCtx.globalAlpha=state.tool==='brush'?0.8:1; strokesCtx.stroke(); strokesCtx.globalAlpha=1; redrawAll(); }
+
+  function drawLine(x1,y1,x2,y2){ 
+    strokesCtx.beginPath(); 
+    strokesCtx.moveTo(x1,y1); 
+    strokesCtx.lineTo(x2,y2); 
+    strokesCtx.strokeStyle=state.tool==='eraser'?'#FFFFFF':state.color; 
+    strokesCtx.lineWidth=state.tool==='pen'?2:(state.tool==='eraser'?20:state.brushSize); 
+    strokesCtx.lineCap='round'; 
+    strokesCtx.lineJoin='round'; 
+    strokesCtx.globalAlpha=state.tool==='brush'?0.8:1; 
+    strokesCtx.stroke(); 
+    strokesCtx.globalAlpha=1; 
+    redrawAll(); 
+  }
   
-  // FIXED: Draw template on top of strokes to hide bleed, just like print preview
   function redrawAll(){ 
     ctx.clearRect(0,0,canvas.width,canvas.height); 
     ctx.fillStyle='#FFFFFF'; 
@@ -558,18 +669,65 @@
     drawAllShapes(); 
   }
   
-  function drawAllShapes(){ state.shapes.forEach(sh=>{ const t=state.shape; state.shape=sh.type; drawShape(sh.x1,sh.y1,sh.x2,sh.y2,sh.color,false); state.shape=t; }); if(state.selectedShape){ const a=Math.min(state.selectedShape.x1,state.selectedShape.x2),b=Math.max(state.selectedShape.x1,state.selectedShape.x2),c=Math.min(state.selectedShape.y1,state.selectedShape.y2),d=Math.max(state.selectedShape.y1,state.selectedShape.y2); ctx.strokeStyle='#5C715E'; ctx.lineWidth=2; ctx.setLineDash([5,5]); ctx.strokeRect(a-5,c-5,b-a+10,d-c+10); ctx.setLineDash([]); } }
-  function drawShape(x1,y1,x2,y2,color,preview){ const t=preview?ctx:strokesCtx; t.strokeStyle=color; t.lineWidth=3; t.lineCap='round'; t.lineJoin='round'; const w=Math.abs(x2-x1),h=Math.abs(y2-y1),cx=(x1+x2)/2,cy=(y1+y2)/2; t.beginPath(); switch(state.shape){ case 'circle': t.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI); break; case 'square': t.rect(Math.min(x1,x2),Math.min(y1,y2),w,h); break; case 'triangle': t.moveTo(cx,Math.min(y1,y2)); t.lineTo(Math.max(x1,x2),Math.max(y1,y2)); t.lineTo(Math.min(x1,x2),Math.max(y1,y2)); t.closePath(); break; case 'star': drawStar(t,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4); break; case 'heart': drawHeart(t,cx,cy,Math.max(w,h)/2); break; } t.stroke(); }
+  // FIXED: Draw shapes directly to main ctx, not strokesCtx
+  function drawAllShapes(){ 
+    state.shapes.forEach(sh=>{
+      ctx.strokeStyle=sh.color; ctx.lineWidth=3; ctx.lineCap='round'; ctx.lineJoin='round';
+      const w=Math.abs(sh.x2-sh.x1), h=Math.abs(sh.y2-sh.y1);
+      const cx=(sh.x1+sh.x2)/2, cy=(sh.y1+sh.y2)/2;
+      ctx.beginPath();
+      if(sh.type==='circle') ctx.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI);
+      else if(sh.type==='square') ctx.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h);
+      else if(sh.type==='triangle') { ctx.moveTo(cx,Math.min(sh.y1,sh.y2)); ctx.lineTo(Math.max(sh.x1,sh.x2),Math.max(sh.y1,sh.y2)); ctx.lineTo(Math.min(sh.x1,sh.x2),Math.max(sh.y1,sh.y2)); ctx.closePath(); }
+      else if(sh.type==='star') drawStar(ctx,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4);
+      else if(sh.type==='heart') drawHeart(ctx,cx,cy,Math.max(w,h)/2);
+      ctx.stroke();
+    }); 
+    if(state.selectedShape){ 
+      const a=Math.min(state.selectedShape.x1,state.selectedShape.x2),b=Math.max(state.selectedShape.x1,state.selectedShape.x2),c=Math.min(state.selectedShape.y1,state.selectedShape.y2),d=Math.max(state.selectedShape.y1,state.selectedShape.y2); 
+      ctx.strokeStyle='#5C715E'; ctx.lineWidth=2; ctx.setLineDash([5,5]); 
+      ctx.strokeRect(a-5,c-5,b-a+10,d-c+10); ctx.setLineDash([]); 
+    } 
+  }
+
+  function drawShape(x1,y1,x2,y2,color,preview){ 
+    const t=preview?ctx:strokesCtx; 
+    t.strokeStyle=color; t.lineWidth=3; t.lineCap='round'; t.lineJoin='round'; 
+    const w=Math.abs(x2-x1),h=Math.abs(y2-y1),cx=(x1+x2)/2,cy=(y1+y2)/2; 
+    t.beginPath(); 
+    switch(state.shape){ 
+      case 'circle': t.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI); break; 
+      case 'square': t.rect(Math.min(x1,x2),Math.min(y1,y2),w,h); break; 
+      case 'triangle': t.moveTo(cx,Math.min(y1,y2)); t.lineTo(Math.max(x1,x2),Math.max(y1,y2)); t.lineTo(Math.min(x1,x2),Math.max(y1,y2)); t.closePath(); break; 
+      case 'star': drawStar(t,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4); break; 
+      case 'heart': drawHeart(t,cx,cy,Math.max(w,h)/2); break; 
+    } 
+    t.stroke(); 
+  }
   function drawStar(c,cx,cy,sp,oR,iR){ let r=Math.PI/2*3; const st=Math.PI/sp; c.moveTo(cx,cy-oR); for(let i=0;i<sp;i++){ c.lineTo(cx+Math.cos(r)*oR,cy+Math.sin(r)*oR); r+=st; c.lineTo(cx+Math.cos(r)*iR,cy+Math.sin(r)*iR); r+=st; } c.closePath(); }
   function drawHeart(c,cx,cy,s){ c.moveTo(cx,cy+s/4); c.bezierCurveTo(cx,cy,cx-s/2,cy,cx-s/2,cy+s/4); c.bezierCurveTo(cx-s/2,cy+s/2,cx,cy+s*0.75,cx,cy+s); c.bezierCurveTo(cx,cy+s*0.75,cx+s/2,cy+s/2,cx+s/2,cy+s/4); c.bezierCurveTo(cx+s/2,cy,cx,cy,cx,cy+s/4); }
   function findShapeAt(x,y){ for(let i=state.shapes.length-1;i>=0;i--){ const s=state.shapes[i]; if(x>=Math.min(s.x1,s.x2)-5&&x<=Math.max(s.x1,s.x2)+5&&y>=Math.min(s.y1,s.y2)-5&&y<=Math.max(s.y1,s.y2)+5)return s; } return null; }
-  function drawSingleStamp(c,x,y){ const s=state.brushSize; const cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; const ang=Math.atan2(cy-y,cx-x)-Math.PI/2; c.save(); c.translate(x,y); c.rotate(ang); c.fillStyle=state.color; switch(state.tool){ case 'mandala-dot': c.beginPath(); c.arc(0,0,s/2,0,2*Math.PI); c.fill(); break; case 'mandala-petal': c.beginPath(); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2,px=Math.cos(a)*s/2,py=Math.sin(a)*s/2; c.moveTo(px,py); c.ellipse(px,py,s/4,s/2,a,0,2*Math.PI);} c.fill(); c.beginPath(); c.arc(0,0,s/4,0,2*Math.PI); c.fill(); break; case 'mandala-leaf': c.beginPath(); c.moveTo(0,-s); c.quadraticCurveTo(s/2,0,0,s); c.quadraticCurveTo(-s/2,0,0,-s); c.fill(); break; case 'mandala-diamond': c.beginPath(); c.moveTo(0,-s); c.lineTo(s/2,0); c.lineTo(0,s); c.lineTo(-s/2,0); c.closePath(); c.fill(); break; } c.restore(); }
+  
+  function drawSingleStamp(c,x,y){ 
+    const s=state.brushSize; 
+    const cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; 
+    const ang=Math.atan2(cy-y,cx-x)-Math.PI/2; 
+    c.save(); c.translate(x,y); c.rotate(ang); c.fillStyle=state.color; 
+    switch(state.tool){ 
+      case 'mandala-dot': c.beginPath(); c.arc(0,0,s/2,0,2*Math.PI); c.fill(); break; 
+      case 'mandala-petal': c.beginPath(); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2,px=Math.cos(a)*s/2,py=Math.sin(a)*s/2; c.moveTo(px,py); c.ellipse(px,py,s/4,s/2,a,0,2*Math.PI);} c.fill(); c.beginPath(); c.arc(0,0,s/4,0,2*Math.PI); c.fill(); break; 
+      case 'mandala-leaf': c.beginPath(); c.moveTo(0,-s); c.quadraticCurveTo(s/2,0,0,s); c.quadraticCurveTo(-s/2,0,0,-s); c.fill(); break; 
+      case 'mandala-diamond': c.beginPath(); c.moveTo(0,-s); c.lineTo(s/2,0); c.lineTo(0,s); c.lineTo(-s/2,0); c.closePath(); c.fill(); break; 
+    } 
+    c.restore(); 
+  }
   function placeMirroredStamps(x,y){ const N=state.mirrorCount,cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; const dx=x-cx,dy=y-cy,r=Math.sqrt(dx*dx+dy*dy),base=Math.atan2(dy,dx); for(let i=0;i<N;i++){ const a=base+i*2*Math.PI/N; drawSingleStamp(strokesCtx,cx+r*Math.cos(a),cy+r*Math.sin(a)); } redrawAll(); }
   function drawTape(t,prev){ const dx=t.x2-t.x1,dy=t.y2-t.y1,len=Math.sqrt(dx*dx+dy*dy); if(len<1)return; const ang=Math.atan2(dy,dx); ctx.save(); ctx.translate(t.x1,t.y1); ctx.rotate(ang); ctx.fillStyle=prev?'rgba(255,215,0,0.4)':'rgba(255,215,0,0.7)'; ctx.fillRect(0,-t.width/2,len,t.width); ctx.strokeStyle='rgba(180,140,0,0.8)'; ctx.lineWidth=1; ctx.strokeRect(0,-t.width/2,len,t.width); ctx.restore(); }
   function drawAllTapes(){ state.tapes.forEach(t=>drawTape(t,false)); if(state.tapePreview)drawTape(state.tapePreview,true); }
   function findTapeAt(x,y){ for(let i=state.tapes.length-1;i>=0;i--){ const t=state.tapes[i],dx=t.x2-t.x1,dy=t.y2-t.y1,len=Math.sqrt(dx*dx+dy*dy),ang=Math.atan2(dy,dx); const rx=x-t.x1,ry=y-t.y1,ca=Math.cos(-ang),sa=Math.sin(-ang),lx=rx*ca-ry*sa,ly=rx*sa+ry*ca; if(lx>=0&&lx<=len&&Math.abs(ly)<=t.width/2)return i; } return -1; }
   function removeLastTape(){ if(state.tapes.length){ state.tapes.pop(); redrawAll(); broadcastCanvas(); } }
   function clearAllTapes(){ state.tapes=[]; redrawAll(); broadcastCanvas(); }
+  
   function createTextInput(x,y){ const i=document.createElement('input'); i.type='text'; i.className='text-input'; i.style.left=(x/canvas.width*100)+'%'; i.style.top=(y/canvas.height*100)+'%'; i.style.color=state.color; i.style.fontSize=Math.max(state.brushSize*2,16)+'px'; document.getElementById('drawing-area').appendChild(i); i.focus(); i.addEventListener('blur',()=>{ if(i.value){ strokesCtx.fillStyle=state.color; strokesCtx.font=`${Math.max(state.brushSize*2,16)}px Arial`; strokesCtx.fillText(i.value,x,y); redrawAll(); saveState(); broadcastCanvas(); } i.remove(); }); i.addEventListener('keydown',e=>{ if(e.key==='Enter')i.blur(); }); }
   function saveState(){ if(state.history.length>=20)state.history.shift(); state.history.push(strokesCanvas.toDataURL()); }
   function undoAction(){ if(state.history.length>1){ state.history.pop(); if(state.shapes.length)state.shapes.pop(); state.selectedShape=null; const img=new Image(); img.src=state.history[state.history.length-1]; img.onload=()=>{ strokesCtx.clearRect(0,0,strokesCanvas.width,strokesCanvas.height); strokesCtx.drawImage(img,0,0); redrawAll(); broadcastCanvas(); }; } }
@@ -578,7 +736,7 @@
   function printCanvas(){ redrawAll(); const tc=document.createElement('canvas'); tc.width=canvas.width; tc.height=canvas.height; const t=tc.getContext('2d'); t.fillStyle='#FFFFFF'; t.fillRect(0,0,tc.width,tc.height); t.drawImage(strokesCanvas,0,0); if(state.activity==='coloring'&&state.templateReady)t.drawImage(templateCanvas,0,0); document.getElementById('print-image').src=tc.toDataURL('image/png'); document.getElementById('print-overlay').classList.add('show'); }
   function closePrintOverlay(){ document.getElementById('print-overlay').classList.remove('show'); }
   
-  // FIXED: Flood fill now treats ANY non-white pixel (including soft gray anti-aliasing) as a solid wall
+  // FIXED: Flood fill now correctly ignores transparent template background and only stops at dark lines
   function floodFill(sx,sy,fillColor){ 
     const id=strokesCtx.getImageData(0,0,strokesCanvas.width,strokesCanvas.height); 
     const td=templateCtx.getImageData(0,0,templateCanvas.width,templateCanvas.height); 
@@ -595,9 +753,14 @@
       const idx=y*W+x; 
       if(vis[idx])continue; 
       const ti=idx*4; 
-      // Stop if pixel is not white (handles anti-aliased gray edges perfectly)
-      const isBoundary = !(t[ti] > 230 && t[ti+1] > 230 && t[ti+2] > 230 && t[ti+3] > 100);
-      if (isBoundary) continue;
+      
+      // Check template boundary: ignore transparent pixels, stop only at dark pixels
+      const alpha = t[ti+3];
+      if (alpha > 50) {
+        const lum = 0.299*t[ti] + 0.587*t[ti+1] + 0.114*t[ti+2];
+        if (lum < 128) continue; // It's a dark template line, stop here
+      }
+      
       const pos=idx*4; 
       if(Math.abs(d[pos]-tgt[0])>15||Math.abs(d[pos+1]-tgt[1])>15||Math.abs(d[pos+2]-tgt[2])>15)continue; 
       d[pos]=f.r; d[pos+1]=f.g; d[pos+2]=f.b; d[pos+3]=255; 
