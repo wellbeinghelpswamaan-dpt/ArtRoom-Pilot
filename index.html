@@ -35,23 +35,9 @@
   .action-btn.warn{color:#c0392b;border-color:#e6b8b3;}
   .action-btn.primary{background:var(--accent);color:white;border-color:var(--accent);}
   .action-btn.locked{background:#f8d7da;color:#721c24;border-color:#f5c6cb;}
+  .action-btn.fresh{background:#27ae60;color:white;border-color:#27ae60;}
   
-  /* FIXED: Make hamburger button always visible and prominent */
-  #sidebar-toggle{
-    background:var(--accent);
-    color:white;
-    border:none;
-    border-radius:6px;
-    width:40px;
-    height:40px;
-    font-size:1.3rem;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    flex-shrink:0;
-    box-shadow:0 2px 8px rgba(0,0,0,0.15);
-  }
+  #sidebar-toggle{background:var(--accent);color:white;border:none;border-radius:6px;width:36px;height:36px;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
   #sidebar-toggle:hover{background:#4a5c4c;}
   
   .view-only-badge{background:#fff3cd;color:#856404;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600;}
@@ -64,30 +50,15 @@
   .sidebar-section h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
   .close-sidebar{display:none;font-size:1.5rem;cursor:pointer;color:var(--text-muted);background:none;border:none;}
   
-  /* FIXED: Better mobile sidebar */
   @media (max-width: 768px) {
-    #host-sidebar{
-      position:fixed;
-      top:0;
-      left:0;
-      height:100vh;
-      width:85%;
-      max-width:320px;
-      z-index:100;
-      transform:translateX(-100%);
-      transition:transform 0.3s ease;
-      box-shadow:4px 0 15px rgba(0,0,0,0.2);
-      overflow-y:auto;
-    }
+    #host-sidebar{position:fixed;top:0;left:0;height:100vh;width:85%;max-width:320px;z-index:100;transform:translateX(-100%);transition:transform 0.3s ease;box-shadow:4px 0 15px rgba(0,0,0,0.2);overflow-y:auto;}
     #host-sidebar.open{transform:translateX(0);}
     .close-sidebar{display:block;}
     .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
     .sidebar-overlay.show{display:block;}
-    
-    /* Make header more compact on mobile */
     header{padding:6px 8px;min-height:45px;}
     header h1{font-size:.9rem;}
-    #sidebar-toggle{width:36px;height:36px;font-size:1.2rem;}
+    #sidebar-toggle{width:32px;height:32px;font-size:1.1rem;}
     .activity-badge{font-size:.7rem;padding:3px 8px;}
   }
 
@@ -212,7 +183,7 @@
     </div>
 
     <div class="sidebar-section" id="template-section" style="display:none;">
-      <h3>Templates <button class="action-btn" onclick="clearTemplate()" style="font-size:.7rem;padding:4px 8px;">Clear</button></h3>
+      <h3>Templates</h3>
       <div class="template-grid" id="template-grid"></div>
     </div>
 
@@ -237,7 +208,7 @@
         <button class="tool-btn" data-tool="pen" title="Pen">✒️</button>
         <button class="tool-btn" data-tool="fill" title="Fill">🪣</button>
         <button class="tool-btn" data-tool="eraser" title="Eraser">🧽</button>
-        <button class="tool-btn" data-tool="select" title="Select/Move">↖️</button>
+        <button class="tool-btn" data-tool="select" title="Select/Remove Tape">↖️</button>
       </div>
       <div class="tool-group" id="mandala-tools" style="display:none;">
         <button class="tool-btn" data-tool="mandala-dot">●</button>
@@ -264,12 +235,14 @@
       </div>
       <div class="tool-group"><div class="color-palette" id="color-palette"></div></div>
       <div class="tool-group" id="tape-actions" style="display:none;">
-        <button class="action-btn warn" onclick="removeLastTape()" style="font-size:.75rem;">Undo Tape</button>
+        <button class="action-btn warn" onclick="removeLastTape()" style="font-size:.7rem;" title="Remove last tape">↩️ Peel</button>
+        <button class="action-btn warn" onclick="clearAllTapes()" style="font-size:.7rem;" title="Remove all tapes to reveal art">🗑️ All</button>
       </div>
       <div class="tool-group" style="margin-left:auto;border-right:none;">
-        <button class="action-btn" onclick="undoAction()">↩️</button>
-        <button class="action-btn" onclick="clearCanvas()">🗑️</button>
-        <button class="action-btn" onclick="downloadCanvas()">💾</button>
+        <button class="action-btn" onclick="undoAction()" title="Undo">↩️</button>
+        <button class="action-btn" onclick="clearCanvas()" title="Clear colors">🧹</button>
+        <button class="action-btn fresh" onclick="freshStart()" title="Clear everything and start fresh">🔄 Fresh</button>
+        <button class="action-btn" onclick="downloadCanvas()" title="Save">💾</button>
       </div>
     </div>
     <div id="canvas-container">
@@ -406,7 +379,6 @@
       document.getElementById('template-section').style.display='block';
       document.getElementById('custom-section').style.display='block';
       document.getElementById('view-only-btn').style.display='block';
-      // Auto-open sidebar on mobile for hosts
       if(window.innerWidth <= 768) {
         document.getElementById('host-sidebar').classList.add('open');
         document.getElementById('sidebar-overlay').classList.add('show');
@@ -484,7 +456,21 @@
       else if(p.payload.isHostDemo && state.showHostDemo){ document.getElementById('host-demo-img').src=p.payload.dataUrl; document.getElementById('host-demo-overlay').classList.add('show'); }
     });
     state.channel.on('broadcast',{event:'setup-update'},p=>{
-      if(!isHost){ applyActivity(p.payload.activity); if(p.payload.templateSvg){ state.currentTemplateSource=p.payload.templateSvg; templateOverlay.innerHTML=p.payload.templateSvg; rasterizeTemplate(p.payload.templateSvg);} }
+      if(!isHost){ 
+        applyActivity(p.payload.activity); 
+        if(p.payload.templateSvg){ 
+          state.currentTemplateSource=p.payload.templateSvg; 
+          templateOverlay.innerHTML=p.payload.templateSvg; 
+          rasterizeTemplate(p.payload.templateSvg);
+        } else {
+          // Host cleared template - guests should too
+          state.currentTemplateSource=null;
+          state.template=null;
+          state.templateReady=false;
+          templateOverlay.innerHTML='';
+          templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height);
+        }
+      }
     });
     state.channel.on('broadcast',{event:'request-setup'},()=>{ if(isHost) broadcastSetup(); });
     state.channel.on('broadcast',{event:'session-end'},()=>{ if(!isHost){ alert('Session ended.'); logout(); } });
@@ -531,6 +517,7 @@
     updateActivityBadge();
   }
 
+  // FIXED: Blank canvas card now properly clears template
   function renderTemplates(){
     const grid=document.getElementById('template-grid'); grid.innerHTML='';
     const createBlankCard = () => {
@@ -540,13 +527,7 @@
       c.onclick=()=>{ 
         document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); 
         c.classList.add('active'); 
-        state.template='blank'; 
-        state.currentTemplateSource=null; 
-        state.templateReady=false; 
-        templateOverlay.innerHTML=''; 
-        templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height); 
-        broadcastSetup(); 
-        redrawAll(); 
+        clearCurrentTemplate();
       }; 
       grid.appendChild(c);
     };
@@ -562,8 +543,22 @@
       createBlankCard();
       coloringTemplates.forEach(t=>{ const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); broadcastSetup(); }; grid.appendChild(c); });
     } else {
-      const c=document.createElement('div'); c.className='template-card active'; c.innerHTML='<div style="color:var(--text-muted);font-size:.8rem;">Blank</div>'; c.onclick=()=>{ state.template='blank'; state.currentTemplateSource=null; templateOverlay.innerHTML=''; rasterizeTemplate(null); broadcastSetup(); }; grid.appendChild(c);
+      const c=document.createElement('div'); c.className='template-card active'; c.innerHTML='<div style="color:var(--text-muted);font-size:.8rem;">Blank</div>'; c.onclick=()=>{ clearCurrentTemplate(); }; grid.appendChild(c);
     }
+  }
+
+  // FIXED: Aggressively clears template for host AND broadcasts null to guests
+  function clearCurrentTemplate(){
+    state.template='blank';
+    state.currentTemplateSource=null;
+    state.templateReady=false;
+    templateOverlay.innerHTML='';
+    templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height);
+    document.querySelectorAll('.template-card').forEach(c=>c.classList.remove('active'));
+    // Force re-render to show blank as active
+    setTimeout(()=>renderTemplates(), 50);
+    broadcastSetup();
+    redrawAll();
   }
 
   document.addEventListener('click',e=>{ const b=e.target.closest('#activity-options .option-btn'); if(b){ applyActivity(b.dataset.val); broadcastSetup(); } });
@@ -609,8 +604,17 @@
     e.preventDefault(); const p=getPos(e); state.isDrawing=true;
     if(state.tool==='fill'){ floodFill(Math.floor(p.x),Math.floor(p.y),state.color); state.isDrawing=false; broadcastCanvas(); return; }
     if(state.tool==='select'){ 
-      const ti=findTapeAt(p.x,p.y); if(ti>=0){ state.tapes.splice(ti,1); redrawAll(); broadcastCanvas(); state.isDrawing=false; return; } 
-      const sh=findShapeAt(p.x,p.y); if(sh){ state.selectedShape=sh; state.originalShape={...sh}; state.dragOffset={x:p.x-sh.x1, y:p.y-sh.y1}; state.isDrawing=true; redrawAll(); return; } 
+      // FIXED: Check tape first - clicking a tape with select tool removes THAT specific tape
+      const ti=findTapeAt(p.x,p.y); 
+      if(ti>=0){ 
+        state.tapes.splice(ti,1); 
+        redrawAll(); 
+        broadcastCanvas(); 
+        state.isDrawing=false; 
+        return; 
+      } 
+      const sh=findShapeAt(p.x,p.y); 
+      if(sh){ state.selectedShape=sh; state.originalShape={...sh}; state.dragOffset={x:p.x-sh.x1, y:p.y-sh.y1}; state.isDrawing=true; redrawAll(); return; } 
       else { state.selectedShape=null; state.isDrawing=false; redrawAll(); return; } 
     }
     if(state.tool.startsWith('mandala-')){ placeMirroredStamps(p.x,p.y); saveState(); broadcastCanvas(); state.isDrawing=false; return; }
@@ -657,9 +661,26 @@
   function drawAllTapes(){ state.tapes.forEach(t=>drawTape(t,false)); if(state.tapePreview)drawTape(state.tapePreview,true); }
   function findTapeAt(x,y){ for(let i=state.tapes.length-1;i>=0;i--){ const t=state.tapes[i],dx=t.x2-t.x1,dy=t.y2-t.y1,len=Math.sqrt(dx*dx+dy*dy),ang=Math.atan2(dy,dx); const rx=x-t.x1,ry=y-t.y1,ca=Math.cos(-ang),sa=Math.sin(-ang),lx=rx*ca-ry*sa,ly=rx*sa+ry*ca; if(lx>=0&&lx<=len&&Math.abs(ly)<=t.width/2)return i; } return -1; }
   function removeLastTape(){ if(state.tapes.length){ state.tapes.pop(); redrawAll(); broadcastCanvas(); } }
+  function clearAllTapes(){ if(state.tapes.length===0)return; state.tapes=[]; redrawAll(); broadcastCanvas(); }
   function saveState(){ if(state.history.length>=20)state.history.shift(); state.history.push(strokesCanvas.toDataURL()); }
   function undoAction(){ if(state.history.length>1){ state.history.pop(); if(state.shapes.length)state.shapes.pop(); state.selectedShape=null; const img=new Image(); img.src=state.history[state.history.length-1]; img.onload=()=>{ strokesCtx.clearRect(0,0,strokesCanvas.width,strokesCanvas.height); strokesCtx.drawImage(img,0,0); redrawAll(); broadcastCanvas(); }; } }
   function clearCanvas(){ strokesCtx.fillStyle='#FFFFFF'; strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height); state.shapes=[]; state.selectedShape=null; redrawAll(); saveState(); broadcastCanvas(); }
+  
+  // NEW: Fresh Start - clears EVERYTHING including template
+  function freshStart(){
+    if(!confirm('Clear everything and start fresh? This will remove all drawings, shapes, tapes, and the template.'))return;
+    strokesCtx.fillStyle='#FFFFFF';
+    strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height);
+    state.shapes=[];
+    state.tapes=[];
+    state.selectedShape=null;
+    state.history=[];
+    clearCurrentTemplate();
+    saveState();
+    redrawAll();
+    broadcastCanvas();
+  }
+  
   function downloadCanvas(){ const l=document.createElement('a'); l.download=`artroom-${state.sessionCode||'art'}.png`; l.href=getCompositeCanvas().toDataURL('image/png'); l.click(); }
   function floodFill(sx,sy,fillColor){ 
     const mainId = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -694,7 +715,6 @@
     strokesCtx.putImageData(strokesId, 0, 0);
     redrawAll();
   }
-  function clearTemplate(){ state.currentTemplateSource=null; state.template=null; state.templateReady=false; templateOverlay.innerHTML=''; templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height); document.querySelectorAll('.template-card').forEach(c=>c.classList.remove('active')); broadcastSetup(); redrawAll(); }
 
   canvas.addEventListener('mousedown',startDraw); canvas.addEventListener('mousemove',draw); canvas.addEventListener('mouseup',stopDraw); canvas.addEventListener('mouseleave',stopDraw);
   canvas.addEventListener('touchstart',startDraw,{passive:false}); canvas.addEventListener('touchmove',draw,{passive:false}); canvas.addEventListener('touchend',stopDraw);
