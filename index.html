@@ -75,8 +75,8 @@
   .upload-btn{width:100%;padding:8px;border:2px dashed var(--border);background:transparent;border-radius:6px;cursor:pointer;color:var(--text-muted);font-size:.85rem;margin-top:6px;}
   .upload-btn:disabled{opacity:.5;cursor:not-allowed;}
 
-  #workspace{flex:1;display:flex;flex-direction:column;background:var(--bg-main);min-width:0;position:relative;}
-  #toolbar{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;overflow-x:auto;}
+  #workspace{flex:1;display:flex;flex-direction:column;background:var(--bg-main);min-width:0;position:relative;overflow:hidden;}
+  #toolbar{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;overflow-x:auto;flex-shrink:0;}
   .tool-group{display:flex;gap:6px;padding-right:10px;border-right:1px solid var(--border);align-items:center;}
   .tool-group:last-child{border-right:none;}
   .tool-btn{width:36px;height:36px;border:2px solid transparent;background:var(--bg-main);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
@@ -90,8 +90,8 @@
   .color-swatch.active{border-color:var(--text-main);}
   .mirror-select{padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:white;font-size:.8rem;}
 
-  #canvas-container{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;}
-  #drawing-area{width:100%;max-width:800px;aspect-ratio:4/3;background:var(--bg-canvas);border-radius:8px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+  #canvas-container{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;overflow:hidden;}
+  #drawing-area{width:100%;max-width:800px;aspect-ratio:4/3;background:var(--bg-canvas);border-radius:8px;box-shadow:var(--shadow);position:relative;overflow:hidden;max-height:calc(100vh - 140px);}
   #main-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;}
   #template-overlay{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:2;}
   #template-overlay svg,#template-overlay img{width:90%;height:90%;object-fit:contain;}
@@ -124,7 +124,6 @@
     <div id="guest-join-form" class="hidden">
       <h3 style="margin-bottom:12px;font-size:1.1rem;">Join Session</h3>
       <input type="text" id="guest-name" placeholder="Your Name">
-      <input type="email" id="guest-email" placeholder="Your Email">
       <input type="text" id="session-code-input" placeholder="Session Code (e.g., ART-1234)" style="text-transform:uppercase;">
       <div class="error-msg" id="guest-error"></div>
       <button onclick="handleGuestJoin()">Join Session</button>
@@ -147,6 +146,7 @@
       <span class="session-code-display" id="session-code-display"></span>
     </div>
     <button class="action-btn" id="view-only-btn" onclick="toggleViewOnly()" style="display:none;">👁️ View Only</button>
+    <button class="action-btn" id="toggle-demo-btn" onclick="toggleHostDemo()" style="display:none;">👁️ Show Demo</button>
     <button class="action-btn warn" onclick="logout()">Logout</button>
   </div>
 </header>
@@ -264,8 +264,8 @@
     isDrawing:false,lastX:0,lastY:0,startX:0,startY:0,
     history:[],shapes:[],selectedShape:null,dragOffset:{x:0,y:0},originalShape:null,
     tapes:[],tapePreview:null,tapeStart:null,customTemplates:[],channel:null,guestCanvases:{},
-    currentTemplateSource:null,templateReady:false,viewOnly:false,hostDemoDataUrl:null,
-    lastBroadcast:0};
+    currentTemplateSource:null,templateReady:false,viewOnly:false,showHostDemo:false,
+    lastBroadcast:0,guestId:null};
 
   const colors=['#333333','#E74C3C','#E67E22','#F1C40F','#2ECC71','#3498DB','#9B59B6','#FFFFFF'];
   const canvas=document.getElementById('main-canvas');
@@ -342,18 +342,19 @@
     }catch(err){ showError('host-error',err.message); }
   }
 
+  // FIXED: Guest join now only requires name + code (no email)
   async function handleGuestJoin(){
     clearMessages();
     const name=document.getElementById('guest-name').value.trim();
-    const email=document.getElementById('guest-email').value.trim();
     const code=document.getElementById('session-code-input').value.trim().toUpperCase();
-    if(!name||!email||!code) return showError('guest-error','Fill all fields');
+    if(!name||!code) return showError('guest-error','Fill all fields');
     try{
       const {data:session,error}=await supabaseClient.from('sessions').select('*').eq('code',code).eq('is_active',true).single();
       if(error||!session) return showError('guest-error','Invalid code.');
-      state.user={email,name,role:'guest'};
+      state.user={name,role:'guest'};
       state.sessionCode=code;
       state.isHost=false;
+      state.guestId='guest-'+Math.random().toString(36).substring(2,9);
       enterApp();
     }catch(err){ showError('guest-error',err.message); }
   }
@@ -364,7 +365,6 @@
     document.getElementById('app-main').classList.remove('hidden');
     document.getElementById('user-display').textContent=(state.isHost?'Host: ':'Guest: ')+(state.user.email||state.user.name);
     
-    // Show activity badge for everyone
     updateActivityBadge();
     
     if(state.isHost){
@@ -380,6 +380,7 @@
     }else{
       document.getElementById('session-display').classList.remove('hidden');
       document.getElementById('session-code-display').textContent=state.sessionCode;
+      document.getElementById('toggle-demo-btn').style.display='block';
       joinSessionRealtime(state.sessionCode,false);
       applyActivity(state.activity);
     }
@@ -424,6 +425,21 @@
     }
   }
 
+  // NEW: Toggle host demo visibility for guests
+  function toggleHostDemo(){
+    state.showHostDemo=!state.showHostDemo;
+    const btn=document.getElementById('toggle-demo-btn');
+    const overlay=document.getElementById('host-demo-overlay');
+    
+    if(state.showHostDemo){
+      btn.textContent='🙈 Hide Demo';
+      overlay.classList.add('show');
+    }else{
+      btn.textContent='👁️ Show Demo';
+      overlay.classList.remove('show');
+    }
+  }
+
   async function createSession(){
     const code='ART-'+Math.random().toString(36).substring(2,6).toUpperCase();
     const {error}=await supabaseClient.from('sessions').insert({code,host_id:state.user.id,host_email:state.user.email});
@@ -456,10 +472,10 @@
     state.channel=supabaseClient.channel(`session-${code}`);
     state.channel.on('broadcast',{event:'canvas-update'},p=>{
       if(isHost){ 
-        state.guestCanvases[p.payload.email]={dataUrl:p.payload.dataUrl,composite:p.payload.composite}; 
+        state.guestCanvases[p.payload.guestId||p.payload.email]={dataUrl:p.payload.dataUrl,composite:p.payload.composite}; 
         renderGuestGrid(); 
-      } else if(p.payload.isHostDemo){
-        state.hostDemoDataUrl=p.payload.dataUrl;
+      } else if(p.payload.isHostDemo && state.showHostDemo){
+        // Guest receives host demo and displays it
         document.getElementById('host-demo-img').src=p.payload.dataUrl;
         document.getElementById('host-demo-overlay').classList.add('show');
       }
@@ -480,28 +496,28 @@
     if(!isHost) setTimeout(()=>state.channel.send({type:'broadcast',event:'request-setup',payload:{}}),800);
   }
 
-  // FIXED: Throttle broadcasts to max 2 per second
+  // FIXED: Host broadcasts as demo for guests to see
   function broadcastCanvas(){ 
     if(!state.channel||!state.sessionCode)return; 
     const now=Date.now();
-    if(now-state.lastBroadcast<500) return; // Throttle to 500ms
+    if(now-state.lastBroadcast<500) return;
     state.lastBroadcast=now;
     
     const composite=getCompositeCanvas();
-    const thumbnail=getThumbnailCanvas(200); // Send smaller thumbnail
+    const thumbnail=getThumbnailCanvas(200);
     
     state.channel.send({
       type:'broadcast',event:'canvas-update',
       payload:{
+        guestId:state.guestId||state.user.email,
         email:state.user.email,
-        dataUrl:thumbnail.toDataURL('image/jpeg',0.7), // Compress as JPEG
+        dataUrl:thumbnail.toDataURL('image/jpeg',0.7),
         composite:composite.toDataURL('image/jpeg',0.7),
         isHostDemo:state.isHost
       }
     }); 
   }
 
-  // NEW: Create lower-res thumbnail for faster transmission
   function getThumbnailCanvas(size){
     const thumb=document.createElement('canvas');
     thumb.width=size; thumb.height=size*0.75;
@@ -575,10 +591,10 @@
   function renderGuestGrid(){
     const grid=document.getElementById('guest-grid'); if(!grid)return; grid.innerHTML='';
     addThumb(grid,'You (Host)',getCompositeCanvas().toDataURL('image/jpeg',0.7),true);
-    const guests=Object.keys(state.guestCanvases).filter(email=>email!==state.user.email);
-    guests.forEach(email=>{ 
-      const g=state.guestCanvases[email];
-      addThumb(grid,email.split('@')[0],g.composite||g.dataUrl,false); 
+    const guests=Object.keys(state.guestCanvases).filter(id=>id!==(state.guestId||state.user.email));
+    guests.forEach(id=>{ 
+      const g=state.guestCanvases[id];
+      addThumb(grid,id.startsWith('guest-')?id.substring(6):id.split('@')[0],g.composite||g.dataUrl,false); 
     });
     document.getElementById('guest-count').textContent=guests.length;
   }
