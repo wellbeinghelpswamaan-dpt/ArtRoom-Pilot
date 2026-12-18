@@ -112,6 +112,15 @@
   .modal-box{background:white;padding:20px;border-radius:12px;max-width:90%;max-height:90%;display:flex;flex-direction:column;gap:12px;}
   .modal-box img{max-width:100%;max-height:70vh;}
   .hidden{display:none!important;}
+
+  /* Print Styles */
+  @media print {
+    body * { visibility: hidden; }
+    #print-overlay, #print-overlay * { visibility: visible; }
+    #print-overlay { position: absolute; left: 0; top: 0; background: white; z-index: 9999; }
+    .modal-box { box-shadow: none; max-width: 100%; padding: 0; }
+    .modal-box button { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -242,6 +251,7 @@
         <button class="action-btn" onclick="undoAction()" title="Undo">↩️</button>
         <button class="action-btn" onclick="clearCanvas()" title="Clear colors">🧹</button>
         <button class="action-btn fresh" onclick="freshStart()" title="Clear everything and start fresh">🔄 Fresh</button>
+        <button class="action-btn" onclick="printCanvas()" title="Print">🖨️</button>
         <button class="action-btn" onclick="downloadCanvas()" title="Save">💾</button>
       </div>
     </div>
@@ -259,6 +269,16 @@
   <div class="modal-box">
     <img id="viewer-img" src="" alt="Guest canvas">
     <button class="action-btn" onclick="closeViewer()" style="align-self:center;">✕ Close</button>
+  </div>
+</div>
+
+<div id="print-overlay" class="modal-overlay">
+  <div class="modal-box">
+    <img id="print-image" src="" alt="Artwork">
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="action-btn primary" onclick="window.print()">🖨️ Print</button>
+      <button class="action-btn" onclick="closePrintOverlay()">✕ Close</button>
+    </div>
   </div>
 </div>
 
@@ -281,13 +301,10 @@
   const ctx=canvas.getContext('2d');
   const templateOverlay=document.getElementById('template-overlay');
   
-  // Core drawing layers
   const strokesCanvas=document.createElement('canvas');
   const strokesCtx=strokesCanvas.getContext('2d');
   const templateCanvas=document.createElement('canvas');
   const templateCtx=templateCanvas.getContext('2d');
-  
-  // NEW: Masking and Temporary Stroke layers for Tape logic
   const maskCanvas=document.createElement('canvas');
   const maskCtx=maskCanvas.getContext('2d');
   const tempStrokeCanvas=document.createElement('canvas');
@@ -429,6 +446,7 @@
     if(state.showHostDemo){ btn.textContent='🙈 Hide Demo'; overlay.classList.add('show'); }
     else{ btn.textContent='👁️ Show Demo'; overlay.classList.remove('show'); }
   }
+  function closePrintOverlay(){ document.getElementById('print-overlay').classList.remove('show'); }
 
   async function createSession(){
     const code='ART-'+Math.random().toString(36).substring(2,6).toUpperCase();
@@ -488,13 +506,14 @@
   function broadcastCanvas(){ 
     if(!state.channel||!state.sessionCode)return; 
     const now=Date.now(); if(now-state.lastBroadcast<500) return; state.lastBroadcast=now;
-    const composite=getCompositeCanvas(); const thumbnail=getThumbnailCanvas(200);
+    const composite=getCompositeCanvas(false); const thumbnail=getThumbnailCanvas(200);
     state.channel.send({type:'broadcast',event:'canvas-update',payload:{guestId:state.guestId||state.user.email,email:state.user.email,dataUrl:thumbnail.toDataURL('image/jpeg',0.7),composite:composite.toDataURL('image/jpeg',0.7),isHostDemo:state.isHost}}); 
   }
   function getThumbnailCanvas(size){ const thumb=document.createElement('canvas'); thumb.width=size; thumb.height=size*0.75; const t=thumb.getContext('2d'); t.drawImage(canvas,0,0,size,size*0.75); return thumb; }
   function broadcastSetup(){ if(!state.channel||!state.sessionCode)return; state.channel.send({type:'broadcast',event:'setup-update',payload:{activity:state.activity,templateSvg:state.currentTemplateSource}}); }
 
-  function getCompositeCanvas(){
+  // FIXED: Print logic based on activity
+  function getCompositeCanvas(forExport = false){
     const comp=document.createElement('canvas'); comp.width=canvas.width; comp.height=canvas.height;
     const c=comp.getContext('2d');
     c.fillStyle='#FFFFFF'; c.fillRect(0,0,comp.width,comp.height);
@@ -508,7 +527,14 @@
       else if(sh.type==='star') drawStar(c,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4);
       c.stroke();
     });
-    if(state.templateReady) c.drawImage(templateCanvas,0,0);
+    
+    // Template logic: Hide for Mandala exports, show for Coloring exports and all UI thumbnails
+    let shouldDrawTemplate = state.templateReady;
+    if (forExport && state.activity === 'mandala') {
+      shouldDrawTemplate = false;
+    }
+    
+    if (shouldDrawTemplate) c.drawImage(templateCanvas,0,0);
     return comp;
   }
 
@@ -580,7 +606,7 @@
 
   function renderGuestGrid(){
     const grid=document.getElementById('guest-grid'); if(!grid)return; grid.innerHTML='';
-    addThumb(grid,'You (Host)',getCompositeCanvas().toDataURL('image/jpeg',0.7),true);
+    addThumb(grid,'You (Host)',getCompositeCanvas(false).toDataURL('image/jpeg',0.7),true);
     const guests=Object.keys(state.guestCanvases).filter(id=>id!==(state.guestId||state.user.email));
     guests.forEach(id=>{ const g=state.guestCanvases[id]; addThumb(grid,id.startsWith('guest-')?id.substring(6):id.split('@')[0],g.composite||g.dataUrl,false); });
     document.getElementById('guest-count').textContent=guests.length;
@@ -621,11 +647,7 @@
     if(state.tool==='fill'){ floodFill(Math.floor(p.x),Math.floor(p.y),state.color); state.isDrawing=false; broadcastCanvas(); return; }
     if(state.tool==='select'){ 
       const ti=findTapeAt(p.x,p.y); 
-      if(ti>=0){ 
-        removeTapeAtIndex(ti); 
-        state.isDrawing=false; 
-        return; 
-      } 
+      if(ti>=0){ removeTapeAtIndex(ti); state.isDrawing=false; return; } 
       const sh=findShapeAt(p.x,p.y); 
       if(sh){ state.selectedShape=sh; state.originalShape={...sh}; state.dragOffset={x:p.x-sh.x1, y:p.y-sh.y1}; state.isDrawing=true; redrawAll(); return; } 
       else { state.selectedShape=null; state.isDrawing=false; redrawAll(); return; } 
@@ -634,7 +656,6 @@
     if(state.tool==='tape'){ state.tapeStart={x:p.x,y:p.y}; state.tapePreview=null; return; }
     if(state.tool==='shape'){ state.startX=p.x; state.startY=p.y; state.lastX=p.x; state.lastY=p.y; return; }
     
-    // NEW: Brush/Pen start on temp canvas
     if(['brush','pen','eraser'].includes(state.tool)) {
       tempStrokeCtx.clearRect(0,0,tempStrokeCanvas.width,tempStrokeCanvas.height);
     }
@@ -648,10 +669,9 @@
     if(state.tool==='tape'&&state.tapeStart){ state.tapePreview={x1:state.tapeStart.x,y1:state.tapeStart.y,x2:p.x,y2:p.y,width:state.brushSize}; redrawAll(); return; }
     if(state.tool==='shape'){ redrawAll(); drawShape(state.startX,state.startY,p.x,p.y,state.color,true); state.lastX=p.x; state.lastY=p.y; return; }
     
-    // NEW: Brush/Pen draw to temp canvas
     if(['brush','pen','eraser'].includes(state.tool)) {
       drawLineToContext(tempStrokeCtx, state.lastX, state.lastY, p.x, p.y);
-      redrawAll(); // Show the temp stroke visually
+      redrawAll();
     }
     state.lastX=p.x; state.lastY=p.y;
   }
@@ -662,20 +682,16 @@
     else if(state.tool==='select'&&state.selectedShape){ saveState(); broadcastCanvas(); }
     else if(state.tool==='tape'&&state.tapePreview){ 
       state.tapes.push({...state.tapePreview}); 
-      // Add to mask
       drawTapeShape(maskCtx, state.tapePreview, true);
       state.tapePreview=null; state.tapeStart=null; 
       redrawAll(); broadcastCanvas(); 
     }
     else if(['brush','pen','eraser'].includes(state.tool)){ 
-      // NEW: Apply mask to temp stroke, then commit to main strokes
       tempStrokeCtx.globalCompositeOperation = 'destination-out';
       tempStrokeCtx.drawImage(maskCanvas, 0, 0);
       tempStrokeCtx.globalCompositeOperation = 'source-over';
-      
       strokesCtx.drawImage(tempStrokeCanvas, 0, 0);
       tempStrokeCtx.clearRect(0,0,tempStrokeCanvas.width,tempStrokeCanvas.height);
-      
       redrawAll(); saveState(); broadcastCanvas(); 
     }
     state.isDrawing=false;
@@ -699,7 +715,6 @@
     ctx.fillStyle='#FFFFFF'; 
     ctx.fillRect(0,0,canvas.width,canvas.height); 
     ctx.drawImage(strokesCanvas,0,0); 
-    // Show temp stroke if drawing
     if(state.isDrawing && ['brush','pen','eraser'].includes(state.tool)) {
        ctx.drawImage(tempStrokeCanvas,0,0);
     }
@@ -725,7 +740,6 @@
   function drawSingleStamp(c,x,y){ const s=state.brushSize; const cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; const ang=Math.atan2(cy-y,cx-x)-Math.PI/2; c.save(); c.translate(x,y); c.rotate(ang); c.fillStyle=state.color; if(state.tool==='mandala-dot'){ c.beginPath(); c.arc(0,0,s/2,0,2*Math.PI); c.fill(); } else if(state.tool==='mandala-petal'){ for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; c.beginPath(); c.ellipse(Math.cos(a)*s/2,Math.sin(a)*s/2,s/4,s/2,a,0,2*Math.PI); c.fill();} } else if(state.tool==='mandala-leaf'){ c.beginPath(); c.moveTo(0,-s); c.quadraticCurveTo(s/2,0,0,s); c.quadraticCurveTo(-s/2,0,0,-s); c.fill(); } else if(state.tool==='mandala-diamond'){ c.beginPath(); c.moveTo(0,-s); c.lineTo(s/2,0); c.lineTo(0,s); c.lineTo(-s/2,0); c.closePath(); c.fill(); } c.restore(); }
   function placeMirroredStamps(x,y){ const N=state.mirrorCount,cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; const dx=x-cx,dy=y-cy,r=Math.sqrt(dx*dx+dy*dy),base=Math.atan2(dy,dx); for(let i=0;i<N;i++){ const a=base+i*2*Math.PI/N; drawSingleStamp(strokesCtx,cx+r*Math.cos(a),cy+r*Math.sin(a)); } redrawAll(); }
   
-  // Helper to draw tape shape (used for visual and mask)
   function drawTapeShape(targetCtx, tape, isMask = false) {
     const dx=tape.x2-tape.x1, dy=tape.y2-tape.y1, len=Math.sqrt(dx*dx+dy*dy); 
     if(len<1)return; 
@@ -756,7 +770,6 @@
   function removeLastTape(){ 
     if(state.tapes.length){ 
       const tape = state.tapes.pop(); 
-      // Erase from mask
       maskCtx.globalCompositeOperation = 'destination-out';
       drawTapeShape(maskCtx, tape, true);
       maskCtx.globalCompositeOperation = 'source-over';
@@ -799,14 +812,19 @@
     broadcastCanvas();
   }
   
-  function downloadCanvas(){ const l=document.createElement('a'); l.download=`artroom-${state.sessionCode||'art'}.png`; l.href=getCompositeCanvas().toDataURL('image/png'); l.click(); }
+  function downloadCanvas(){ const l=document.createElement('a'); l.download=`artroom-${state.sessionCode||'art'}.png`; l.href=getCompositeCanvas(true).toDataURL('image/png'); l.click(); }
   
+  function printCanvas(){
+    const comp = getCompositeCanvas(true);
+    document.getElementById('print-image').src = comp.toDataURL('image/png');
+    document.getElementById('print-overlay').classList.add('show');
+  }
+
   function floodFill(sx,sy,fillColor){ 
     const mainId = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const mainData = mainId.data;
     const td = templateCtx.getImageData(0, 0, templateCanvas.width, templateCanvas.height);
     const t = td.data;
-    // NEW: Get mask data for tape boundaries
     const maskId = maskCtx.getImageData(0, 0, canvas.width, canvas.height);
     const maskData = maskId.data;
     
@@ -826,7 +844,6 @@
       if (vis[idx]) continue;
       const pos = idx * 4;
       
-      // NEW: Stop if hitting a tape mask
       if (maskData[pos+3] > 128) continue; 
       
       const alpha = t[pos+3];
