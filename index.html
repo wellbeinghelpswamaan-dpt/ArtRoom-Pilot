@@ -28,7 +28,7 @@
   header h1{font-size:1rem;font-weight:600;color:var(--accent);white-space:nowrap;}
   .header-left{display:flex;align-items:center;gap:8px;flex-shrink:0;}
   .header-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;}
-  .session-code-display{background:var(--accent-light);padding:4px 10px;border-radius:6px;font-weight:700;color:var(--accent);font-size:.9rem;letter-spacing:1px;border:1px dashed var(--accent);}
+  .session-code-display{background:var(--accent-light);padding:4px 10px;border-radius:6px;font-weight:700;color:var(--accent);font-size:.9rem;letter-spacing:1px;border:1px dashed var(--accent);cursor:pointer;}
   .action-btn{padding:6px 10px;background:transparent;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.8rem;white-space:nowrap;}
   .action-btn:hover{background:var(--bg-main);}
   .action-btn.warn{color:#c0392b;border-color:#e6b8b3;}
@@ -153,10 +153,21 @@
   </div>
   <div class="header-controls">
     <span id="user-display" style="font-size:.75rem;color:var(--text-muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;"></span>
-   <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:6px;">
-  <span style="font-size:.75rem;">Token:</span>
-  <span class="session-code-display" id="session-code-display"></span>
-</div>
+    <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:6px;">
+      <span style="font-size:.75rem;">Token:</span>
+      <span 
+        class="session-code-display" 
+        id="session-code-display" 
+        onclick="copyToken()" 
+        title="Click to copy link"
+      ></span>
+      <button 
+        class="action-btn primary" 
+        id="new-session-btn" 
+        onclick="createHostSession()" 
+        style="display:none;font-size:.75rem;padding:4px 8px;"
+      >+ New Session</button>
+    </div>
     <button class="action-btn" id="view-only-btn" onclick="toggleViewOnly()" style="display:none;">👁️ View Only</button>
     <button class="action-btn warn" onclick="logout()">Exit</button>
   </div>
@@ -334,29 +345,25 @@
     
     if (!name) return showError('join-error', 'Please enter your name');
     
-    const token = tokenInput || 'session-' + Math.random().toString(36).substring(2, 10);
+    // REQUIRE TOKEN FOR JOIN - NO BLANK SUBMISSIONS
+    if (!tokenInput) {
+      return showError('join-error', 'Please enter a session token or click "Start New Session" below.');
+    }
     
     state.userName = name;
-    state.sessionToken = token;
+    state.sessionToken = tokenInput;
     state.guestId = 'guest-' + Math.random().toString(36).substring(2, 9);
-    state.isHost = !tokenInput;
+    state.isHost = false;
     
     try {
       const { data: existing } = await supabaseClient
         .from('art_sessions')
         .select('session_token')
-        .eq('session_token', token)
+        .eq('session_token', tokenInput)
         .single();
       
-      if (!existing && tokenInput) {
+      if (!existing) {
         return showError('join-error', 'Invalid session token');
-      }
-      
-      if (state.isHost) {
-        await supabaseClient.from('art_sessions').upsert({
-          session_token: token,
-          canvas_data: []
-        }, { onConflict: 'session_token' });
       }
       
       enterApp();
@@ -365,7 +372,7 @@
     }
   }
 
-  // NEW: HOST SESSION CREATION FUNCTION
+  // HOST SESSION CREATION FUNCTION
   async function createHostSession() {
     const name = document.getElementById('user-name').value.trim() || 'Host';
     const code = 'ART-' + Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -635,6 +642,25 @@
   
   function closeViewer() { 
     document.getElementById('viewer-modal').classList.remove('show'); 
+  }
+
+  // COPY TOKEN FUNCTION
+  function copyToken() {
+    const token = document.getElementById('session-code-display').textContent;
+    if (!token) return;
+    
+    const shareUrl = window.location.origin + window.location.pathname + '?token=' + token.toLowerCase();
+    
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      const display = document.getElementById('session-code-display');
+      const originalText = display.textContent;
+      display.textContent = 'Copied!';
+      setTimeout(() => {
+        display.textContent = originalText;
+      }, 2000);
+    }).catch(err => {
+      console.error('Failed to copy:', err);
+    });
   }
 
   function initCanvas() { 
@@ -1204,22 +1230,5 @@
     if (sidebarToggle) sidebarToggle.remove();
   });
 </script>
-  function copyToken() {
-  const token = document.getElementById('session-code-display').textContent;
-  if (!token) return;
-  
-  // Create full shareable URL
-  const shareUrl = window.location.origin + window.location.pathname + '?token=' + token.toLowerCase();
-  
-  navigator.clipboard.writeText(shareUrl).then(() => {
-    const originalText = document.getElementById('session-code-display').textContent;
-    document.getElementById('session-code-display').textContent = 'Copied!';
-    setTimeout(() => {
-      document.getElementById('session-code-display').textContent = originalText;
-    }, 2000);
-  }).catch(err => {
-    console.error('Failed to copy:', err);
-  });
-}
 </body>
 </html>
