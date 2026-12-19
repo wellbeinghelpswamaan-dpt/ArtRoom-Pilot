@@ -15,10 +15,14 @@
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--text-main);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
   
-  /* REPLACED AUTH SCREEN WITH LOADING OVERLAY */
-  #loading-screen{position:fixed;inset:0;background:var(--bg-main);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:16px;}
-  .loading-text{font-size:1.1rem;color:var(--accent);font-weight:600;}
-  .error-msg{color:#c0392b;font-size:.9rem;margin-top:10px;display:none;text-align:center;}
+  #auth-screen{position:fixed;inset:0;background:var(--bg-main);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .auth-box{background:var(--bg-panel);padding:30px;border-radius:12px;box-shadow:var(--shadow);width:100%;max-width:400px;text-align:center;}
+  .auth-box h2{margin-bottom:20px;color:var(--accent);}
+  .auth-box input{width:100%;padding:12px;margin-bottom:12px;border:1px solid var(--border);border-radius:6px;font-size:1rem;}
+  .auth-box button{width:100%;padding:12px;background:var(--accent);color:white;border:none;border-radius:6px;font-size:1rem;cursor:pointer;margin-bottom:10px;}
+  .auth-box button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);}
+  .toggle-link{color:var(--accent);cursor:pointer;font-size:.9rem;text-decoration:underline;}
+  .error-msg{color:#c0392b;font-size:.9rem;margin-bottom:10px;display:none;}
 
   header{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;z-index:50;min-height:50px;gap:8px;}
   header h1{font-size:1rem;font-weight:600;color:var(--accent);white-space:nowrap;}
@@ -119,10 +123,17 @@
 </head>
 <body>
 
-<!-- REPLACED AUTH FORM WITH TOKEN-BASED LOADING -->
-<div id="loading-screen">
-  <div class="loading-text">🎨 Connecting to Art Session...</div>
-  <div class="error-msg" id="load-error"></div>
+<div id="auth-screen">
+  <div class="auth-box">
+    <h2>🎨 Art Room</h2>
+    <div id="join-form">
+      <input type="text" id="user-name" placeholder="Your Name" maxlength="20">
+      <input type="text" id="session-token-input" placeholder="Session Token (optional)" style="text-transform:lowercase;">
+      <div class="error-msg" id="join-error"></div>
+      <button onclick="handleJoin()">Enter Art Room</button>
+      <p style="margin-top:12px;font-size:.85rem;color:var(--text-muted);">Leave token blank to create a new session</p>
+    </div>
+  </div>
 </div>
 
 <header id="app-header" class="hidden">
@@ -235,9 +246,9 @@
 </div>
 
 <script>
-  // SUPABASE CONFIGURATION - UPDATED FOR YOUR PROJECT
+  // SUPABASE CONFIGURATION
   const SUPABASE_URL = 'https://onvierszfarwsxcwskbf.supabase.co';
-  const SUPABASE_PUBLIC_KEY = '[sb_publishable_qXYs-Ss5ozwzjcPHPUzIXA_ly_5wHmw]';
+  const SUPABASE_PUBLIC_KEY = '[sb_publishable_tUCKmo4SjWkWVoNMp8VGIg_33quRwAp]';
   
   let supabaseClient;
   try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY); } catch(e) {}
@@ -304,61 +315,76 @@
     img.src = source.startsWith('<svg') ? svgToDataUrl(source) : source;
   }
 
-  function showError(m) { 
-    const e = document.getElementById('load-error'); 
-    e.textContent = m; 
-    e.style.display = 'block'; 
-  }
+  function showError(id, m) { const e = document.getElementById(id); e.textContent = m; e.style.display = 'block'; }
+  function clearMessages() { document.querySelectorAll('.error-msg').forEach(e => { e.style.display = 'none'; e.textContent = ''; }); }
 
-  // TOKEN-BASED ENTRY POINT (REPLACES handleJoin/enterApp)
-  async function initFromToken() {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
+  async function handleJoin() {
+    clearMessages();
+    const name = document.getElementById('user-name').value.trim();
+    const tokenInput = document.getElementById('session-token-input').value.trim().toLowerCase();
     
-    if (!token) {
-      showError('No session token provided. Access this page through your therapist dashboard.');
-      return;
-    }
+    if (!name) return showError('join-error', 'Please enter your name');
     
-    state.sessionToken = token.toLowerCase();
-    state.userName = 'User-' + Math.random().toString(36).substring(2, 6);
+    // Generate or use existing token
+    const token = tokenInput || 'session-' + Math.random().toString(36).substring(2, 10);
+    
+    state.userName = name;
+    state.sessionToken = token;
     state.guestId = 'guest-' + Math.random().toString(36).substring(2, 9);
-    state.isHost = false; // Default to guest; host mode can be added via Webflow CMS later
+    state.isHost = !tokenInput; // If no token provided, user is creating/hosting
     
     try {
-      // Verify session exists
-      const { data: existing, error } = await supabaseClient
+      // Check if session exists
+      const { data: existing } = await supabaseClient
         .from('art_sessions')
-        .select('session_token, canvas_data')
-        .eq('session_token', state.sessionToken)
+        .select('session_token')
+        .eq('session_token', token)
         .single();
       
-      if (error || !existing) {
-        showError('Invalid or expired session token.');
-        return;
+      if (!existing && tokenInput) {
+        return showError('join-error', 'Invalid session token');
       }
       
-      // Load existing strokes if any
-      if (Array.isArray(existing.canvas_data)) {
-        redrawFromData(existing.canvas_data);
+      // Create session if host
+      if (state.isHost) {
+        await supabaseClient.from('art_sessions').upsert({
+          session_token: token,
+          canvas_data: []
+        }, { onConflict: 'session_token' });
       }
       
-      // Enter app
-      document.getElementById('loading-screen').classList.add('hidden');
-      document.getElementById('app-header').classList.remove('hidden');
-      document.getElementById('app-main').classList.remove('hidden');
-      document.getElementById('user-display').textContent = state.userName;
-      document.getElementById('session-display').classList.remove('hidden');
-      document.getElementById('session-code-display').textContent = state.sessionToken.toUpperCase();
-      
-      updateActivityBadge();
-      initCanvas();
-      initUI();
-      joinSessionRealtime(state.sessionToken, state.isHost);
-      
+      enterApp();
     } catch (err) {
-      showError('Connection failed: ' + err.message);
+      showError('join-error', err.message);
     }
+  }
+
+  function enterApp() {
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app-header').classList.remove('hidden');
+    document.getElementById('app-main').classList.remove('hidden');
+    document.getElementById('user-display').textContent = state.userName;
+    updateActivityBadge();
+    
+    if (state.isHost) {
+      document.getElementById('host-sidebar').classList.remove('hidden');
+      document.getElementById('activity-section').style.display = 'block';
+      document.getElementById('template-section').style.display = 'block';
+      document.getElementById('view-only-btn').style.display = 'block';
+      if (window.innerWidth <= 768) {
+        document.getElementById('host-sidebar').classList.add('open');
+        document.getElementById('sidebar-overlay').classList.add('show');
+      }
+      applyActivity(state.activity);
+      renderTemplates();
+    } else {
+      document.getElementById('session-display').classList.remove('hidden');
+      document.getElementById('session-code-display').textContent = state.sessionToken;
+    }
+    
+    initCanvas();
+    initUI();
+    joinSessionRealtime(state.sessionToken, state.isHost);
   }
 
   function updateActivityBadge() {
@@ -404,6 +430,7 @@
     }, payload => {
       const newData = payload.new.canvas_data;
       if (Array.isArray(newData)) {
+        // Replay all strokes for simplicity in token-based model
         redrawFromData(newData);
       }
     });
@@ -417,6 +444,7 @@
     if (now - state.lastBroadcast < 500) return; 
     state.lastBroadcast = now;
     
+    // Get current strokes as data
     const currentStrokes = getStrokesFromHistory();
     
     supabaseClient.from('art_sessions').upsert({
@@ -426,10 +454,12 @@
   }
 
   function getStrokesFromHistory() {
+    // Simplified: return history as stroke data
     return state.history.map(h => ({ type: 'stroke', data: h }));
   }
 
   function redrawFromData(strokeData) {
+    // Clear and replay
     strokesCtx.fillStyle = '#FFFFFF';
     strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
     state.shapes = [];
@@ -1128,9 +1158,15 @@
   canvas.addEventListener('touchmove', draw, { passive: false }); 
   canvas.addEventListener('touchend', stopDraw);
   window.addEventListener('resize', () => { if (state.userName) initCanvas(); });
-
-  // AUTO-INIT ON LOAD
-  window.addEventListener('DOMContentLoaded', initFromToken);
+  // Auto-enter if token exists in URL
+window.addEventListener('DOMContentLoaded', () => {
+  const urlToken = new URLSearchParams(window.location.search).get('token');
+  if (urlToken) {
+    document.getElementById('user-name').value = 'User-' + Math.random().toString(36).substring(2,6);
+    document.getElementById('session-token-input').value = urlToken;
+    handleJoin();
+  }
+});
 </script>
 </body>
 </html>
