@@ -153,10 +153,10 @@
   </div>
   <div class="header-controls">
     <span id="user-display" style="font-size:.75rem;color:var(--text-muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;"></span>
-    <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:6px;">
-      <span style="font-size:.75rem;">Token:</span>
-      <span class="session-code-display" id="session-code-display"></span>
-    </div>
+   <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:6px;">
+  <span style="font-size:.75rem;">Token:</span>
+  <span class="session-code-display" id="session-code-display"></span>
+</div>
     <button class="action-btn" id="view-only-btn" onclick="toggleViewOnly()" style="display:none;">👁️ View Only</button>
     <button class="action-btn warn" onclick="logout()">Exit</button>
   </div>
@@ -1202,5 +1202,22 @@
     if (sidebarToggle) sidebarToggle.remove();
   });
 </script>
+  function copyToken() {
+  const token = document.getElementById('session-code-display').textContent;
+  if (!token) return;
+  
+  // Create full shareable URL
+  const shareUrl = window.location.origin + window.location.pathname + '?token=' + token.toLowerCase();
+  
+  navigator.clipboard.writeText(shareUrl).then(() => {
+    const originalText = document.getElementById('session-code-display').textContent;
+    document.getElementById('session-code-display').textContent = 'Copied!';
+    setTimeout(() => {
+      document.getElementById('session-code-display').textContent = originalText;
+    }, 2000);
+  }).catch(err => {
+    console.error('Failed to copy:', err);
+  });
+}
 </body>
 </html>
