@@ -40,12 +40,11 @@
   const loading = document.getElementById('loading');
   const errorDisplay = document.getElementById('error-display');
 
-  // Extract token from URL
   const params = new URLSearchParams(window.location.search);
   const TOKEN = params.get('token');
 
   if (!TOKEN) {
-    showError('No session token provided. Please access this page through your therapist dashboard.');
+    showError('No session token provided.');
     loading.classList.add('hidden');
   } else {
     initSession(TOKEN.toLowerCase());
@@ -56,13 +55,11 @@
     errorDisplay.style.display = 'block';
   }
 
-  // OFFSCREEN BUFFERS FOR CLEAN RENDERING
   const strokeBuffer = document.createElement('canvas');
   const strokeCtx = strokeBuffer.getContext('2d');
   const tempBuffer = document.createElement('canvas');
   const tempCtx = tempBuffer.getContext('2d');
 
-  // STATE
   let currentActivity = 'free-draw';
   let currentTemplateSvg = null;
   let localStrokeCount = 0;
@@ -72,72 +69,52 @@
   let brushSize = 8;
 
   async function initSession(token) {
+    let data, error;
+    
     try {
-      // Load initial state
-     let data, error;
-try {
-  const result = await supabaseClient
-    .from('art_sessions')
-    .select('canvas_data, activity, template_svg, is_active')
-    .eq('session_token', token)
-    .single();
-  data = result.data;
-  error = result.error;
-} catch (err) {
-  console.error('SUPABASE QUERY FAILED:', err);
-  showError('Connection failed: ' + err.message);
-  loading.classList.add('hidden');
-  return;
-}
-
-// Force hide loading even if data is invalid
-if (error || !data) {
-  console.log('NO DATA RETURNED. Error:', error);
-  showError('Invalid or expired session.');
-  loading.classList.add('hidden'); // THIS LINE WAS MISSING BEFORE
-  return;
-}
-
-console.log('SESSION DATA:', JSON.stringify(data));
-     
-      if (error || !data) {
-        showError('Invalid or expired session. Please contact your therapist.');
-        loading.classList.add('hidden');
-        return;
-      }
-
-     console.log('SESSION DATA:', JSON.stringify(data));
-
-// Apply initial state
-currentActivity = data.activity || 'free-draw';
-applyTemplate(data.template_svg);
-     
-// Handle both boolean true and string "true" from Supabase
-const isActive = data.is_active === true || data.is_active === 'true';
-if (!isActive) {
-  showError('This session has ended.');
-  loading.classList.add('hidden');
-  return;
-}
-      }
-
-      // Apply initial state
-      currentActivity = data.activity || 'free-draw';
-      applyTemplate(data.template_svg);
-      
-      if (Array.isArray(data.canvas_data)) {
-        replayStrokes(data.canvas_data);
-        localStrokeCount = data.canvas_data.length;
-      }
-
-      loading.classList.add('hidden');
-      resizeCanvas();
-      setupRealtime(token);
-      setupDrawing();
+      const result = await supabaseClient
+        .from('art_sessions')
+        .select('canvas_data, activity, template_svg, is_active')
+        .eq('session_token', token)
+        .single();
+        
+      data = result.data;
+      error = result.error;
     } catch (err) {
+      console.error('SUPABASE QUERY FAILED:', err);
       showError('Connection failed: ' + err.message);
       loading.classList.add('hidden');
+      return;
     }
+
+    if (error || !data) {
+      console.log('NO DATA RETURNED. Error:', error);
+      showError('Invalid or expired session.');
+      loading.classList.add('hidden');
+      return;
+    }
+
+    console.log('SESSION DATA:', JSON.stringify(data));
+
+    const isActive = data.is_active === true || data.is_active === 'true';
+    if (!isActive) {
+      showError('This session has ended.');
+      loading.classList.add('hidden');
+      return;
+    }
+
+    currentActivity = data.activity || 'free-draw';
+    applyTemplate(data.template_svg);
+    
+    if (Array.isArray(data.canvas_data)) {
+      replayStrokes(data.canvas_data);
+      localStrokeCount = data.canvas_data.length;
+    }
+
+    loading.classList.add('hidden');
+    resizeCanvas();
+    setupRealtime(token);
+    setupDrawing();
   }
 
   function setupRealtime(token) {
@@ -148,19 +125,15 @@ if (!isActive) {
       }, payload => {
         const newRow = payload.new;
         
-        // Sync activity changes (host controls this via Webflow)
         if (newRow.activity && newRow.activity !== currentActivity) {
           currentActivity = newRow.activity;
-          // Activity change could trigger tool/template updates in future
         }
         
-        // Sync template changes
         if (newRow.template_svg !== currentTemplateSvg) {
           currentTemplateSvg = newRow.template_svg;
           applyTemplate(newRow.template_svg);
         }
         
-        // Sync new strokes (bidirectional: host sees guest, guest sees host)
         if (Array.isArray(newRow.canvas_data)) {
           const newStrokes = newRow.canvas_data.slice(localStrokeCount);
           if (newStrokes.length > 0) {
@@ -221,7 +194,6 @@ if (!isActive) {
       c.lineJoin = 'round';
     });
     
-    // Preserve existing strokes on resize
     compositeToMain();
   }
   
@@ -254,13 +226,10 @@ if (!isActive) {
       if (!isDrawing) return;
       isDrawing = false;
       
-      // Commit temp stroke to permanent buffer
       strokeCtx.drawImage(tempBuffer, 0, 0);
       tempCtx.clearRect(0, 0, tempBuffer.width, tempBuffer.height);
       
-      // Save to Supabase (triggers broadcast to ALL subscribers including host)
       const strokeData = { type: 'line', x1: lastX, y1: lastY, x2: lastX, y2: lastY, color: brushColor, size: brushSize };
-      // Note: In production, you'd capture the full path. This is simplified for the stripped-down version.
       
       const { data: current } = await supabaseClient
         .from('art_sessions')
@@ -286,7 +255,6 @@ if (!isActive) {
       }
     });
 
-    // Touch support
     canvas.addEventListener('touchstart', (e) => {
       e.preventDefault();
       isDrawing = true;
