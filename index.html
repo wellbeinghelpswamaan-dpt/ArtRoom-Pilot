@@ -23,12 +23,12 @@
   .auth-box button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);}
   .toggle-link{color:var(--accent);cursor:pointer;font-size:.9rem;text-decoration:underline;}
   .error-msg{color:#c0392b;font-size:.9rem;margin-bottom:10px;display:none;}
+  .session-code-display{background:var(--accent-light);padding:8px 16px;border-radius:6px;font-weight:700;color:var(--accent);font-size:1.2rem;letter-spacing:2px;border:2px dashed var(--accent);margin:12px 0;display:inline-block;}
 
   header{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;z-index:50;min-height:50px;gap:8px;}
   header h1{font-size:1rem;font-weight:600;color:var(--accent);white-space:nowrap;}
   .header-left{display:flex;align-items:center;gap:8px;flex-shrink:0;}
   .header-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;}
-  .session-code-display{background:var(--accent-light);padding:4px 10px;border-radius:6px;font-weight:700;color:var(--accent);font-size:.9rem;letter-spacing:1px;border:1px dashed var(--accent);}
   .action-btn{padding:6px 10px;background:transparent;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.8rem;white-space:nowrap;}
   .action-btn:hover{background:var(--bg-main);}
   .action-btn.warn{color:#c0392b;border-color:#e6b8b3;}
@@ -75,13 +75,6 @@
   .guest-thumb .guest-name{padding:4px;font-size:.75rem;font-weight:600;text-align:center;}
   .live-badge{position:absolute;top:4px;right:4px;background:#27ae60;color:white;font-size:.6rem;padding:2px 6px;border-radius:10px;font-weight:bold;}
 
-  .template-list{display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto;}
-  .template-item{display:flex;align-items:center;gap:8px;padding:6px;background:var(--bg-main);border-radius:6px;font-size:.85rem;cursor:pointer;}
-  .template-item img{width:30px;height:30px;object-fit:cover;border-radius:4px;}
-  .template-item .delete-btn{margin-left:auto;color:#c0392b;cursor:pointer;font-size:1.2rem;}
-  .upload-btn{width:100%;padding:8px;border:2px dashed var(--border);background:transparent;border-radius:6px;cursor:pointer;color:var(--text-muted);font-size:.85rem;margin-top:6px;}
-  .upload-btn:disabled{opacity:.5;cursor:not-allowed;}
-
   #workspace{flex:1;display:flex;flex-direction:column;background:var(--bg-main);min-width:0;position:relative;overflow:hidden;}
   #toolbar{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:6px 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-x:auto;flex-shrink:0;}
   .tool-group{display:flex;gap:4px;padding-right:8px;border-right:1px solid var(--border);align-items:center;}
@@ -102,36 +95,37 @@
   #main-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;}
   #template-overlay{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:2;}
   #template-overlay svg,#template-overlay img{width:90%;height:90%;object-fit:contain;}
-  #host-demo-overlay{position:absolute;inset:0;pointer-events:none;display:none;z-index:3;}
-  #host-demo-overlay.show{display:block;}
-  #host-demo-overlay img{width:100%;height:100%;object-fit:contain;opacity:0.5;}
   
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:3000;justify-content:center;align-items:center;padding:20px;}
   .modal-overlay.show{display:flex;}
   .modal-box{background:white;padding:20px;border-radius:12px;max-width:90%;max-height:90%;display:flex;flex-direction:column;gap:12px;}
   .modal-box img{max-width:100%;max-height:70vh;}
   .hidden{display:none!important;}
-
-  @media print {
-    body * { visibility: hidden; }
-    #print-overlay, #print-overlay * { visibility: visible; }
-    #print-overlay { position: absolute; left: 0; top: 0; background: white; z-index: 9999; }
-    .modal-box { box-shadow: none; max-width: 100%; padding: 0; }
-    .modal-box button { display: none; }
-  }
 </style>
 </head>
 <body>
 
+<!-- AUTH SCREEN WITH HOST/GUEST MODE -->
 <div id="auth-screen">
   <div class="auth-box">
     <h2>🎨 Art Room</h2>
-    <div id="join-form">
-      <input type="text" id="user-name" placeholder="Your Name" maxlength="20">
-      <input type="text" id="session-token-input" placeholder="Session Token (optional)" style="text-transform:lowercase;">
+    
+    <!-- HOST CREATION FORM -->
+    <div id="host-form">
+      <h3 style="margin-bottom:12px;font-size:1.1rem;">Create New Session</h3>
+      <input type="text" id="host-name" placeholder="Your Name (Host)" maxlength="20">
+      <button onclick="handleHostCreate()">▶️ Start Session</button>
+      <p style="margin-top:12px;font-size:.9rem;">Already have a code? <span class="toggle-link" onclick="showGuestForm()">Join as Guest</span></p>
+    </div>
+
+    <!-- GUEST JOIN FORM -->
+    <div id="guest-form" class="hidden">
+      <h3 style="margin-bottom:12px;font-size:1.1rem;">Join Existing Session</h3>
+      <input type="text" id="guest-name" placeholder="Your Name" maxlength="20">
+      <input type="text" id="session-code-input" placeholder="Session Code (e.g., ART-1234)" style="text-transform:uppercase;">
       <div class="error-msg" id="join-error"></div>
-      <button onclick="handleJoin()">Enter Art Room</button>
-      <p style="margin-top:12px;font-size:.85rem;color:var(--text-muted);">Leave token blank to create a new session</p>
+      <button onclick="handleGuestJoin()">Join Session</button>
+      <p style="margin-top:12px;font-size:.9rem;">Want to host? <span class="toggle-link" onclick="showHostForm()">Create New Session</span></p>
     </div>
   </div>
 </div>
@@ -145,7 +139,7 @@
   <div class="header-controls">
     <span id="user-display" style="font-size:.75rem;color:var(--text-muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;"></span>
     <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:6px;">
-      <span style="font-size:.75rem;">Token:</span>
+      <span style="font-size:.75rem;">Code:</span>
       <span class="session-code-display" id="session-code-display"></span>
     </div>
     <button class="action-btn" id="view-only-btn" onclick="toggleViewOnly()" style="display:none;">👁️ View Only</button>
@@ -158,7 +152,7 @@
 <main id="app-main" class="hidden">
   <aside id="host-sidebar" class="hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;">Controls</h3>
+      <h3 style="margin:0;">Host Controls</h3>
       <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
     </div>
 
@@ -191,7 +185,7 @@
         <button class="tool-btn" data-tool="pen" title="Pen">✒️</button>
         <button class="tool-btn" data-tool="fill" title="Fill">🪣</button>
         <button class="tool-btn" data-tool="eraser" title="Eraser">🧽</button>
-        <button class="tool-btn" data-tool="select" title="Select/Remove Tape">↖️</button>
+        <button class="tool-btn" data-tool="select" title="Select">↖️</button>
       </div>
       <div class="tool-group" id="mandala-tools" style="display:none;">
         <button class="tool-btn" data-tool="mandala-dot">●</button>
@@ -217,14 +211,10 @@
         <button class="shape-btn" data-shape="star"><svg viewBox="0 0 20 20"><path d="M10 2 L12 8 L18 8 L13 12 L15 18 L10 14 L5 18 L7 12 L2 8 L8 8 Z" fill="none" stroke="#333" stroke-width="1.5"/></svg></button>
       </div>
       <div class="tool-group"><div class="color-palette" id="color-palette"></div></div>
-      <div class="tool-group" id="tape-actions" style="display:none;">
-        <button class="action-btn warn" onclick="removeLastTape()" style="font-size:.7rem;" title="Remove last tape">↩️ Peel</button>
-        <button class="action-btn warn" onclick="clearAllTapes()" style="font-size:.7rem;" title="Remove all tapes">🗑️ All</button>
-      </div>
       <div class="tool-group" style="margin-left:auto;border-right:none;">
         <button class="action-btn" onclick="undoAction()" title="Undo">↩️</button>
-        <button class="action-btn" onclick="clearCanvas()" title="Clear colors">🧹</button>
-        <button class="action-btn fresh" onclick="freshStart()" title="Fresh Start">🔄 Fresh</button>
+        <button class="action-btn" onclick="clearCanvas()" title="Clear">🧹</button>
+        <button class="action-btn fresh" onclick="freshStart()" title="Fresh">🔄 Fresh</button>
         <button class="action-btn" onclick="downloadCanvas()" title="Save">💾</button>
       </div>
     </div>
@@ -232,7 +222,6 @@
       <div id="drawing-area">
         <canvas id="main-canvas"></canvas>
         <div id="template-overlay"></div>
-        <div id="host-demo-overlay"><img id="host-demo-img" src="" alt="Demo"></div>
       </div>
     </div>
   </section>
@@ -254,12 +243,12 @@
   try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY); } catch(e) {}
 
   const state = {
-    userName: null, sessionToken: null, isHost: false, activity: 'free-draw', template: null,
+    userName: null, sessionCode: null, isHost: false, activity: 'free-draw', template: null,
     tool: 'brush', color: '#333333', brushSize: 8, mirrorCount: 6, shape: null,
     isDrawing: false, lastX: 0, lastY: 0, startX: 0, startY: 0,
     history: [], shapes: [], selectedShape: null, dragOffset: {x:0,y:0}, originalShape: null,
     tapes: [], tapePreview: null, tapeStart: null, channel: null, guestCanvases: {},
-    currentTemplateSource: null, templateReady: false, viewOnly: false, showHostDemo: false,
+    currentTemplateSource: null, templateReady: false, viewOnly: false, 
     lastBroadcast: 0, guestId: null
   };
 
@@ -280,21 +269,15 @@
   const mandalaTemplates = {
     easy: [
       {id:'me1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="30" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="15" fill="none" stroke="#000" stroke-width="2"/></svg>`},
-      {id:'me2', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`},
-      {id:'me3', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="2"/></svg>`}
+      {id:'me2', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`}
     ],
-    medium: [
-      {id:'mm1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="32" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`}
-    ],
-    complex: [
-      {id:'mc1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="35" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="25" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="1"/></svg>`}
-    ]
+    medium: [{id:'mm1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="32" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`}],
+    complex: [{id:'mc1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="35" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="1"/></svg>`}]
   };
   
   const coloringTemplates = [
     {id:'c1', svg:`<svg viewBox="0 0 100 100"><path d="M50 5 L61 35 L95 35 L68 55 L79 90 L50 70 L21 90 L32 55 L5 35 L39 35 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`},
-    {id:'c2', svg:`<svg viewBox="0 0 100 100"><path d="M50 20 C30 20 20 40 20 60 C20 80 35 90 50 90 C65 90 80 80 80 60 C80 40 70 20 50 20 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`},
-    {id:'c3', svg:`<svg viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="none" stroke="#000" stroke-width="2"/><path d="M20 40 L80 40 M20 60 L80 60 M40 20 L40 80 M60 20 L60 80" stroke="#000" stroke-width="2"/></svg>`}
+    {id:'c2', svg:`<svg viewBox="0 0 100 100"><path d="M50 20 C30 20 20 40 20 60 C20 80 35 90 50 90 C65 90 80 80 80 60 C80 40 70 20 50 20 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`}
   ];
 
   function ensureSvgNamespace(s){ return s.includes('xmlns=') ? s : s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'); }
@@ -317,41 +300,55 @@
 
   function showError(id, m) { const e = document.getElementById(id); e.textContent = m; e.style.display = 'block'; }
   function clearMessages() { document.querySelectorAll('.error-msg').forEach(e => { e.style.display = 'none'; e.textContent = ''; }); }
+  function showHostForm(){ document.getElementById('guest-form').classList.add('hidden'); document.getElementById('host-form').classList.remove('hidden'); clearMessages(); }
+  function showGuestForm(){ document.getElementById('host-form').classList.add('hidden'); document.getElementById('guest-form').classList.remove('hidden'); clearMessages(); }
 
-  async function handleJoin() {
+  // HOST: CREATE NEW SESSION
+  async function handleHostCreate() {
     clearMessages();
-    const name = document.getElementById('user-name').value.trim();
-    const tokenInput = document.getElementById('session-token-input').value.trim().toLowerCase();
-    
+    const name = document.getElementById('host-name').value.trim();
     if (!name) return showError('join-error', 'Please enter your name');
     
-    // Generate or use existing token
-    const token = tokenInput || 'session-' + Math.random().toString(36).substring(2, 10);
-    
+    const code = 'ART-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     state.userName = name;
-    state.sessionToken = token;
-    state.guestId = 'guest-' + Math.random().toString(36).substring(2, 9);
-    state.isHost = !tokenInput; // If no token provided, user is creating/hosting
+    state.sessionCode = code;
+    state.isHost = true;
+    state.guestId = 'host';
     
     try {
-      // Check if session exists
+      await supabaseClient.from('art_sessions').upsert({
+        session_token: code.toLowerCase(),
+        canvas_data: []
+      }, { onConflict: 'session_token' });
+      
+      enterApp();
+    } catch (err) {
+      showError('join-error', err.message);
+    }
+  }
+
+  // GUEST: JOIN EXISTING SESSION
+  async function handleGuestJoin() {
+    clearMessages();
+    const name = document.getElementById('guest-name').value.trim();
+    const code = document.getElementById('session-code-input').value.trim().toUpperCase();
+    
+    if (!name || !code) return showError('join-error', 'Fill all fields');
+    if (!code.startsWith('ART-')) return showError('join-error', 'Code must start with ART-');
+    
+    try {
       const { data: existing } = await supabaseClient
         .from('art_sessions')
         .select('session_token')
-        .eq('session_token', token)
+        .eq('session_token', code.toLowerCase())
         .single();
       
-      if (!existing && tokenInput) {
-        return showError('join-error', 'Invalid session token');
-      }
+      if (!existing) return showError('join-error', 'Invalid session code');
       
-      // Create session if host
-      if (state.isHost) {
-        await supabaseClient.from('art_sessions').upsert({
-          session_token: token,
-          canvas_data: []
-        }, { onConflict: 'session_token' });
-      }
+      state.userName = name;
+      state.sessionCode = code;
+      state.isHost = false;
+      state.guestId = 'guest-' + Math.random().toString(36).substring(2, 9);
       
       enterApp();
     } catch (err) {
@@ -363,7 +360,7 @@
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('app-header').classList.remove('hidden');
     document.getElementById('app-main').classList.remove('hidden');
-    document.getElementById('user-display').textContent = state.userName;
+    document.getElementById('user-display').textContent = (state.isHost ? 'Host: ' : 'Guest: ') + state.userName;
     updateActivityBadge();
     
     if (state.isHost) {
@@ -379,12 +376,12 @@
       renderTemplates();
     } else {
       document.getElementById('session-display').classList.remove('hidden');
-      document.getElementById('session-code-display').textContent = state.sessionToken;
+      document.getElementById('session-code-display').textContent = state.sessionCode;
     }
     
     initCanvas();
     initUI();
-    joinSessionRealtime(state.sessionToken, state.isHost);
+    joinSessionRealtime(state.sessionCode.toLowerCase(), state.isHost);
   }
 
   function updateActivityBadge() {
@@ -421,45 +418,67 @@
     }
   }
 
+  // REALTIME COLLABORATION
   function joinSessionRealtime(token, isHost) {
     state.channel = supabaseClient.channel(`art-${token}`);
     
+    // Listen for canvas updates from others
     state.channel.on('postgres_changes', { 
       event: 'UPDATE', schema: 'public', table: 'art_sessions',
       filter: `session_token=eq.${token}`
     }, payload => {
       const newData = payload.new.canvas_data;
-      if (Array.isArray(newData)) {
-        // Replay all strokes for simplicity in token-based model
+      if (Array.isArray(newData) && !isHost) {
         redrawFromData(newData);
       }
+      // Host receives guest thumbnails via broadcast (simplified for token model)
     });
     
     state.channel.subscribe();
   }
 
   function broadcastCanvas() { 
-    if (!state.channel || !state.sessionToken) return; 
+    if (!state.channel || !state.sessionCode) return; 
     const now = Date.now(); 
-    if (now - state.lastBroadcast < 500) return; 
+    if (now - state.lastBroadcast < 800) return; 
     state.lastBroadcast = now;
     
-    // Get current strokes as data
-    const currentStrokes = getStrokesFromHistory();
+    const thumb = getThumbnailCanvas(200);
+    const composite = getCompositeCanvas(false);
     
+    // Save full state to DB for persistence
     supabaseClient.from('art_sessions').upsert({
-      session_token: state.sessionToken,
-      canvas_data: currentStrokes
+      session_token: state.sessionCode.toLowerCase(),
+      canvas_data: getStrokesFromHistory()
     }, { onConflict: 'session_token' });
+    
+    // Broadcast thumbnail for guest grid (using channel broadcast for low-latency)
+    state.channel.send({
+      type: 'broadcast',
+      event: 'canvas-update',
+      payload: {
+        guestId: state.guestId,
+        name: state.userName,
+        thumbUrl: thumb.toDataURL('image/jpeg', 0.6),
+        compositeUrl: composite.toDataURL('image/jpeg', 0.7)
+      }
+    });
+  }
+
+  function getThumbnailCanvas(size) { 
+    const thumb = document.createElement('canvas'); 
+    thumb.width = size; 
+    thumb.height = size * 0.75; 
+    const t = thumb.getContext('2d'); 
+    t.drawImage(canvas, 0, 0, size, size * 0.75); 
+    return thumb; 
   }
 
   function getStrokesFromHistory() {
-    // Simplified: return history as stroke data
     return state.history.map(h => ({ type: 'stroke', data: h }));
   }
 
   function redrawFromData(strokeData) {
-    // Clear and replay
     strokesCtx.fillStyle = '#FFFFFF';
     strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
     state.shapes = [];
@@ -469,14 +488,22 @@
         const img = new Image();
         img.src = item.data;
         img.onload = () => strokesCtx.drawImage(img, 0, 0);
-      } else if (item.type === 'shape') {
-        state.shapes.push(item);
       }
     });
-    
     redrawAll();
-    if (state.isHost) renderGuestGrid();
   }
+
+  // Handle incoming guest thumbnails
+  window.addEventListener('message', (e) => {
+    if (e.data.type === 'guest-thumbnail' && state.isHost) {
+      state.guestCanvases[e.data.guestId] = {
+        name: e.data.name,
+        thumb: e.data.thumbUrl,
+        composite: e.data.compositeUrl
+      };
+      renderGuestGrid();
+    }
+  });
 
   function applyActivity(activity) {
     state.activity = activity;
@@ -486,7 +513,6 @@
     document.getElementById('mandala-tools').style.display = activity === 'mandala' ? 'flex' : 'none';
     document.getElementById('mirror-group').style.display = activity === 'mandala' ? 'flex' : 'none';
     document.getElementById('zentangle-tools').style.display = activity === 'zentangle' ? 'flex' : 'none';
-    document.getElementById('tape-actions').style.display = activity === 'zentangle' ? 'flex' : 'none';
     document.getElementById('shapes-group').style.display = (activity === 'free-draw' || activity === 'coloring') ? 'flex' : 'none';
     if (state.isHost) renderTemplates();
     updateActivityBadge();
@@ -583,11 +609,15 @@
     const grid = document.getElementById('guest-grid'); 
     if (!grid) return; 
     grid.innerHTML = '';
+    
+    // Show host's own canvas first
     addThumb(grid, 'You (Host)', getCompositeCanvas(false).toDataURL('image/jpeg', 0.7), true);
-    const guests = Object.keys(state.guestCanvases).filter(id => id !== state.guestId);
+    
+    // Show connected guests
+    const guests = Object.keys(state.guestCanvases);
     guests.forEach(id => { 
       const g = state.guestCanvases[id]; 
-      addThumb(grid, id.substring(6), g.composite || g.dataUrl, false); 
+      addThumb(grid, g.name || id.substring(6), g.composite || g.thumb, false); 
     });
     document.getElementById('guest-count').textContent = guests.length;
   }
@@ -700,8 +730,6 @@
     }
     
     if (state.tool === 'select') { 
-      const ti = findTapeAt(p.x, p.y); 
-      if (ti >= 0) { removeTapeAtIndex(ti); state.isDrawing = false; return; } 
       const sh = findShapeAt(p.x, p.y); 
       if (sh) { 
         state.selectedShape = sh; 
@@ -723,12 +751,6 @@
       saveState(); 
       broadcastCanvas(); 
       state.isDrawing = false; 
-      return; 
-    }
-    
-    if (state.tool === 'tape') { 
-      state.tapeStart = { x: p.x, y: p.y }; 
-      state.tapePreview = null; 
       return; 
     }
     
@@ -764,12 +786,6 @@
       return; 
     }
     
-    if (state.tool === 'tape' && state.tapeStart) { 
-      state.tapePreview = { x1: state.tapeStart.x, y1: state.tapeStart.y, x2: p.x, y2: p.y, width: state.brushSize }; 
-      redrawAll(); 
-      return; 
-    }
-    
     if (state.tool === 'shape') { 
       redrawAll(); 
       drawShape(state.startX, state.startY, p.x, p.y, state.color, true); 
@@ -796,13 +812,6 @@
       broadcastCanvas(); 
     } else if (state.tool === 'select' && state.selectedShape) { 
       saveState(); 
-      broadcastCanvas(); 
-    } else if (state.tool === 'tape' && state.tapePreview) { 
-      state.tapes.push({...state.tapePreview}); 
-      drawTapeShape(maskCtx, state.tapePreview, true);
-      state.tapePreview = null; 
-      state.tapeStart = null; 
-      redrawAll(); 
       broadcastCanvas(); 
     } else if (['brush', 'pen', 'eraser'].includes(state.tool)) { 
       tempStrokeCtx.globalCompositeOperation = 'destination-out';
@@ -838,7 +847,6 @@
     if (state.isDrawing && ['brush', 'pen', 'eraser'].includes(state.tool)) {
        ctx.drawImage(tempStrokeCanvas, 0, 0);
     }
-    drawAllTapes(); 
     drawAllShapes(); 
   }
 
@@ -955,76 +963,7 @@
     } 
     redrawAll(); 
   }
-  
-  function drawTapeShape(targetCtx, tape, isMask = false) {
-    const dx = tape.x2 - tape.x1, dy = tape.y2 - tape.y1;
-    const len = Math.sqrt(dx * dx + dy * dy); 
-    if (len < 1) return; 
-    const ang = Math.atan2(dy, dx); 
-    targetCtx.save(); 
-    targetCtx.translate(tape.x1, tape.y1); 
-    targetCtx.rotate(ang); 
-    if (isMask) {
-      targetCtx.fillStyle = '#FFFFFF';
-      targetCtx.fillRect(0, -tape.width / 2, len, tape.width);
-    } else {
-      targetCtx.fillStyle = 'rgba(255,215,0,0.7)'; 
-      targetCtx.fillRect(0, -tape.width / 2, len, tape.width); 
-      targetCtx.strokeStyle = 'rgba(180,140,0,0.8)'; 
-      targetCtx.lineWidth = 1; 
-      targetCtx.strokeRect(0, -tape.width / 2, len, tape.width); 
-    }
-    targetCtx.restore(); 
-  }
 
-  function drawAllTapes() { 
-    state.tapes.forEach(t => drawTapeShape(ctx, t, false)); 
-    if (state.tapePreview) drawTapeShape(ctx, state.tapePreview, false); 
-  }
-  
-  function findTapeAt(x, y) { 
-    for (let i = state.tapes.length - 1; i >= 0; i--) { 
-      const t = state.tapes[i];
-      const dx = t.x2 - t.x1, dy = t.y2 - t.y1;
-      const len = Math.sqrt(dx * dx + dy * dy);
-      const ang = Math.atan2(dy, dx); 
-      const rx = x - t.x1, ry = y - t.y1;
-      const ca = Math.cos(-ang), sa = Math.sin(-ang);
-      const lx = rx * ca - ry * sa, ly = rx * sa + ry * ca; 
-      if (lx >= 0 && lx <= len && Math.abs(ly) <= t.width / 2) return i; 
-    } 
-    return -1; 
-  }
-  
-  function removeLastTape() { 
-    if (state.tapes.length) { 
-      const tape = state.tapes.pop(); 
-      maskCtx.globalCompositeOperation = 'destination-out';
-      drawTapeShape(maskCtx, tape, true);
-      maskCtx.globalCompositeOperation = 'source-over';
-      redrawAll(); 
-      broadcastCanvas(); 
-    } 
-  }
-  
-  function removeTapeAtIndex(index) {
-    const tape = state.tapes[index];
-    state.tapes.splice(index, 1);
-    maskCtx.globalCompositeOperation = 'destination-out';
-    drawTapeShape(maskCtx, tape, true);
-    maskCtx.globalCompositeOperation = 'source-over';
-    redrawAll(); 
-    broadcastCanvas();
-  }
-
-  function clearAllTapes() { 
-    if (state.tapes.length === 0) return; 
-    state.tapes = []; 
-    maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height); 
-    redrawAll(); 
-    broadcastCanvas(); 
-  }
-  
   function saveState() { 
     if (state.history.length >= 20) state.history.shift(); 
     state.history.push(strokesCanvas.toDataURL()); 
@@ -1061,7 +1000,6 @@
     strokesCtx.fillStyle = '#FFFFFF';
     strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
     state.shapes = [];
-    state.tapes = [];
     state.selectedShape = null;
     state.history = [];
     maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
@@ -1073,7 +1011,7 @@
   
   function downloadCanvas() { 
     const l = document.createElement('a'); 
-    l.download = `artroom-${state.sessionToken || 'art'}.png`; 
+    l.download = `artroom-${state.sessionCode || 'art'}.png`; 
     l.href = getCompositeCanvas(true).toDataURL('image/png'); 
     l.click(); 
   }
