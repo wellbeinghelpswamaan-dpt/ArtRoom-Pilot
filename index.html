@@ -74,12 +74,32 @@
   async function initSession(token) {
     try {
       // Load initial state
-      const { data, error } = await supabaseClient
-        .from('art_sessions')
-        .select('canvas_data, activity, template_svg, is_active')
-        .eq('session_token', token)
-        .single();
+     let data, error;
+try {
+  const result = await supabaseClient
+    .from('art_sessions')
+    .select('canvas_data, activity, template_svg, is_active')
+    .eq('session_token', token)
+    .single();
+  data = result.data;
+  error = result.error;
+} catch (err) {
+  console.error('SUPABASE QUERY FAILED:', err);
+  showError('Connection failed: ' + err.message);
+  loading.classList.add('hidden');
+  return;
+}
 
+// Force hide loading even if data is invalid
+if (error || !data) {
+  console.log('NO DATA RETURNED. Error:', error);
+  showError('Invalid or expired session.');
+  loading.classList.add('hidden'); // THIS LINE WAS MISSING BEFORE
+  return;
+}
+
+console.log('SESSION DATA:', JSON.stringify(data));
+     
       if (error || !data) {
         showError('Invalid or expired session. Please contact your therapist.');
         loading.classList.add('hidden');
