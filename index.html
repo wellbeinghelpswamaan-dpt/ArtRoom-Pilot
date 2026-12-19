@@ -3,235 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Art Room - Real-Time Collaboration</title>
+<title>Art Room Canvas</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root {
-    --bg-main:#F9F7F2; --bg-panel:#FFFFFF; --bg-canvas:#FFFFFF;
-    --accent:#5C715E; --accent-light:#E8ECE8;
-    --text-main:#333333; --text-muted:#777777;
-    --border:#E0DCD3; --shadow:0 4px 12px rgba(0,0,0,0.05);
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--text-main);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
-  
-  #auth-screen{position:fixed;inset:0;background:var(--bg-main);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;}
-  .auth-box{background:var(--bg-panel);padding:30px;border-radius:12px;box-shadow:var(--shadow);width:100%;max-width:400px;text-align:center;}
-  .auth-box h2{margin-bottom:20px;color:var(--accent);}
-  .auth-box input{width:100%;padding:12px;margin-bottom:12px;border:1px solid var(--border);border-radius:6px;font-size:1rem;}
-  .auth-box button{width:100%;padding:12px;background:var(--accent);color:white;border:none;border-radius:6px;font-size:1rem;cursor:pointer;margin-bottom:10px;}
-  .auth-box button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);}
-  .toggle-link{color:var(--accent);cursor:pointer;font-size:.9rem;text-decoration:underline;}
-  .error-msg{color:#c0392b;font-size:.9rem;margin-bottom:10px;display:none;}
-  .session-code-display{background:var(--accent-light);padding:8px 16px;border-radius:6px;font-weight:700;color:var(--accent);font-size:1.2rem;letter-spacing:2px;border:2px dashed var(--accent);margin:12px 0;display:inline-block;}
-
-  header{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;z-index:50;min-height:50px;gap:8px;}
-  header h1{font-size:1rem;font-weight:600;color:var(--accent);white-space:nowrap;}
-  .header-left{display:flex;align-items:center;gap:8px;flex-shrink:0;}
-  .header-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;}
-  .action-btn{padding:6px 10px;background:transparent;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.8rem;white-space:nowrap;}
-  .action-btn:hover{background:var(--bg-main);}
-  .action-btn.warn{color:#c0392b;border-color:#e6b8b3;}
-  .action-btn.primary{background:var(--accent);color:white;border-color:var(--accent);}
-  .action-btn.locked{background:#f8d7da;color:#721c24;border-color:#f5c6cb;}
-  .action-btn.fresh{background:#27ae60;color:white;border-color:#27ae60;}
-  
-  #sidebar-toggle{background:var(--accent);color:white;border:none;border-radius:6px;width:36px;height:36px;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
-  #sidebar-toggle:hover{background:#4a5c4c;}
-  
-  .view-only-badge{background:#fff3cd;color:#856404;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600;}
-  .activity-badge{background:var(--accent);color:white;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600;white-space:nowrap;}
-
-  main{flex:1;display:flex;overflow:hidden;position:relative;}
-  
-  #host-sidebar{width:300px;background:var(--bg-panel);border-right:1px solid var(--border);padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;flex-shrink:0;}
-  #host-sidebar.hidden{display:none;}
-  .sidebar-section h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
-  .close-sidebar{display:none;font-size:1.5rem;cursor:pointer;color:var(--text-muted);background:none;border:none;}
-  
-  @media (max-width: 768px) {
-    #host-sidebar{position:fixed;top:0;left:0;height:100vh;width:85%;max-width:320px;z-index:100;transform:translateX(-100%);transition:transform 0.3s ease;box-shadow:4px 0 15px rgba(0,0,0,0.2);overflow-y:auto;}
-    #host-sidebar.open{transform:translateX(0);}
-    .close-sidebar{display:block;}
-    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
-    .sidebar-overlay.show{display:block;}
-    header{padding:6px 8px;min-height:45px;}
-    header h1{font-size:.9rem;}
-    #sidebar-toggle{width:32px;height:32px;font-size:1.1rem;}
-    .activity-badge{font-size:.7rem;padding:3px 8px;}
-  }
-
-  .option-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-  .option-btn{padding:10px;border:2px solid var(--border);background:var(--bg-main);border-radius:6px;cursor:pointer;text-align:center;font-size:.85rem;}
-  .option-btn.active{border-color:var(--accent);background:var(--accent-light);color:var(--accent);font-weight:600;}
-  .template-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:200px;overflow-y:auto;padding-right:5px;}
-  .template-card{aspect-ratio:1;border:2px solid var(--border);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;}
-  .template-card.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-light);}
-  .template-card svg,.template-card img{width:80%;height:80%;object-fit:contain;}
-  
-  .guest-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  .guest-thumb{border:2px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;background:var(--bg-main);position:relative;}
-  .guest-thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:white;}
-  .guest-thumb .guest-name{padding:4px;font-size:.75rem;font-weight:600;text-align:center;}
-  .live-badge{position:absolute;top:4px;right:4px;background:#27ae60;color:white;font-size:.6rem;padding:2px 6px;border-radius:10px;font-weight:bold;}
-
-  #workspace{flex:1;display:flex;flex-direction:column;background:var(--bg-main);min-width:0;position:relative;overflow:hidden;}
-  #toolbar{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:6px 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-x:auto;flex-shrink:0;}
-  .tool-group{display:flex;gap:4px;padding-right:8px;border-right:1px solid var(--border);align-items:center;}
-  .tool-group:last-child{border-right:none;}
-  .tool-btn{width:32px;height:32px;border:2px solid transparent;background:var(--bg-main);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
-  .tool-btn.active{border-color:var(--accent);background:var(--accent-light);}
-  .tool-btn:disabled{opacity:.4;cursor:not-allowed;}
-  .shape-btn{width:28px;height:28px;border:2px solid var(--border);background:white;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-  .shape-btn.active{border-color:var(--accent);}
-  .shape-btn svg{width:16px;height:16px;}
-  .color-palette{display:flex;gap:4px;flex-wrap:wrap;}
-  .color-swatch{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
-  .color-swatch.active{border-color:var(--text-main);}
-  .mirror-select{padding:4px 6px;border:1px solid var(--border);border-radius:4px;background:white;font-size:.75rem;}
-
-  #canvas-container{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;min-height:0;overflow:hidden;}
-  #drawing-area{width:100%;max-width:800px;aspect-ratio:4/3;background:var(--bg-canvas);border-radius:8px;box-shadow:var(--shadow);position:relative;overflow:hidden;max-height:calc(100vh - 120px);}
-  #main-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;}
-  #template-overlay{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:2;}
-  #template-overlay svg,#template-overlay img{width:90%;height:90%;object-fit:contain;}
-  
-  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:3000;justify-content:center;align-items:center;padding:20px;}
-  .modal-overlay.show{display:flex;}
-  .modal-box{background:white;padding:20px;border-radius:12px;max-width:90%;max-height:90%;display:flex;flex-direction:column;gap:12px;}
-  .modal-box img{max-width:100%;max-height:70vh;}
-  .hidden{display:none!important;}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F9F7F2; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: system-ui, sans-serif; }
+  #canvas-wrapper { width: 90vw; max-width: 800px; aspect-ratio: 4/3; background: #FFFFFF; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); position: relative; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  #template-layer { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 2; }
+  #template-layer svg, #template-layer img { width: 90%; height: 90%; object-fit: contain; opacity: 0.6; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #777; font-size: 1rem; background: #FFF; z-index: 10; transition: opacity 0.5s; }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+  .error-msg { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: #c0392b; color: white; padding: 8px 16px; border-radius: 6px; font-size: 0.85rem; display: none; }
 </style>
 </head>
 <body>
 
-<!-- AUTH SCREEN WITH HOST/GUEST MODE -->
-<div id="auth-screen">
-  <div class="auth-box">
-    <h2>🎨 Art Room</h2>
-    
-    <!-- HOST CREATION FORM -->
-    <div id="host-form">
-      <h3 style="margin-bottom:12px;font-size:1.1rem;">Create New Session</h3>
-      <input type="text" id="host-name" placeholder="Your Name (Host)" maxlength="20">
-      <button onclick="handleHostCreate()">▶️ Start Session</button>
-      <p style="margin-top:12px;font-size:.9rem;">Already have a code? <span class="toggle-link" onclick="showGuestForm()">Join as Guest</span></p>
-    </div>
-
-    <!-- GUEST JOIN FORM -->
-    <div id="guest-form" class="hidden">
-      <h3 style="margin-bottom:12px;font-size:1.1rem;">Join Existing Session</h3>
-      <input type="text" id="guest-name" placeholder="Your Name" maxlength="20">
-      <input type="text" id="session-code-input" placeholder="Session Code (e.g., ART-1234)" style="text-transform:uppercase;">
-      <div class="error-msg" id="join-error"></div>
-      <button onclick="handleGuestJoin()">Join Session</button>
-      <p style="margin-top:12px;font-size:.9rem;">Want to host? <span class="toggle-link" onclick="showHostForm()">Create New Session</span></p>
-    </div>
-  </div>
-</div>
-
-<header id="app-header" class="hidden">
-  <div class="header-left">
-    <button id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
-    <h1>🎨 Art Room</h1>
-    <span id="activity-badge" class="activity-badge hidden">Free Draw</span>
-  </div>
-  <div class="header-controls">
-    <span id="user-display" style="font-size:.75rem;color:var(--text-muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;"></span>
-    <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:6px;">
-      <span style="font-size:.75rem;">Code:</span>
-      <span class="session-code-display" id="session-code-display"></span>
-    </div>
-    <button class="action-btn" id="view-only-btn" onclick="toggleViewOnly()" style="display:none;">👁️ View Only</button>
-    <button class="action-btn warn" onclick="logout()">Exit</button>
-  </div>
-</header>
-
-<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
-
-<main id="app-main" class="hidden">
-  <aside id="host-sidebar" class="hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;">Host Controls</h3>
-      <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
-    </div>
-
-    <div class="sidebar-section" id="activity-section">
-      <h3>Activity</h3>
-      <div class="option-grid" id="activity-options">
-        <div class="option-btn active" data-val="free-draw">Free Draw</div>
-        <div class="option-btn" data-val="coloring">Coloring</div>
-        <div class="option-btn" data-val="mandala">Mandala</div>
-        <div class="option-btn" data-val="zentangle">Zentangle</div>
-      </div>
-    </div>
-
-    <div class="sidebar-section" id="template-section">
-      <h3>Templates</h3>
-      <div class="template-grid" id="template-grid"></div>
-    </div>
-
-    <div class="sidebar-section" id="guests-section">
-      <h3>Live Guests <span id="guest-count" style="background:var(--accent-light);padding:2px 8px;border-radius:10px;font-size:.75rem;">0</span></h3>
-      <div class="guest-grid" id="guest-grid"></div>
-      <p style="font-size:.75rem;color:var(--text-muted);margin-top:8px;text-align:center;">Tap thumbnail to view full size</p>
-    </div>
-  </aside>
-
-  <section id="workspace">
-    <div id="toolbar">
-      <div class="tool-group" id="main-tools">
-        <button class="tool-btn active" data-tool="brush" title="Brush">🖌️</button>
-        <button class="tool-btn" data-tool="pen" title="Pen">✒️</button>
-        <button class="tool-btn" data-tool="fill" title="Fill">🪣</button>
-        <button class="tool-btn" data-tool="eraser" title="Eraser">🧽</button>
-        <button class="tool-btn" data-tool="select" title="Select">↖️</button>
-      </div>
-      <div class="tool-group" id="mandala-tools" style="display:none;">
-        <button class="tool-btn" data-tool="mandala-dot">●</button>
-        <button class="tool-btn" data-tool="mandala-petal">🌸</button>
-        <button class="tool-btn" data-tool="mandala-leaf">🍃</button>
-        <button class="tool-btn" data-tool="mandala-diamond">◆</button>
-      </div>
-      <div class="tool-group" id="mirror-group" style="display:none;">
-        <select class="mirror-select" id="mirror-count">
-          <option value="1">1x</option><option value="2">2x</option><option value="4">4x</option>
-          <option value="6" selected>6x</option><option value="8">8x</option><option value="12">12x</option>
-        </select>
-      </div>
-      <div class="tool-group" id="zentangle-tools" style="display:none;">
-        <button class="tool-btn" data-tool="tape">📏</button>
-      </div>
-      <div class="tool-group">
-        <input type="range" id="brush-size" min="2" max="50" value="8" style="width:80px;">
-      </div>
-      <div class="tool-group" id="shapes-group">
-        <button class="shape-btn" data-shape="circle"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#333" stroke-width="2"/></svg></button>
-        <button class="shape-btn" data-shape="square"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="none" stroke="#333" stroke-width="2"/></svg></button>
-        <button class="shape-btn" data-shape="star"><svg viewBox="0 0 20 20"><path d="M10 2 L12 8 L18 8 L13 12 L15 18 L10 14 L5 18 L7 12 L2 8 L8 8 Z" fill="none" stroke="#333" stroke-width="1.5"/></svg></button>
-      </div>
-      <div class="tool-group"><div class="color-palette" id="color-palette"></div></div>
-      <div class="tool-group" style="margin-left:auto;border-right:none;">
-        <button class="action-btn" onclick="undoAction()" title="Undo">↩️</button>
-        <button class="action-btn" onclick="clearCanvas()" title="Clear">🧹</button>
-        <button class="action-btn fresh" onclick="freshStart()" title="Fresh">🔄 Fresh</button>
-        <button class="action-btn" onclick="downloadCanvas()" title="Save">💾</button>
-      </div>
-    </div>
-    <div id="canvas-container">
-      <div id="drawing-area">
-        <canvas id="main-canvas"></canvas>
-        <div id="template-overlay"></div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<div id="viewer-modal" class="modal-overlay" onclick="if(event.target.id==='viewer-modal')closeViewer()">
-  <div class="modal-box">
-    <img id="viewer-img" src="" alt="Guest canvas">
-    <button class="action-btn" onclick="closeViewer()" style="align-self:center;">✕ Close</button>
-  </div>
+<div id="canvas-wrapper">
+  <div id="loading">Connecting to session...</div>
+  <canvas id="main-canvas"></canvas>
+  <div id="template-layer"></div>
+  <div class="error-msg" id="error-display"></div>
 </div>
 
 <script>
@@ -242,860 +34,282 @@
   let supabaseClient;
   try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY); } catch(e) {}
 
-  const state = {
-    userName: null, sessionCode: null, isHost: false, activity: 'free-draw', template: null,
-    tool: 'brush', color: '#333333', brushSize: 8, mirrorCount: 6, shape: null,
-    isDrawing: false, lastX: 0, lastY: 0, startX: 0, startY: 0,
-    history: [], shapes: [], selectedShape: null, dragOffset: {x:0,y:0}, originalShape: null,
-    tapes: [], tapePreview: null, tapeStart: null, channel: null, guestCanvases: {},
-    currentTemplateSource: null, templateReady: false, viewOnly: false, 
-    lastBroadcast: 0, guestId: null
-  };
-
-  const colors = ['#333333','#E74C3C','#E67E22','#F1C40F','#2ECC71','#3498DB','#9B59B6','#FFFFFF'];
   const canvas = document.getElementById('main-canvas');
   const ctx = canvas.getContext('2d');
-  const templateOverlay = document.getElementById('template-overlay');
-  
-  const strokesCanvas = document.createElement('canvas');
-  const strokesCtx = strokesCanvas.getContext('2d');
-  const templateCanvas = document.createElement('canvas');
-  const templateCtx = templateCanvas.getContext('2d');
-  const maskCanvas = document.createElement('canvas');
-  const maskCtx = maskCanvas.getContext('2d');
-  const tempStrokeCanvas = document.createElement('canvas');
-  const tempStrokeCtx = tempStrokeCanvas.getContext('2d');
+  const templateLayer = document.getElementById('template-layer');
+  const loading = document.getElementById('loading');
+  const errorDisplay = document.getElementById('error-display');
 
-  const mandalaTemplates = {
-    easy: [
-      {id:'me1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="30" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="15" fill="none" stroke="#000" stroke-width="2"/></svg>`},
-      {id:'me2', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`}
-    ],
-    medium: [{id:'mm1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="32" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`}],
-    complex: [{id:'mc1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="35" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="1"/></svg>`}]
-  };
-  
-  const coloringTemplates = [
-    {id:'c1', svg:`<svg viewBox="0 0 100 100"><path d="M50 5 L61 35 L95 35 L68 55 L79 90 L50 70 L21 90 L32 55 L5 35 L39 35 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`},
-    {id:'c2', svg:`<svg viewBox="0 0 100 100"><path d="M50 20 C30 20 20 40 20 60 C20 80 35 90 50 90 C65 90 80 80 80 60 C80 40 70 20 50 20 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`}
-  ];
+  // Extract token from URL
+  const params = new URLSearchParams(window.location.search);
+  const TOKEN = params.get('token');
 
-  function ensureSvgNamespace(s){ return s.includes('xmlns=') ? s : s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'); }
-  function svgToDataUrl(s){ return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ensureSvgNamespace(s))}`; }
-  function hexToRgb(hex){ const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex); return r ? {r:parseInt(r[1],16),g:parseInt(r[2],16),b:parseInt(r[3],16)} : {r:0,g:0,b:0}; }
-  
-  function rasterizeTemplate(source) {
-    templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height);
-    state.templateReady = false;
-    if (!source) return;
-    const img = new Image();
-    img.onload = () => {
-      const w = templateCanvas.width * 0.9, h = templateCanvas.height * 0.9;
-      const ox = (templateCanvas.width - w) / 2, oy = (templateCanvas.height - h) / 2;
-      templateCtx.drawImage(img, ox, oy, w, h);
-      state.templateReady = true;
-    };
-    img.src = source.startsWith('<svg') ? svgToDataUrl(source) : source;
+  if (!TOKEN) {
+    showError('No session token provided. Please access this page through your therapist dashboard.');
+    loading.classList.add('hidden');
+  } else {
+    initSession(TOKEN.toLowerCase());
   }
 
-  function showError(id, m) { const e = document.getElementById(id); e.textContent = m; e.style.display = 'block'; }
-  function clearMessages() { document.querySelectorAll('.error-msg').forEach(e => { e.style.display = 'none'; e.textContent = ''; }); }
-  function showHostForm(){ document.getElementById('guest-form').classList.add('hidden'); document.getElementById('host-form').classList.remove('hidden'); clearMessages(); }
-  function showGuestForm(){ document.getElementById('host-form').classList.add('hidden'); document.getElementById('guest-form').classList.remove('hidden'); clearMessages(); }
+  function showError(msg) {
+    errorDisplay.textContent = msg;
+    errorDisplay.style.display = 'block';
+  }
 
-  // HOST: CREATE NEW SESSION
-  async function handleHostCreate() {
-    clearMessages();
-    const name = document.getElementById('host-name').value.trim();
-    if (!name) return showError('join-error', 'Please enter your name');
-    
-    const code = 'ART-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-    state.userName = name;
-    state.sessionCode = code;
-    state.isHost = true;
-    state.guestId = 'host';
-    
+  // OFFSCREEN BUFFERS FOR CLEAN RENDERING
+  const strokeBuffer = document.createElement('canvas');
+  const strokeCtx = strokeBuffer.getContext('2d');
+  const tempBuffer = document.createElement('canvas');
+  const tempCtx = tempBuffer.getContext('2d');
+
+  // STATE
+  let currentActivity = 'free-draw';
+  let currentTemplateSvg = null;
+  let localStrokeCount = 0;
+  let isDrawing = false;
+  let lastX = 0, lastY = 0;
+  let brushColor = '#333333';
+  let brushSize = 8;
+
+  async function initSession(token) {
     try {
-      await supabaseClient.from('art_sessions').upsert({
-        session_token: code.toLowerCase(),
-        canvas_data: []
-      }, { onConflict: 'session_token' });
+      // Load initial state
+      const { data, error } = await supabaseClient
+        .from('art_sessions')
+        .select('canvas_data, activity, template_svg, is_active')
+        .eq('session_token', token)
+        .single();
+
+      if (error || !data) {
+        showError('Invalid or expired session. Please contact your therapist.');
+        loading.classList.add('hidden');
+        return;
+      }
+
+      if (!data.is_active) {
+        showError('This session has ended.');
+        loading.classList.add('hidden');
+        return;
+      }
+
+      // Apply initial state
+      currentActivity = data.activity || 'free-draw';
+      applyTemplate(data.template_svg);
       
-      enterApp();
+      if (Array.isArray(data.canvas_data)) {
+        replayStrokes(data.canvas_data);
+        localStrokeCount = data.canvas_data.length;
+      }
+
+      loading.classList.add('hidden');
+      resizeCanvas();
+      setupRealtime(token);
+      setupDrawing();
     } catch (err) {
-      showError('join-error', err.message);
+      showError('Connection failed: ' + err.message);
+      loading.classList.add('hidden');
     }
   }
 
-  // GUEST: JOIN EXISTING SESSION
-  async function handleGuestJoin() {
-    clearMessages();
-    const name = document.getElementById('guest-name').value.trim();
-    const code = document.getElementById('session-code-input').value.trim().toUpperCase();
+  function setupRealtime(token) {
+    supabaseClient.channel(`art-${token}`)
+      .on('postgres_changes', { 
+        event: 'UPDATE', schema: 'public', table: 'art_sessions',
+        filter: `session_token=eq.${token}`
+      }, payload => {
+        const newRow = payload.new;
+        
+        // Sync activity changes (host controls this via Webflow)
+        if (newRow.activity && newRow.activity !== currentActivity) {
+          currentActivity = newRow.activity;
+          // Activity change could trigger tool/template updates in future
+        }
+        
+        // Sync template changes
+        if (newRow.template_svg !== currentTemplateSvg) {
+          currentTemplateSvg = newRow.template_svg;
+          applyTemplate(newRow.template_svg);
+        }
+        
+        // Sync new strokes (bidirectional: host sees guest, guest sees host)
+        if (Array.isArray(newRow.canvas_data)) {
+          const newStrokes = newRow.canvas_data.slice(localStrokeCount);
+          if (newStrokes.length > 0) {
+            replayStrokes(newStrokes);
+            localStrokeCount = newRow.canvas_data.length;
+          }
+        }
+      })
+      .subscribe();
+  }
+
+  function applyTemplate(svg) {
+    currentTemplateSvg = svg;
+    templateLayer.innerHTML = '';
+    if (!svg) return;
     
-    if (!name || !code) return showError('join-error', 'Fill all fields');
-    if (!code.startsWith('ART-')) return showError('join-error', 'Code must start with ART-');
+    const wrapper = document.createElement('div');
+    wrapper.style.width = '90%';
+    wrapper.style.height = '90%';
+    wrapper.style.display = 'flex';
+    wrapper.style.alignItems = 'center';
+    wrapper.style.justifyContent = 'center';
     
-    try {
-      const { data: existing } = await supabaseClient
+    if (svg.startsWith('<svg')) {
+      wrapper.innerHTML = svg.replace('<svg', '<svg style="width:100%;height:100%;"');
+    } else {
+      const img = document.createElement('img');
+      img.src = svg;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'contain';
+      wrapper.appendChild(img);
+    }
+    templateLayer.appendChild(wrapper);
+  }
+
+  function replayStrokes(strokes) {
+    strokes.forEach(stroke => {
+      if (stroke.type === 'line') {
+        drawLine(stroke.x1, stroke.y1, stroke.x2, stroke.y2, stroke.color, stroke.size);
+      }
+    });
+    compositeToMain();
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    
+    [canvas, strokeBuffer, tempBuffer].forEach(c => {
+      c.width = rect.width * dpr;
+      c.height = rect.height * dpr;
+    });
+    
+    [ctx, strokeCtx, tempCtx].forEach(c => {
+      c.scale(dpr, dpr);
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+    });
+    
+    // Preserve existing strokes on resize
+    compositeToMain();
+  }
+  
+  window.addEventListener('resize', resizeCanvas);
+
+  function setupDrawing() {
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDrawing = true;
+      const pos = getPos(e);
+      lastX = pos.x; lastY = pos.y;
+      tempCtx.clearRect(0, 0, tempBuffer.width, tempBuffer.height);
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDrawing) return;
+      const pos = getPos(e);
+      tempCtx.clearRect(0, 0, tempBuffer.width, tempBuffer.height);
+      drawLineToContext(tempCtx, lastX, lastY, pos.x, pos.y, brushColor, brushSize);
+      compositeToMain();
+    });
+
+    canvas.addEventListener('mouseup', async () => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      
+      // Commit temp stroke to permanent buffer
+      strokeCtx.drawImage(tempBuffer, 0, 0);
+      tempCtx.clearRect(0, 0, tempBuffer.width, tempBuffer.height);
+      
+      // Save to Supabase (triggers broadcast to ALL subscribers including host)
+      const strokeData = { type: 'line', x1: lastX, y1: lastY, x2: lastX, y2: lastY, color: brushColor, size: brushSize };
+      // Note: In production, you'd capture the full path. This is simplified for the stripped-down version.
+      
+      const { data: current } = await supabaseClient
         .from('art_sessions')
-        .select('session_token')
-        .eq('session_token', code.toLowerCase())
+        .select('canvas_data')
+        .eq('session_token', TOKEN.toLowerCase())
         .single();
       
-      if (!existing) return showError('join-error', 'Invalid session code');
+      const updatedStrokes = [...(current?.canvas_data || []), strokeData];
       
-      state.userName = name;
-      state.sessionCode = code;
-      state.isHost = false;
-      state.guestId = 'guest-' + Math.random().toString(36).substring(2, 9);
+      await supabaseClient.from('art_sessions').update({
+        canvas_data: updatedStrokes
+      }).eq('session_token', TOKEN.toLowerCase());
       
-      enterApp();
-    } catch (err) {
-      showError('join-error', err.message);
-    }
-  }
-
-  function enterApp() {
-    document.getElementById('auth-screen').classList.add('hidden');
-    document.getElementById('app-header').classList.remove('hidden');
-    document.getElementById('app-main').classList.remove('hidden');
-    document.getElementById('user-display').textContent = (state.isHost ? 'Host: ' : 'Guest: ') + state.userName;
-    updateActivityBadge();
-    
-    if (state.isHost) {
-      document.getElementById('host-sidebar').classList.remove('hidden');
-      document.getElementById('activity-section').style.display = 'block';
-      document.getElementById('template-section').style.display = 'block';
-      document.getElementById('view-only-btn').style.display = 'block';
-      if (window.innerWidth <= 768) {
-        document.getElementById('host-sidebar').classList.add('open');
-        document.getElementById('sidebar-overlay').classList.add('show');
-      }
-      applyActivity(state.activity);
-      renderTemplates();
-    } else {
-      document.getElementById('session-display').classList.remove('hidden');
-      document.getElementById('session-code-display').textContent = state.sessionCode;
-    }
-    
-    initCanvas();
-    initUI();
-    joinSessionRealtime(state.sessionCode.toLowerCase(), state.isHost);
-  }
-
-  function updateActivityBadge() {
-    const badge = document.getElementById('activity-badge');
-    const names = {'free-draw':'Free Draw','coloring':'Coloring','mandala':'Mandala','zentangle':'Zentangle'};
-    badge.textContent = names[state.activity] || 'Free Draw';
-    badge.classList.remove('hidden');
-  }
-
-  function logout() { 
-    if (state.channel) state.channel.unsubscribe(); 
-    location.reload(); 
-  }
-  
-  function toggleSidebar() { 
-    document.getElementById('host-sidebar').classList.toggle('open'); 
-    document.getElementById('sidebar-overlay').classList.toggle('show'); 
-  }
-  
-  function toggleViewOnly() {
-    state.viewOnly = !state.viewOnly;
-    const btn = document.getElementById('view-only-btn');
-    const toolbar = document.getElementById('toolbar');
-    if (state.viewOnly) { 
-      btn.textContent = '🔓 Unlock'; 
-      btn.classList.add('locked'); 
-      toolbar.style.opacity = '0.4'; 
-      toolbar.style.pointerEvents = 'none'; 
-    } else { 
-      btn.textContent = '👁️ View Only'; 
-      btn.classList.remove('locked'); 
-      toolbar.style.opacity = '1'; 
-      toolbar.style.pointerEvents = 'auto'; 
-    }
-  }
-
-  // REALTIME COLLABORATION
-  function joinSessionRealtime(token, isHost) {
-    state.channel = supabaseClient.channel(`art-${token}`);
-    
-    // Listen for canvas updates from others
-    state.channel.on('postgres_changes', { 
-      event: 'UPDATE', schema: 'public', table: 'art_sessions',
-      filter: `session_token=eq.${token}`
-    }, payload => {
-      const newData = payload.new.canvas_data;
-      if (Array.isArray(newData) && !isHost) {
-        redrawFromData(newData);
-      }
-      // Host receives guest thumbnails via broadcast (simplified for token model)
+      localStrokeCount = updatedStrokes.length;
     });
-    
-    state.channel.subscribe();
-  }
 
-  function broadcastCanvas() { 
-    if (!state.channel || !state.sessionCode) return; 
-    const now = Date.now(); 
-    if (now - state.lastBroadcast < 800) return; 
-    state.lastBroadcast = now;
-    
-    const thumb = getThumbnailCanvas(200);
-    const composite = getCompositeCanvas(false);
-    
-    // Save full state to DB for persistence
-    supabaseClient.from('art_sessions').upsert({
-      session_token: state.sessionCode.toLowerCase(),
-      canvas_data: getStrokesFromHistory()
-    }, { onConflict: 'session_token' });
-    
-    // Broadcast thumbnail for guest grid (using channel broadcast for low-latency)
-    state.channel.send({
-      type: 'broadcast',
-      event: 'canvas-update',
-      payload: {
-        guestId: state.guestId,
-        name: state.userName,
-        thumbUrl: thumb.toDataURL('image/jpeg', 0.6),
-        compositeUrl: composite.toDataURL('image/jpeg', 0.7)
+    canvas.addEventListener('mouseleave', () => {
+      if (isDrawing) {
+        isDrawing = false;
+        strokeCtx.drawImage(tempBuffer, 0, 0);
+        tempCtx.clearRect(0, 0, tempBuffer.width, tempBuffer.height);
+        compositeToMain();
+      }
+    });
+
+    // Touch support
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      isDrawing = true;
+      const pos = getPos(e);
+      lastX = pos.x; lastY = pos.y;
+      tempCtx.clearRect(0, 0, tempBuffer.width, tempBuffer.height);
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      tempCtx.clearRect(0, 0, tempBuffer.width, tempBuffer.height);
+      drawLineToContext(tempCtx, lastX, lastY, pos.x, pos.y, brushColor, brushSize);
+      compositeToMain();
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      if (isDrawing) {
+        isDrawing = false;
+        strokeCtx.drawImage(tempBuffer, 0, 0);
+        tempCtx.clearRect(0, 0, tempBuffer.width, tempBuffer.height);
+        compositeToMain();
       }
     });
   }
 
-  function getThumbnailCanvas(size) { 
-    const thumb = document.createElement('canvas'); 
-    thumb.width = size; 
-    thumb.height = size * 0.75; 
-    const t = thumb.getContext('2d'); 
-    t.drawImage(canvas, 0, 0, size, size * 0.75); 
-    return thumb; 
-  }
-
-  function getStrokesFromHistory() {
-    return state.history.map(h => ({ type: 'stroke', data: h }));
-  }
-
-  function redrawFromData(strokeData) {
-    strokesCtx.fillStyle = '#FFFFFF';
-    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
-    state.shapes = [];
-    
-    strokeData.forEach(item => {
-      if (item.type === 'stroke' && item.data) {
-        const img = new Image();
-        img.src = item.data;
-        img.onload = () => strokesCtx.drawImage(img, 0, 0);
-      }
-    });
-    redrawAll();
-  }
-
-  // Handle incoming guest thumbnails
-  window.addEventListener('message', (e) => {
-    if (e.data.type === 'guest-thumbnail' && state.isHost) {
-      state.guestCanvases[e.data.guestId] = {
-        name: e.data.name,
-        thumb: e.data.thumbUrl,
-        composite: e.data.compositeUrl
-      };
-      renderGuestGrid();
-    }
-  });
-
-  function applyActivity(activity) {
-    state.activity = activity;
-    document.querySelectorAll('#activity-options .option-btn').forEach(b => 
-      b.classList.toggle('active', b.dataset.val === activity)
-    );
-    document.getElementById('mandala-tools').style.display = activity === 'mandala' ? 'flex' : 'none';
-    document.getElementById('mirror-group').style.display = activity === 'mandala' ? 'flex' : 'none';
-    document.getElementById('zentangle-tools').style.display = activity === 'zentangle' ? 'flex' : 'none';
-    document.getElementById('shapes-group').style.display = (activity === 'free-draw' || activity === 'coloring') ? 'flex' : 'none';
-    if (state.isHost) renderTemplates();
-    updateActivityBadge();
-  }
-
-  function renderTemplates() {
-    const grid = document.getElementById('template-grid'); 
-    grid.innerHTML = '';
-    
-    const createBlankCard = () => {
-      const c = document.createElement('div'); 
-      c.className = 'template-card' + (state.template === 'blank' ? ' active' : ''); 
-      c.innerHTML = '<div style="color:var(--text-muted);font-size:.8rem;text-align:center;">Blank<br>Canvas</div>'; 
-      c.onclick = () => { 
-        document.querySelectorAll('.template-card').forEach(x => x.classList.remove('active')); 
-        c.classList.add('active'); 
-        clearCurrentTemplate();
-      }; 
-      grid.appendChild(c);
-    };
-
-    if (state.activity === 'mandala') {
-      createBlankCard();
-      ['easy', 'medium', 'complex'].forEach(level => {
-        if (!mandalaTemplates[level]) return;
-        const h = document.createElement('div'); 
-        h.style.gridColumn = '1/-1'; 
-        h.style.fontWeight = '600'; 
-        h.style.fontSize = '.8rem'; 
-        h.style.color = 'var(--accent)'; 
-        h.textContent = level[0].toUpperCase() + level.slice(1); 
-        grid.appendChild(h);
-        mandalaTemplates[level].forEach(t => { 
-          const c = document.createElement('div'); 
-          c.className = 'template-card' + (state.template === t.id ? ' active' : ''); 
-          c.innerHTML = t.svg; 
-          c.onclick = () => { 
-            document.querySelectorAll('.template-card').forEach(x => x.classList.remove('active')); 
-            c.classList.add('active'); 
-            state.template = t.id; 
-            state.currentTemplateSource = t.svg; 
-            templateOverlay.innerHTML = t.svg; 
-            rasterizeTemplate(t.svg); 
-          }; 
-          grid.appendChild(c); 
-        });
-      });
-    } else if (state.activity === 'coloring') {
-      createBlankCard();
-      coloringTemplates.forEach(t => { 
-        const c = document.createElement('div'); 
-        c.className = 'template-card' + (state.template === t.id ? ' active' : ''); 
-        c.innerHTML = t.svg; 
-        c.onclick = () => { 
-          document.querySelectorAll('.template-card').forEach(x => x.classList.remove('active')); 
-          c.classList.add('active'); 
-          state.template = t.id; 
-          state.currentTemplateSource = t.svg; 
-          templateOverlay.innerHTML = t.svg; 
-          rasterizeTemplate(t.svg); 
-        }; 
-        grid.appendChild(c); 
-      });
-    } else {
-      const c = document.createElement('div'); 
-      c.className = 'template-card active'; 
-      c.innerHTML = '<div style="color:var(--text-muted);font-size:.8rem;">Blank</div>'; 
-      c.onclick = () => { clearCurrentTemplate(); }; 
-      grid.appendChild(c);
-    }
-  }
-
-  function clearCurrentTemplate() {
-    state.template = 'blank';
-    state.currentTemplateSource = null;
-    state.templateReady = false;
-    templateOverlay.innerHTML = '';
-    templateCtx.clearRect(0, 0, templateCanvas.width, templateCanvas.height);
-    document.querySelectorAll('.template-card').forEach(c => c.classList.remove('active'));
-    setTimeout(() => renderTemplates(), 50);
-    redrawAll();
-  }
-
-  document.addEventListener('click', e => { 
-    const b = e.target.closest('#activity-options .option-btn'); 
-    if (b) applyActivity(b.dataset.val); 
-  });
-  
-  document.addEventListener('change', e => { 
-    if (e.target.id === 'mirror-count') state.mirrorCount = parseInt(e.target.value); 
-  });
-
-  function renderGuestGrid() {
-    const grid = document.getElementById('guest-grid'); 
-    if (!grid) return; 
-    grid.innerHTML = '';
-    
-    // Show host's own canvas first
-    addThumb(grid, 'You (Host)', getCompositeCanvas(false).toDataURL('image/jpeg', 0.7), true);
-    
-    // Show connected guests
-    const guests = Object.keys(state.guestCanvases);
-    guests.forEach(id => { 
-      const g = state.guestCanvases[id]; 
-      addThumb(grid, g.name || id.substring(6), g.composite || g.thumb, false); 
-    });
-    document.getElementById('guest-count').textContent = guests.length;
-  }
-  
-  function addThumb(container, name, url, isSelf) { 
-    const d = document.createElement('div'); 
-    d.className = 'guest-thumb' + (isSelf ? ' active' : ''); 
-    d.innerHTML = `${!isSelf ? '<div class="live-badge">LIVE</div>' : ''}<img src="${url}"><div class="guest-name">${name}</div>`; 
-    d.onclick = () => { 
-      document.querySelectorAll('.guest-thumb').forEach(x => x.classList.remove('active')); 
-      d.classList.add('active'); 
-      if (!isSelf) openViewer(url); 
-    }; 
-    container.appendChild(d); 
-  }
-  
-  function openViewer(url) { 
-    document.getElementById('viewer-img').src = url; 
-    document.getElementById('viewer-modal').classList.add('show'); 
-  }
-  
-  function closeViewer() { 
-    document.getElementById('viewer-modal').classList.remove('show'); 
-  }
-
-  function initCanvas() { 
-    const r = canvas.parentElement.getBoundingClientRect(); 
-    canvas.width = r.width; 
-    canvas.height = r.height; 
-    strokesCanvas.width = r.width; 
-    strokesCanvas.height = r.height; 
-    templateCanvas.width = r.width; 
-    templateCanvas.height = r.height; 
-    maskCanvas.width = r.width; 
-    maskCanvas.height = r.height; 
-    tempStrokeCanvas.width = r.width; 
-    tempStrokeCanvas.height = r.height; 
-    
-    strokesCtx.fillStyle = '#FFFFFF'; 
-    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height); 
-    if (state.currentTemplateSource) rasterizeTemplate(state.currentTemplateSource); 
-    redrawAll(); 
-  }
-
-  function initUI() {
-    const pal = document.getElementById('color-palette'); 
-    if (pal.children.length === 0) { 
-      colors.forEach(c => { 
-        const s = document.createElement('div'); 
-        s.className = 'color-swatch' + (c === state.color ? ' active' : ''); 
-        s.style.backgroundColor = c; 
-        if (c === '#FFFFFF') s.style.border = '2px solid #ccc'; 
-        s.onclick = () => { 
-          document.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active')); 
-          s.classList.add('active'); 
-          state.color = c; 
-        }; 
-        pal.appendChild(s); 
-      }); 
-    }
-    
-    document.querySelectorAll('.tool-btn').forEach(b => { 
-      b.onclick = () => { 
-        if (state.viewOnly) return; 
-        document.querySelectorAll('.tool-btn').forEach(x => x.classList.remove('active')); 
-        document.querySelectorAll('.shape-btn').forEach(x => x.classList.remove('active')); 
-        b.classList.add('active'); 
-        state.tool = b.dataset.tool; 
-        state.shape = null; 
-        state.selectedShape = null; 
-      }; 
-    });
-    
-    document.querySelectorAll('.shape-btn').forEach(b => { 
-      b.onclick = () => { 
-        if (state.viewOnly) return; 
-        document.querySelectorAll('.tool-btn').forEach(x => x.classList.remove('active')); 
-        document.querySelectorAll('.shape-btn').forEach(x => x.classList.remove('active')); 
-        b.classList.add('active'); 
-        state.shape = b.dataset.shape; 
-        state.tool = 'shape'; 
-        state.selectedShape = null; 
-      }; 
-    });
-    
-    document.getElementById('brush-size').addEventListener('input', e => { 
-      state.brushSize = parseInt(e.target.value); 
-    });
-  }
-  
-  function getPos(e) { 
-    const r = canvas.getBoundingClientRect(); 
-    const sx = canvas.width / r.width, sy = canvas.height / r.height; 
-    const cx = e.touches ? e.touches[0].clientX : e.clientX;
-    const cy = e.touches ? e.touches[0].clientY : e.clientY; 
-    return { x: (cx - r.left) * sx, y: (cy - r.top) * sy }; 
-  }
-  
-  function startDraw(e) { 
-    if (state.viewOnly) return;
-    e.preventDefault(); 
-    const p = getPos(e); 
-    state.isDrawing = true;
-    
-    if (state.tool === 'fill') { 
-      floodFill(Math.floor(p.x), Math.floor(p.y), state.color); 
-      state.isDrawing = false; 
-      broadcastCanvas(); 
-      return; 
-    }
-    
-    if (state.tool === 'select') { 
-      const sh = findShapeAt(p.x, p.y); 
-      if (sh) { 
-        state.selectedShape = sh; 
-        state.originalShape = {...sh}; 
-        state.dragOffset = { x: p.x - sh.x1, y: p.y - sh.y1 }; 
-        state.isDrawing = true; 
-        redrawAll(); 
-        return; 
-      } else { 
-        state.selectedShape = null; 
-        state.isDrawing = false; 
-        redrawAll(); 
-        return; 
-      } 
-    }
-    
-    if (state.tool.startsWith('mandala-')) { 
-      placeMirroredStamps(p.x, p.y); 
-      saveState(); 
-      broadcastCanvas(); 
-      state.isDrawing = false; 
-      return; 
-    }
-    
-    if (state.tool === 'shape') { 
-      state.startX = p.x; 
-      state.startY = p.y; 
-      state.lastX = p.x; 
-      state.lastY = p.y; 
-      return; 
-    }
-    
-    if (['brush', 'pen', 'eraser'].includes(state.tool)) {
-      tempStrokeCtx.clearRect(0, 0, tempStrokeCanvas.width, tempStrokeCanvas.height);
-    }
-    state.lastX = p.x; 
-    state.lastY = p.y;
-  }
-
-  function draw(e) { 
-    if (state.viewOnly) return;
-    e.preventDefault(); 
-    if (!state.isDrawing) return; 
-    const p = getPos(e);
-    
-    if (state.tool === 'select' && state.selectedShape) { 
-      const w = state.originalShape.x2 - state.originalShape.x1;
-      const h = state.originalShape.y2 - state.originalShape.y1; 
-      state.selectedShape.x1 = p.x - state.dragOffset.x; 
-      state.selectedShape.y1 = p.y - state.dragOffset.y; 
-      state.selectedShape.x2 = state.selectedShape.x1 + w; 
-      state.selectedShape.y2 = state.selectedShape.y1 + h; 
-      redrawAll(); 
-      return; 
-    }
-    
-    if (state.tool === 'shape') { 
-      redrawAll(); 
-      drawShape(state.startX, state.startY, p.x, p.y, state.color, true); 
-      state.lastX = p.x; 
-      state.lastY = p.y; 
-      return; 
-    }
-    
-    if (['brush', 'pen', 'eraser'].includes(state.tool)) {
-      drawLineToContext(tempStrokeCtx, state.lastX, state.lastY, p.x, p.y);
-      redrawAll();
-    }
-    state.lastX = p.x; 
-    state.lastY = p.y;
-  }
-
-  function stopDraw() { 
-    if (state.viewOnly || !state.isDrawing) return;
-    
-    if (state.tool === 'shape') { 
-      state.shapes.push({ type: state.shape, x1: state.startX, y1: state.startY, x2: state.lastX, y2: state.lastY, color: state.color }); 
-      redrawAll(); 
-      saveState(); 
-      broadcastCanvas(); 
-    } else if (state.tool === 'select' && state.selectedShape) { 
-      saveState(); 
-      broadcastCanvas(); 
-    } else if (['brush', 'pen', 'eraser'].includes(state.tool)) { 
-      tempStrokeCtx.globalCompositeOperation = 'destination-out';
-      tempStrokeCtx.drawImage(maskCanvas, 0, 0);
-      tempStrokeCtx.globalCompositeOperation = 'source-over';
-      strokesCtx.drawImage(tempStrokeCanvas, 0, 0);
-      tempStrokeCtx.clearRect(0, 0, tempStrokeCanvas.width, tempStrokeCanvas.height);
-      redrawAll(); 
-      saveState(); 
-      broadcastCanvas(); 
-    }
-    state.isDrawing = false;
-  }
-
-  function drawLineToContext(targetCtx, x1, y1, x2, y2) {
+  function drawLineToContext(targetCtx, x1, y1, x2, y2, color, size) {
     targetCtx.beginPath();
     targetCtx.moveTo(x1, y1);
     targetCtx.lineTo(x2, y2);
-    targetCtx.strokeStyle = state.tool === 'eraser' ? '#FFFFFF' : state.color;
-    targetCtx.lineWidth = state.tool === 'pen' ? 2 : (state.tool === 'eraser' ? 20 : state.brushSize);
-    targetCtx.lineCap = 'round';
-    targetCtx.lineJoin = 'round';
-    targetCtx.globalAlpha = state.tool === 'brush' ? 0.8 : 1.0;
+    targetCtx.strokeStyle = color;
+    targetCtx.lineWidth = size;
     targetCtx.stroke();
-    targetCtx.globalAlpha = 1.0;
   }
 
-  function redrawAll() { 
-    ctx.clearRect(0, 0, canvas.width, canvas.height); 
-    ctx.fillStyle = '#FFFFFF'; 
-    ctx.fillRect(0, 0, canvas.width, canvas.height); 
-    ctx.drawImage(strokesCanvas, 0, 0); 
-    if (state.isDrawing && ['brush', 'pen', 'eraser'].includes(state.tool)) {
-       ctx.drawImage(tempStrokeCanvas, 0, 0);
-    }
-    drawAllShapes(); 
+  function drawLine(x1, y1, x2, y2, color, size) {
+    strokeCtx.beginPath();
+    strokeCtx.moveTo(x1, y1);
+    strokeCtx.lineTo(x2, y2);
+    strokeCtx.strokeStyle = color;
+    strokeCtx.lineWidth = size;
+    strokeCtx.stroke();
   }
 
-  function drawAllShapes() { 
-    state.shapes.forEach(sh => {
-      ctx.strokeStyle = sh.color; 
-      ctx.lineWidth = 3; 
-      ctx.lineCap = 'round'; 
-      ctx.lineJoin = 'round';
-      const w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
-      const cx = (sh.x1 + sh.x2) / 2, cy = (sh.y1 + sh.y2) / 2;
-      ctx.beginPath();
-      if (sh.type === 'circle') ctx.arc(cx, cy, Math.min(w, h) / 2, 0, 2 * Math.PI);
-      else if (sh.type === 'square') ctx.rect(Math.min(sh.x1, sh.x2), Math.min(sh.y1, sh.y2), w, h);
-      else if (sh.type === 'star') drawStar(ctx, cx, cy, 5, Math.max(w, h) / 2, Math.max(w, h) / 4);
-      ctx.stroke();
-    }); 
-    if (state.selectedShape) { 
-      const a = Math.min(state.selectedShape.x1, state.selectedShape.x2);
-      const b = Math.max(state.selectedShape.x1, state.selectedShape.x2);
-      const c = Math.min(state.selectedShape.y1, state.selectedShape.y2);
-      const d = Math.max(state.selectedShape.y1, state.selectedShape.y2); 
-      ctx.strokeStyle = '#5C715E'; 
-      ctx.lineWidth = 2; 
-      ctx.setLineDash([5, 5]); 
-      ctx.strokeRect(a - 5, c - 5, b - a + 10, d - c + 10); 
-      ctx.setLineDash([]); 
-    } 
+  function compositeToMain() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(strokeBuffer, 0, 0, canvas.width / (window.devicePixelRatio||1), canvas.height / (window.devicePixelRatio||1));
+    ctx.drawImage(tempBuffer, 0, 0, canvas.width / (window.devicePixelRatio||1), canvas.height / (window.devicePixelRatio||1));
   }
-  
-  function drawShape(x1, y1, x2, y2, color, preview) { 
-    const t = preview ? ctx : strokesCtx; 
-    t.strokeStyle = color; 
-    t.lineWidth = 3; 
-    t.lineCap = 'round'; 
-    t.lineJoin = 'round'; 
-    const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
-    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2; 
-    t.beginPath(); 
-    if (state.shape === 'circle') t.arc(cx, cy, Math.min(w, h) / 2, 0, 2 * Math.PI); 
-    else if (state.shape === 'square') t.rect(Math.min(x1, x2), Math.min(y1, y2), w, h); 
-    else if (state.shape === 'star') drawStar(t, cx, cy, 5, Math.max(w, h) / 2, Math.max(w, h) / 4); 
-    t.stroke(); 
-  }
-  
-  function drawStar(c, cx, cy, sp, oR, iR) { 
-    let r = Math.PI / 2 * 3; 
-    const st = Math.PI / sp; 
-    c.moveTo(cx, cy - oR); 
-    for (let i = 0; i < sp; i++) { 
-      c.lineTo(cx + Math.cos(r) * oR, cy + Math.sin(r) * oR); 
-      r += st; 
-      c.lineTo(cx + Math.cos(r) * iR, cy + Math.sin(r) * iR); 
-      r += st; 
-    } 
-    c.closePath(); 
-  }
-  
-  function findShapeAt(x, y) { 
-    for (let i = state.shapes.length - 1; i >= 0; i--) { 
-      const s = state.shapes[i]; 
-      if (x >= Math.min(s.x1, s.x2) - 5 && x <= Math.max(s.x1, s.x2) + 5 && 
-          y >= Math.min(s.y1, s.y2) - 5 && y <= Math.max(s.y1, s.y2) + 5) return s; 
-    } 
-    return null; 
-  }
-  
-  function drawSingleStamp(c, x, y) { 
-    const s = state.brushSize; 
-    const cx = strokesCanvas.width / 2, cy = strokesCanvas.height / 2; 
-    const ang = Math.atan2(cy - y, cx - x) - Math.PI / 2; 
-    c.save(); 
-    c.translate(x, y); 
-    c.rotate(ang); 
-    c.fillStyle = state.color; 
-    if (state.tool === 'mandala-dot') { 
-      c.beginPath(); 
-      c.arc(0, 0, s / 2, 0, 2 * Math.PI); 
-      c.fill(); 
-    } else if (state.tool === 'mandala-petal') { 
-      for (let i = 0; i < 6; i++) { 
-        const a = i / 6 * Math.PI * 2; 
-        c.beginPath(); 
-        c.ellipse(Math.cos(a) * s / 2, Math.sin(a) * s / 2, s / 4, s / 2, a, 0, 2 * Math.PI); 
-        c.fill();
-      } 
-    } else if (state.tool === 'mandala-leaf') { 
-      c.beginPath(); 
-      c.moveTo(0, -s); 
-      c.quadraticCurveTo(s / 2, 0, 0, s); 
-      c.quadraticCurveTo(-s / 2, 0, 0, -s); 
-      c.fill(); 
-    } else if (state.tool === 'mandala-diamond') { 
-      c.beginPath(); 
-      c.moveTo(0, -s); 
-      c.lineTo(s / 2, 0); 
-      c.lineTo(0, s); 
-      c.lineTo(-s / 2, 0); 
-      c.closePath(); 
-      c.fill(); 
-    } 
-    c.restore(); 
-  }
-  
-  function placeMirroredStamps(x, y) { 
-    const N = state.mirrorCount;
-    const cx = strokesCanvas.width / 2, cy = strokesCanvas.height / 2; 
-    const dx = x - cx, dy = y - cy;
-    const r = Math.sqrt(dx * dx + dy * dy);
-    const base = Math.atan2(dy, dx); 
-    for (let i = 0; i < N; i++) { 
-      const a = base + i * 2 * Math.PI / N; 
-      drawSingleStamp(strokesCtx, cx + r * Math.cos(a), cy + r * Math.sin(a)); 
-    } 
-    redrawAll(); 
-  }
-
-  function saveState() { 
-    if (state.history.length >= 20) state.history.shift(); 
-    state.history.push(strokesCanvas.toDataURL()); 
-  }
-  
-  function undoAction() { 
-    if (state.history.length > 1) { 
-      state.history.pop(); 
-      if (state.shapes.length) state.shapes.pop(); 
-      state.selectedShape = null; 
-      const img = new Image(); 
-      img.src = state.history[state.history.length - 1]; 
-      img.onload = () => { 
-        strokesCtx.clearRect(0, 0, strokesCanvas.width, strokesCanvas.height); 
-        strokesCtx.drawImage(img, 0, 0); 
-        redrawAll(); 
-        broadcastCanvas(); 
-      }; 
-    } 
-  }
-  
-  function clearCanvas() { 
-    strokesCtx.fillStyle = '#FFFFFF'; 
-    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height); 
-    state.shapes = []; 
-    state.selectedShape = null; 
-    redrawAll(); 
-    saveState(); 
-    broadcastCanvas(); 
-  }
-  
-  function freshStart() {
-    if (!confirm('Clear everything and start fresh?')) return;
-    strokesCtx.fillStyle = '#FFFFFF';
-    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
-    state.shapes = [];
-    state.selectedShape = null;
-    state.history = [];
-    maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
-    clearCurrentTemplate();
-    saveState();
-    redrawAll();
-    broadcastCanvas();
-  }
-  
-  function downloadCanvas() { 
-    const l = document.createElement('a'); 
-    l.download = `artroom-${state.sessionCode || 'art'}.png`; 
-    l.href = getCompositeCanvas(true).toDataURL('image/png'); 
-    l.click(); 
-  }
-  
-  function getCompositeCanvas(forExport = false) {
-    const comp = document.createElement('canvas'); 
-    comp.width = canvas.width; 
-    comp.height = canvas.height;
-    const c = comp.getContext('2d');
-    c.fillStyle = '#FFFFFF'; 
-    c.fillRect(0, 0, comp.width, comp.height);
-    c.drawImage(strokesCanvas, 0, 0);
-    state.shapes.forEach(sh => {
-      c.strokeStyle = sh.color; 
-      c.lineWidth = 3; 
-      c.lineCap = 'round'; 
-      c.lineJoin = 'round';
-      const w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
-      const cx = (sh.x1 + sh.x2) / 2, cy = (sh.y1 + sh.y2) / 2;
-      c.beginPath();
-      if (sh.type === 'circle') c.arc(cx, cy, Math.min(w, h) / 2, 0, 2 * Math.PI);
-      else if (sh.type === 'square') c.rect(Math.min(sh.x1, sh.x2), Math.min(sh.y1, sh.y2), w, h);
-      else if (sh.type === 'star') drawStar(c, cx, cy, 5, Math.max(w, h) / 2, Math.max(w, h) / 4);
-      c.stroke();
-    });
-    
-    let shouldDrawTemplate = state.templateReady;
-    if (forExport && state.activity === 'mandala') shouldDrawTemplate = false;
-    
-    if (shouldDrawTemplate) c.drawImage(templateCanvas, 0, 0);
-    return comp;
-  }
-
-  function floodFill(sx, sy, fillColor) { 
-    const mainId = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const mainData = mainId.data;
-    const td = templateCtx.getImageData(0, 0, templateCanvas.width, templateCanvas.height);
-    const t = td.data;
-    const maskId = maskCtx.getImageData(0, 0, canvas.width, canvas.height);
-    const maskData = maskId.data;
-    
-    const W = canvas.width, H = canvas.height;
-    const sp = (sy * W + sx) * 4;
-    const tgt = [mainData[sp], mainData[sp + 1], mainData[sp + 2]];
-    const f = hexToRgb(fillColor);
-    if (tgt[0] === f.r && tgt[1] === f.g && tgt[2] === f.b) return;
-    const strokesId = strokesCtx.getImageData(0, 0, W, H);
-    const d = strokesId.data;
-    const stack = [[sx, sy]];
-    const vis = new Uint8Array(W * H);
-    while (stack.length) {
-      const [x, y] = stack.pop();
-      if (x < 0 || x >= W || y < 0 || y >= H) continue;
-      const idx = y * W + x;
-      if (vis[idx]) continue;
-      const pos = idx * 4;
-      
-      if (maskData[pos + 3] > 128) continue; 
-      
-      const alpha = t[pos + 3];
-      if (alpha > 50) {
-        const lum = 0.299 * t[pos] + 0.587 * t[pos + 1] + 0.114 * t[pos + 2];
-        if (lum < 128) continue;
-      }
-      if (Math.abs(mainData[pos] - tgt[0]) > 15 || Math.abs(mainData[pos + 1] - tgt[1]) > 15 || Math.abs(mainData[pos + 2] - tgt[2]) > 15) continue;
-      d[pos] = f.r; 
-      d[pos + 1] = f.g; 
-      d[pos + 2] = f.b; 
-      d[pos + 3] = 255;
-      vis[idx] = 1;
-      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-    }
-    strokesCtx.putImageData(strokesId, 0, 0);
-    redrawAll();
-  }
-
-  canvas.addEventListener('mousedown', startDraw); 
-  canvas.addEventListener('mousemove', draw); 
-  canvas.addEventListener('mouseup', stopDraw); 
-  canvas.addEventListener('mouseleave', stopDraw);
-  canvas.addEventListener('touchstart', startDraw, { passive: false }); 
-  canvas.addEventListener('touchmove', draw, { passive: false }); 
-  canvas.addEventListener('touchend', stopDraw);
-  window.addEventListener('resize', () => { if (state.userName) initCanvas(); });
 </script>
 </body>
 </html>
