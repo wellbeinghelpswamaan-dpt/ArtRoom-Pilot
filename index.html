@@ -86,10 +86,19 @@
         return;
       }
 
-      if (!data.is_active) {
-        showError('This session has ended.');
-        loading.classList.add('hidden');
-        return;
+     console.log('SESSION DATA:', JSON.stringify(data));
+
+// Apply initial state
+currentActivity = data.activity || 'free-draw';
+applyTemplate(data.template_svg);
+     
+// Handle both boolean true and string "true" from Supabase
+const isActive = data.is_active === true || data.is_active === 'true';
+if (!isActive) {
+  showError('This session has ended.');
+  loading.classList.add('hidden');
+  return;
+}
       }
 
       // Apply initial state
