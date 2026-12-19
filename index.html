@@ -14,16 +14,12 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--text-main);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
-  
   #auth-screen{position:fixed;inset:0;background:var(--bg-main);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;}
   .auth-box{background:var(--bg-panel);padding:30px;border-radius:12px;box-shadow:var(--shadow);width:100%;max-width:400px;text-align:center;}
   .auth-box h2{margin-bottom:20px;color:var(--accent);}
   .auth-box input{width:100%;padding:12px;margin-bottom:12px;border:1px solid var(--border);border-radius:6px;font-size:1rem;}
   .auth-box button{width:100%;padding:12px;background:var(--accent);color:white;border:none;border-radius:6px;font-size:1rem;cursor:pointer;margin-bottom:10px;}
-  .auth-box button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);}
-  .toggle-link{color:var(--accent);cursor:pointer;font-size:.9rem;text-decoration:underline;}
   .error-msg{color:#c0392b;font-size:.9rem;margin-bottom:10px;display:none;}
-
   header{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;z-index:50;min-height:50px;gap:8px;}
   header h1{font-size:1rem;font-weight:600;color:var(--accent);white-space:nowrap;}
   .header-left{display:flex;align-items:center;gap:8px;flex-shrink:0;}
@@ -35,32 +31,18 @@
   .action-btn.primary{background:var(--accent);color:white;border-color:var(--accent);}
   .action-btn.locked{background:#f8d7da;color:#721c24;border-color:#f5c6cb;}
   .action-btn.fresh{background:#27ae60;color:white;border-color:#27ae60;}
-  
-  #sidebar-toggle{background:var(--accent);color:white;border:none;border-radius:6px;width:36px;height:36px;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
-  #sidebar-toggle:hover{background:#4a5c4c;}
-  
-  .view-only-badge{background:#fff3cd;color:#856404;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600;}
   .activity-badge{background:var(--accent);color:white;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600;white-space:nowrap;}
-
   main{flex:1;display:flex;overflow:hidden;position:relative;}
-  
   #host-sidebar{width:300px;background:var(--bg-panel);border-right:1px solid var(--border);padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;flex-shrink:0;}
   #host-sidebar.hidden{display:none;}
   .sidebar-section h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
-  .close-sidebar{display:none;font-size:1.5rem;cursor:pointer;color:var(--text-muted);background:none;border:none;}
-  
   @media (max-width: 768px) {
     #host-sidebar{position:fixed;top:0;left:0;height:100vh;width:85%;max-width:320px;z-index:100;transform:translateX(-100%);transition:transform 0.3s ease;box-shadow:4px 0 15px rgba(0,0,0,0.2);overflow-y:auto;}
     #host-sidebar.open{transform:translateX(0);}
-    .close-sidebar{display:block;}
-    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
-    .sidebar-overlay.show{display:block;}
     header{padding:6px 8px;min-height:45px;}
     header h1{font-size:.9rem;}
-    #sidebar-toggle{width:32px;height:32px;font-size:1.1rem;}
     .activity-badge{font-size:.7rem;padding:3px 8px;}
   }
-
   .option-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .option-btn{padding:10px;border:2px solid var(--border);background:var(--bg-main);border-radius:6px;cursor:pointer;text-align:center;font-size:.85rem;}
   .option-btn.active{border-color:var(--accent);background:var(--accent-light);color:var(--accent);font-weight:600;}
@@ -68,27 +50,17 @@
   .template-card{aspect-ratio:1;border:2px solid var(--border);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;}
   .template-card.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-light);}
   .template-card svg,.template-card img{width:80%;height:80%;object-fit:contain;}
-  
   .guest-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .guest-thumb{border:2px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;background:var(--bg-main);position:relative;}
   .guest-thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:white;}
   .guest-thumb .guest-name{padding:4px;font-size:.75rem;font-weight:600;text-align:center;}
   .live-badge{position:absolute;top:4px;right:4px;background:#27ae60;color:white;font-size:.6rem;padding:2px 6px;border-radius:10px;font-weight:bold;}
-
-  .template-list{display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto;}
-  .template-item{display:flex;align-items:center;gap:8px;padding:6px;background:var(--bg-main);border-radius:6px;font-size:.85rem;cursor:pointer;}
-  .template-item img{width:30px;height:30px;object-fit:cover;border-radius:4px;}
-  .template-item .delete-btn{margin-left:auto;color:#c0392b;cursor:pointer;font-size:1.2rem;}
-  .upload-btn{width:100%;padding:8px;border:2px dashed var(--border);background:transparent;border-radius:6px;cursor:pointer;color:var(--text-muted);font-size:.85rem;margin-top:6px;}
-  .upload-btn:disabled{opacity:.5;cursor:not-allowed;}
-
   #workspace{flex:1;display:flex;flex-direction:column;background:var(--bg-main);min-width:0;position:relative;overflow:hidden;}
   #toolbar{background:var(--bg-panel);border-bottom:1px solid var(--border);padding:6px 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-x:auto;flex-shrink:0;}
   .tool-group{display:flex;gap:4px;padding-right:8px;border-right:1px solid var(--border);align-items:center;}
   .tool-group:last-child{border-right:none;}
   .tool-btn{width:32px;height:32px;border:2px solid transparent;background:var(--bg-main);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
   .tool-btn.active{border-color:var(--accent);background:var(--accent-light);}
-  .tool-btn:disabled{opacity:.4;cursor:not-allowed;}
   .shape-btn{width:28px;height:28px;border:2px solid var(--border);background:white;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
   .shape-btn.active{border-color:var(--accent);}
   .shape-btn svg{width:16px;height:16px;}
@@ -96,29 +68,16 @@
   .color-swatch{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
   .color-swatch.active{border-color:var(--text-main);}
   .mirror-select{padding:4px 6px;border:1px solid var(--border);border-radius:4px;background:white;font-size:.75rem;}
-
   #canvas-container{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;min-height:0;overflow:hidden;}
   #drawing-area{width:100%;max-width:800px;aspect-ratio:4/3;background:var(--bg-canvas);border-radius:8px;box-shadow:var(--shadow);position:relative;overflow:hidden;max-height:calc(100vh - 120px);}
   #main-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;}
   #template-overlay{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:2;}
   #template-overlay svg,#template-overlay img{width:90%;height:90%;object-fit:contain;}
-  #host-demo-overlay{position:absolute;inset:0;pointer-events:none;display:none;z-index:3;}
-  #host-demo-overlay.show{display:block;}
-  #host-demo-overlay img{width:100%;height:100%;object-fit:contain;opacity:0.5;}
-  
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:3000;justify-content:center;align-items:center;padding:20px;}
   .modal-overlay.show{display:flex;}
   .modal-box{background:white;padding:20px;border-radius:12px;max-width:90%;max-height:90%;display:flex;flex-direction:column;gap:12px;}
   .modal-box img{max-width:100%;max-height:70vh;}
   .hidden{display:none!important;}
-
-  @media print {
-    body * { visibility: hidden; }
-    #print-overlay, #print-overlay * { visibility: visible; }
-    #print-overlay { position: absolute; left: 0; top: 0; background: white; z-index: 9999; }
-    .modal-box { box-shadow: none; max-width: 100%; padding: 0; }
-    .modal-box button { display: none; }
-  }
 </style>
 </head>
 <body>
@@ -126,22 +85,16 @@
 <div id="auth-screen">
   <div class="auth-box">
     <h2>🎨 Art Room</h2>
-    
-    <!-- JOIN FORM -->
     <div id="join-form">
       <input type="text" id="user-name" placeholder="Your Name" maxlength="20">
-      <input type="text" id="session-token-input" placeholder="Session Token (optional)" style="text-transform:lowercase;">
+      <input type="text" id="session-token-input" placeholder="Session Token (to join)" style="text-transform:lowercase;">
       <div class="error-msg" id="join-error"></div>
       <button onclick="handleJoin()">Enter Art Room</button>
-      <p style="margin-top:12px;font-size:.85rem;color:var(--text-muted);">Leave token blank to create a new session</p>
     </div>
-
-    <!-- HOST CREATION FORM (SIBLING TO JOIN-FORM) -->
     <div id="host-create-form" class="hidden" style="margin-top:20px; padding-top:20px; border-top:1px solid var(--border);">
       <h3 style="margin-bottom:12px; font-size:1rem;">Or Create New Session</h3>
       <button onclick="createHostSession()" style="width:100%; padding:12px; background:var(--accent); color:white; border:none; border-radius:6px; font-size:1rem; cursor:pointer;">▶️ Start New Session</button>
     </div>
-    
   </div>
 </div>
 
@@ -155,18 +108,8 @@
     <span id="user-display" style="font-size:.75rem;color:var(--text-muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;"></span>
     <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:6px;">
       <span style="font-size:.75rem;">Token:</span>
-      <span 
-        class="session-code-display" 
-        id="session-code-display" 
-        onclick="copyToken()" 
-        title="Click to copy link"
-      ></span>
-      <button 
-        class="action-btn primary" 
-        id="new-session-btn" 
-        onclick="createHostSession()" 
-        style="display:none;font-size:.75rem;padding:4px 8px;"
-      >+ New Session</button>
+      <span class="session-code-display" id="session-code-display" onclick="copyToken()" title="Click to copy link"></span>
+      <button class="action-btn primary" id="new-session-btn" onclick="createHostSession()" style="display:none;font-size:.75rem;padding:4px 8px;">+ New Session</button>
     </div>
     <button class="action-btn" id="view-only-btn" onclick="toggleViewOnly()" style="display:none;">👁️ View Only</button>
     <button class="action-btn warn" onclick="logout()">Exit</button>
@@ -177,11 +120,6 @@
 
 <main id="app-main" class="hidden">
   <aside id="host-sidebar" class="hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;">Controls</h3>
-      <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
-    </div>
-
     <div class="sidebar-section" id="activity-section">
       <h3>Activity</h3>
       <div class="option-grid" id="activity-options">
@@ -191,16 +129,13 @@
         <div class="option-btn" data-val="zentangle">Zentangle</div>
       </div>
     </div>
-
     <div class="sidebar-section" id="template-section">
       <h3>Templates</h3>
       <div class="template-grid" id="template-grid"></div>
     </div>
-
     <div class="sidebar-section" id="guests-section">
       <h3>Live Guests <span id="guest-count" style="background:var(--accent-light);padding:2px 8px;border-radius:10px;font-size:.75rem;">0</span></h3>
       <div class="guest-grid" id="guest-grid"></div>
-      <p style="font-size:.75rem;color:var(--text-muted);margin-top:8px;text-align:center;">Tap thumbnail to view full size</p>
     </div>
   </aside>
 
@@ -211,7 +146,7 @@
         <button class="tool-btn" data-tool="pen" title="Pen">✒️</button>
         <button class="tool-btn" data-tool="fill" title="Fill">🪣</button>
         <button class="tool-btn" data-tool="eraser" title="Eraser">🧽</button>
-        <button class="tool-btn" data-tool="select" title="Select/Remove Tape">↖️</button>
+        <button class="tool-btn" data-tool="select" title="Select">↖️</button>
       </div>
       <div class="tool-group" id="mandala-tools" style="display:none;">
         <button class="tool-btn" data-tool="mandala-dot">●</button>
@@ -238,13 +173,13 @@
       </div>
       <div class="tool-group"><div class="color-palette" id="color-palette"></div></div>
       <div class="tool-group" id="tape-actions" style="display:none;">
-        <button class="action-btn warn" onclick="removeLastTape()" style="font-size:.7rem;" title="Remove last tape">↩️ Peel</button>
-        <button class="action-btn warn" onclick="clearAllTapes()" style="font-size:.7rem;" title="Remove all tapes">🗑️ All</button>
+        <button class="action-btn warn" onclick="removeLastTape()" style="font-size:.7rem;">↩️ Peel</button>
+        <button class="action-btn warn" onclick="clearAllTapes()" style="font-size:.7rem;">🗑️ All</button>
       </div>
       <div class="tool-group" style="margin-left:auto;border-right:none;">
         <button class="action-btn" onclick="undoAction()" title="Undo">↩️</button>
-        <button class="action-btn" onclick="clearCanvas()" title="Clear colors">🧹</button>
-        <button class="action-btn fresh" onclick="freshStart()" title="Fresh Start">🔄 Fresh</button>
+        <button class="action-btn" onclick="clearCanvas()" title="Clear">🧹</button>
+        <button class="action-btn fresh" onclick="freshStart()" title="Fresh">🔄 Fresh</button>
         <button class="action-btn" onclick="downloadCanvas()" title="Save">💾</button>
       </div>
     </div>
@@ -252,7 +187,6 @@
       <div id="drawing-area">
         <canvas id="main-canvas"></canvas>
         <div id="template-overlay"></div>
-        <div id="host-demo-overlay"><img id="host-demo-img" src="" alt="Demo"></div>
       </div>
     </div>
   </section>
@@ -266,10 +200,8 @@
 </div>
 
 <script>
-  // SUPABASE CONFIGURATION
   const SUPABASE_URL = 'https://onvierszfarwsxcwskbf.supabase.co';
   const SUPABASE_PUBLIC_KEY = '[sb_publishable_tUCKmo4SjWkWVoNMp8VGIg_33quRwAp]';
-  
   let supabaseClient;
   try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY); } catch(e) {}
 
@@ -279,7 +211,7 @@
     isDrawing: false, lastX: 0, lastY: 0, startX: 0, startY: 0,
     history: [], shapes: [], selectedShape: null, dragOffset: {x:0,y:0}, originalShape: null,
     tapes: [], tapePreview: null, tapeStart: null, channel: null, guestCanvases: {},
-    currentTemplateSource: null, templateReady: false, viewOnly: false, showHostDemo: false,
+    currentTemplateSource: null, templateReady: false, viewOnly: false,
     lastBroadcast: 0, guestId: null
   };
 
@@ -287,7 +219,6 @@
   const canvas = document.getElementById('main-canvas');
   const ctx = canvas.getContext('2d');
   const templateOverlay = document.getElementById('template-overlay');
-  
   const strokesCanvas = document.createElement('canvas');
   const strokesCtx = strokesCanvas.getContext('2d');
   const templateCanvas = document.createElement('canvas');
@@ -300,17 +231,11 @@
   const mandalaTemplates = {
     easy: [
       {id:'me1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="30" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="15" fill="none" stroke="#000" stroke-width="2"/></svg>`},
-      {id:'me2', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`},
-      {id:'me3', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="2"/></svg>`}
+      {id:'me2', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`}
     ],
-    medium: [
-      {id:'mm1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="32" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`}
-    ],
-    complex: [
-      {id:'mc1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="35" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="25" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="1"/></svg>`}
-    ]
+    medium: [{id:'mm1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="32" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`}],
+    complex: [{id:'mc1', svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="35" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="25" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="1"/></svg>`}]
   };
-  
   const coloringTemplates = [
     {id:'c1', svg:`<svg viewBox="0 0 100 100"><path d="M50 5 L61 35 L95 35 L68 55 L79 90 L50 70 L21 90 L32 55 L5 35 L39 35 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`},
     {id:'c2', svg:`<svg viewBox="0 0 100 100"><path d="M50 20 C30 20 20 40 20 60 C20 80 35 90 50 90 C65 90 80 80 80 60 C80 40 70 20 50 20 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`},
@@ -320,7 +245,6 @@
   function ensureSvgNamespace(s){ return s.includes('xmlns=') ? s : s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'); }
   function svgToDataUrl(s){ return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ensureSvgNamespace(s))}`; }
   function hexToRgb(hex){ const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex); return r ? {r:parseInt(r[1],16),g:parseInt(r[2],16),b:parseInt(r[3],16)} : {r:0,g:0,b:0}; }
-  
   function rasterizeTemplate(source) {
     templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height);
     state.templateReady = false;
@@ -334,62 +258,44 @@
     };
     img.src = source.startsWith('<svg') ? svgToDataUrl(source) : source;
   }
-
   function showError(id, m) { const e = document.getElementById(id); e.textContent = m; e.style.display = 'block'; }
   function clearMessages() { document.querySelectorAll('.error-msg').forEach(e => { e.style.display = 'none'; e.textContent = ''; }); }
 
-  async function handleJoin() {
+  // JOIN: validate token, set host flag from argument
+  async function handleJoin(isHost) {
     clearMessages();
     const name = document.getElementById('user-name').value.trim();
     const tokenInput = document.getElementById('session-token-input').value.trim().toLowerCase();
-    
     if (!name) return showError('join-error', 'Please enter your name');
-    
-    // REQUIRE TOKEN FOR JOIN - NO BLANK SUBMISSIONS
-    if (!tokenInput) {
-      return showError('join-error', 'Please enter a session token or click "Start New Session" below.');
-    }
-    
+    if (!tokenInput) return showError('join-error', 'Enter a token or click "Start New Session".');
     state.userName = name;
     state.sessionToken = tokenInput;
     state.guestId = 'guest-' + Math.random().toString(36).substring(2, 9);
-    state.isHost = false;
-    
+    state.isHost = isHost === true;
     try {
-      const { data: existing } = await supabaseClient
-        .from('art_sessions')
-        .select('session_token')
-        .eq('session_token', tokenInput)
-        .single();
-      
-      if (!existing) {
-        return showError('join-error', 'Invalid session token');
-      }
-      
+      const { data: existing, error } = await supabaseClient
+        .from('art_sessions').select('canvas_data').eq('session_token', tokenInput).single();
+      if (error || !existing) return showError('join-error', 'Invalid session token');
+      if (Array.isArray(existing.canvas_data)) redrawFromData(existing.canvas_data);
       enterApp();
-    } catch (err) {
-      showError('join-error', err.message);
-    }
+    } catch (err) { showError('join-error', err.message); }
   }
 
-  // HOST SESSION CREATION FUNCTION
+  // HOST: generate code, save, then join as host
   async function createHostSession() {
+    clearMessages();
     const name = document.getElementById('user-name').value.trim() || 'Host';
-    const code = 'ART-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-    
+    const code = ('ART-' + Math.random().toString(36).substring(2, 6)).toUpperCase();
+    const token = code.toLowerCase();
     try {
+      if (state.channel) state.channel.unsubscribe();
       await supabaseClient.from('art_sessions').upsert({
-        session_token: code.toLowerCase(),
-        canvas_data: [],
-        is_active: true
+        session_token: token, canvas_data: [], is_active: true
       }, { onConflict: 'session_token' });
-      
       document.getElementById('user-name').value = name;
-      document.getElementById('session-token-input').value = code.toLowerCase();
-      handleJoin();
-    } catch (err) {
-      showError('join-error', 'Failed to create session: ' + err.message);
-    }
+      document.getElementById('session-token-input').value = token;
+      await handleJoin(true);
+    } catch (err) { showError('join-error', 'Failed to create session: ' + err.message); }
   }
 
   function enterApp() {
@@ -397,26 +303,20 @@
     document.getElementById('app-header').classList.remove('hidden');
     document.getElementById('app-main').classList.remove('hidden');
     document.getElementById('user-display').textContent = state.userName;
+    // Token visible to BOTH host and guest
+    document.getElementById('session-display').classList.remove('hidden');
+    document.getElementById('session-code-display').textContent = state.sessionToken;
     updateActivityBadge();
-    
     if (state.isHost) {
-      document.getElementById('new-session-btn').style.display = 'inline-block';
       document.getElementById('host-sidebar').classList.remove('hidden');
-      document.getElementById('activity-section').style.display = 'block';
-      document.getElementById('template-section').style.display = 'block';
       document.getElementById('view-only-btn').style.display = 'block';
-      if (window.innerWidth <= 768) {
-        document.getElementById('host-sidebar').classList.add('open');
-        document.getElementById('sidebar-overlay').classList.add('show');
-      }
+      document.getElementById('new-session-btn').style.display = 'inline-block';
       applyActivity(state.activity);
       renderTemplates();
+      renderGuestGrid();
     } else {
       document.getElementById('new-session-btn').style.display = 'none';
-      document.getElementById('session-display').classList.remove('hidden');
-      document.getElementById('session-code-display').textContent = state.sessionToken;
     }
-    
     initCanvas();
     initUI();
     joinSessionRealtime(state.sessionToken, state.isHost);
@@ -428,92 +328,53 @@
     badge.textContent = names[state.activity] || 'Free Draw';
     badge.classList.remove('hidden');
   }
-
-  function logout() { 
-    if (state.channel) state.channel.unsubscribe(); 
-    location.reload(); 
-  }
-  
-  function toggleSidebar() { 
-    document.getElementById('host-sidebar').classList.toggle('open'); 
-    document.getElementById('sidebar-overlay').classList.toggle('show'); 
-  }
-  
+  function logout() { if (state.channel) state.channel.unsubscribe(); location.reload(); }
+  function toggleSidebar() { document.getElementById('host-sidebar').classList.toggle('open'); document.getElementById('sidebar-overlay').classList.toggle('show'); }
   function toggleViewOnly() {
     state.viewOnly = !state.viewOnly;
     const btn = document.getElementById('view-only-btn');
     const toolbar = document.getElementById('toolbar');
-    if (state.viewOnly) { 
-      btn.textContent = '🔓 Unlock'; 
-      btn.classList.add('locked'); 
-      toolbar.style.opacity = '0.4'; 
-      toolbar.style.pointerEvents = 'none'; 
-    } else { 
-      btn.textContent = '👁️ View Only'; 
-      btn.classList.remove('locked'); 
-      toolbar.style.opacity = '1'; 
-      toolbar.style.pointerEvents = 'auto'; 
-    }
+    if (state.viewOnly) { btn.textContent = '🔓 Unlock'; btn.classList.add('locked'); toolbar.style.opacity = '0.4'; toolbar.style.pointerEvents = 'none'; }
+    else { btn.textContent = '👁️ View Only'; btn.classList.remove('locked'); toolbar.style.opacity = '1'; toolbar.style.pointerEvents = 'auto'; }
+  }
+  function copyToken() {
+    const token = document.getElementById('session-code-display').textContent;
+    if (!token) return;
+    const shareUrl = window.location.origin + window.location.pathname + '?token=' + token.toLowerCase();
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      const d = document.getElementById('session-code-display');
+      const orig = d.textContent; d.textContent = 'Copied!';
+      setTimeout(() => { d.textContent = orig; }, 2000);
+    }).catch(err => console.error('Copy failed', err));
   }
 
   function joinSessionRealtime(token, isHost) {
     state.channel = supabaseClient.channel(`art-${token}`);
-    
-    state.channel.on('postgres_changes', { 
-      event: 'UPDATE', schema: 'public', table: 'art_sessions',
-      filter: `session_token=eq.${token}`
-    }, payload => {
+    state.channel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'art_sessions', filter: `session_token=eq.${token}` }, payload => {
       const newData = payload.new.canvas_data;
-      if (Array.isArray(newData)) {
-        redrawFromData(newData);
-      }
+      if (Array.isArray(newData)) redrawFromData(newData);
     });
-    
     state.channel.subscribe();
   }
-
-  function broadcastCanvas() { 
-    if (!state.channel || !state.sessionToken) return; 
-    const now = Date.now(); 
-    if (now - state.lastBroadcast < 500) return; 
-    state.lastBroadcast = now;
-    
-    const currentStrokes = getStrokesFromHistory();
-    
-    supabaseClient.from('art_sessions').upsert({
-      session_token: state.sessionToken,
-      canvas_data: currentStrokes
-    }, { onConflict: 'session_token' });
+  function broadcastCanvas() {
+    if (!state.channel || !state.sessionToken) return;
+    const now = Date.now(); if (now - state.lastBroadcast < 500) return; state.lastBroadcast = now;
+    supabaseClient.from('art_sessions').upsert({ session_token: state.sessionToken, canvas_data: getStrokesFromHistory() }, { onConflict: 'session_token' });
   }
-
-  function getStrokesFromHistory() {
-    return state.history.map(h => ({ type: 'stroke', data: h }));
-  }
-
+  function getStrokesFromHistory() { return state.history.map(h => ({ type: 'stroke', data: h })); }
   function redrawFromData(strokeData) {
-    strokesCtx.fillStyle = '#FFFFFF';
-    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
+    strokesCtx.fillStyle = '#FFFFFF'; strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
     state.shapes = [];
-    
     strokeData.forEach(item => {
-      if (item.type === 'stroke' && item.data) {
-        const img = new Image();
-        img.src = item.data;
-        img.onload = () => strokesCtx.drawImage(img, 0, 0);
-      } else if (item.type === 'shape') {
-        state.shapes.push(item);
-      }
+      if (item.type === 'stroke' && item.data) { const img = new Image(); img.src = item.data; img.onload = () => strokesCtx.drawImage(img, 0, 0); }
+      else if (item.type === 'shape') { state.shapes.push(item); }
     });
-    
     redrawAll();
     if (state.isHost) renderGuestGrid();
   }
-
   function applyActivity(activity) {
     state.activity = activity;
-    document.querySelectorAll('#activity-options .option-btn').forEach(b => 
-      b.classList.toggle('active', b.dataset.val === activity)
-    );
+    document.querySelectorAll('#activity-options .option-btn').forEach(b => b.classList.toggle('active', b.dataset.val === activity));
     document.getElementById('mandala-tools').style.display = activity === 'mandala' ? 'flex' : 'none';
     document.getElementById('mirror-group').style.display = activity === 'mandala' ? 'flex' : 'none';
     document.getElementById('zentangle-tools').style.display = activity === 'zentangle' ? 'flex' : 'none';
@@ -522,710 +383,133 @@
     if (state.isHost) renderTemplates();
     updateActivityBadge();
   }
-
   function renderTemplates() {
-    const grid = document.getElementById('template-grid'); 
-    grid.innerHTML = '';
-    
-    const createBlankCard = () => {
-      const c = document.createElement('div'); 
-      c.className = 'template-card' + (state.template === 'blank' ? ' active' : ''); 
-      c.innerHTML = '<div style="color:var(--text-muted);font-size:.8rem;text-align:center;">Blank<br>Canvas</div>'; 
-      c.onclick = () => { 
-        document.querySelectorAll('.template-card').forEach(x => x.classList.remove('active')); 
-        c.classList.add('active'); 
-        clearCurrentTemplate();
-      }; 
-      grid.appendChild(c);
-    };
-
+    const grid = document.getElementById('template-grid'); grid.innerHTML = '';
+    const blank = () => { const c = document.createElement('div'); c.className = 'template-card' + (state.template === 'blank' ? ' active' : ''); c.innerHTML = '<div style="color:var(--text-muted);font-size:.8rem;">Blank</div>'; c.onclick = () => { document.querySelectorAll('.template-card').forEach(x => x.classList.remove('active')); c.classList.add('active'); clearCurrentTemplate(); }; grid.appendChild(c); };
     if (state.activity === 'mandala') {
-      createBlankCard();
-      ['easy', 'medium', 'complex'].forEach(level => {
+      blank();
+      ['easy','medium','complex'].forEach(level => {
         if (!mandalaTemplates[level]) return;
-        const h = document.createElement('div'); 
-        h.style.gridColumn = '1/-1'; 
-        h.style.fontWeight = '600'; 
-        h.style.fontSize = '.8rem'; 
-        h.style.color = 'var(--accent)'; 
-        h.textContent = level[0].toUpperCase() + level.slice(1); 
-        grid.appendChild(h);
-        mandalaTemplates[level].forEach(t => { 
-          const c = document.createElement('div'); 
-          c.className = 'template-card' + (state.template === t.id ? ' active' : ''); 
-          c.innerHTML = t.svg; 
-          c.onclick = () => { 
-            document.querySelectorAll('.template-card').forEach(x => x.classList.remove('active')); 
-            c.classList.add('active'); 
-            state.template = t.id; 
-            state.currentTemplateSource = t.svg; 
-            templateOverlay.innerHTML = t.svg; 
-            rasterizeTemplate(t.svg); 
-          }; 
-          grid.appendChild(c); 
-        });
+        const h = document.createElement('div'); h.style.gridColumn='1/-1'; h.style.fontWeight='600'; h.style.fontSize='.8rem'; h.style.color='var(--accent)'; h.textContent=level[0].toUpperCase()+level.slice(1); grid.appendChild(h);
+        mandalaTemplates[level].forEach(t => { const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); }; grid.appendChild(c); });
       });
     } else if (state.activity === 'coloring') {
-      createBlankCard();
-      coloringTemplates.forEach(t => { 
-        const c = document.createElement('div'); 
-        c.className = 'template-card' + (state.template === t.id ? ' active' : ''); 
-        c.innerHTML = t.svg; 
-        c.onclick = () => { 
-          document.querySelectorAll('.template-card').forEach(x => x.classList.remove('active')); 
-          c.classList.add('active'); 
-          state.template = t.id; 
-          state.currentTemplateSource = t.svg; 
-          templateOverlay.innerHTML = t.svg; 
-          rasterizeTemplate(t.svg); 
-        }; 
-        grid.appendChild(c); 
-      });
+      blank();
+      coloringTemplates.forEach(t => { const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); }; grid.appendChild(c); });
     } else {
-      const c = document.createElement('div'); 
-      c.className = 'template-card active'; 
-      c.innerHTML = '<div style="color:var(--text-muted);font-size:.8rem;">Blank</div>'; 
-      c.onclick = () => { clearCurrentTemplate(); }; 
-      grid.appendChild(c);
+      const c=document.createElement('div'); c.className='template-card active'; c.innerHTML='<div style="color:var(--text-muted);font-size:.8rem;">Blank</div>'; c.onclick=()=>{ clearCurrentTemplate(); }; grid.appendChild(c);
     }
   }
-
   function clearCurrentTemplate() {
-    state.template = 'blank';
-    state.currentTemplateSource = null;
-    state.templateReady = false;
-    templateOverlay.innerHTML = '';
-    templateCtx.clearRect(0, 0, templateCanvas.width, templateCanvas.height);
-    document.querySelectorAll('.template-card').forEach(c => c.classList.remove('active'));
-    setTimeout(() => renderTemplates(), 50);
-    redrawAll();
+    state.template='blank'; state.currentTemplateSource=null; state.templateReady=false;
+    templateOverlay.innerHTML=''; templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height);
+    document.querySelectorAll('.template-card').forEach(c=>c.classList.remove('active'));
+    setTimeout(()=>renderTemplates(),50); redrawAll();
   }
-
-  document.addEventListener('click', e => { 
-    const b = e.target.closest('#activity-options .option-btn'); 
-    if (b) applyActivity(b.dataset.val); 
-  });
-  
-  document.addEventListener('change', e => { 
-    if (e.target.id === 'mirror-count') state.mirrorCount = parseInt(e.target.value); 
-  });
+  document.addEventListener('click', e => { const b = e.target.closest('#activity-options .option-btn'); if (b) applyActivity(b.dataset.val); });
+  document.addEventListener('change', e => { if (e.target.id === 'mirror-count') state.mirrorCount = parseInt(e.target.value); });
 
   function renderGuestGrid() {
-    const grid = document.getElementById('guest-grid'); 
-    if (!grid) return; 
-    grid.innerHTML = '';
-    addThumb(grid, 'You (Host)', getCompositeCanvas(false).toDataURL('image/jpeg', 0.7), true);
+    const grid = document.getElementById('guest-grid'); if (!grid) return; grid.innerHTML = '';
+    addThumb(grid, 'You', getCompositeCanvas(false).toDataURL('image/jpeg', 0.7), true);
     const guests = Object.keys(state.guestCanvases).filter(id => id !== state.guestId);
-    guests.forEach(id => { 
-      const g = state.guestCanvases[id]; 
-      addThumb(grid, id.substring(6), g.composite || g.dataUrl, false); 
-    });
+    guests.forEach(id => { const g = state.guestCanvases[id]; addThumb(grid, id.substring(6), g.composite || g.dataUrl, false); });
     document.getElementById('guest-count').textContent = guests.length;
   }
-  
-  function addThumb(container, name, url, isSelf) { 
-    const d = document.createElement('div'); 
-    d.className = 'guest-thumb' + (isSelf ? ' active' : ''); 
-    d.innerHTML = `${!isSelf ? '<div class="live-badge">LIVE</div>' : ''}<img src="${url}"><div class="guest-name">${name}</div>`; 
-    d.onclick = () => { 
-      document.querySelectorAll('.guest-thumb').forEach(x => x.classList.remove('active')); 
-      d.classList.add('active'); 
-      if (!isSelf) openViewer(url); 
-    }; 
-    container.appendChild(d); 
+  function addThumb(container, name, url, isSelf) {
+    const d = document.createElement('div'); d.className = 'guest-thumb' + (isSelf ? ' active' : '');
+    d.innerHTML = `${!isSelf ? '<div class="live-badge">LIVE</div>' : ''}<img src="${url}"><div class="guest-name">${name}</div>`;
+    d.onclick = () => { document.querySelectorAll('.guest-thumb').forEach(x=>x.classList.remove('active')); d.classList.add('active'); if (!isSelf) openViewer(url); };
+    container.appendChild(d);
   }
-  
-  function openViewer(url) { 
-    document.getElementById('viewer-img').src = url; 
-    document.getElementById('viewer-modal').classList.add('show'); 
-  }
-  
-  function closeViewer() { 
-    document.getElementById('viewer-modal').classList.remove('show'); 
-  }
+  function openViewer(url) { document.getElementById('viewer-img').src = url; document.getElementById('viewer-modal').classList.add('show'); }
+  function closeViewer() { document.getElementById('viewer-modal').classList.remove('show'); }
 
-  // COPY TOKEN FUNCTION
-  function copyToken() {
-    const token = document.getElementById('session-code-display').textContent;
-    if (!token) return;
-    
-    const shareUrl = window.location.origin + window.location.pathname + '?token=' + token.toLowerCase();
-    
-    navigator.clipboard.writeText(shareUrl).then(() => {
-      const display = document.getElementById('session-code-display');
-      const originalText = display.textContent;
-      display.textContent = 'Copied!';
-      setTimeout(() => {
-        display.textContent = originalText;
-      }, 2000);
-    }).catch(err => {
-      console.error('Failed to copy:', err);
-    });
+  function initCanvas() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    canvas.width = r.width; canvas.height = r.height;
+    strokesCanvas.width = r.width; strokesCanvas.height = r.height;
+    templateCanvas.width = r.width; templateCanvas.height = r.height;
+    maskCanvas.width = r.width; maskCanvas.height = r.height;
+    tempStrokeCanvas.width = r.width; tempStrokeCanvas.height = r.height;
+    strokesCtx.fillStyle = '#FFFFFF'; strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
+    if (state.currentTemplateSource) rasterizeTemplate(state.currentTemplateSource);
+    redrawAll();
   }
-
-  function initCanvas() { 
-    const r = canvas.parentElement.getBoundingClientRect(); 
-    canvas.width = r.width; 
-    canvas.height = r.height; 
-    strokesCanvas.width = r.width; 
-    strokesCanvas.height = r.height; 
-    templateCanvas.width = r.width; 
-    templateCanvas.height = r.height; 
-    maskCanvas.width = r.width; 
-    maskCanvas.height = r.height; 
-    tempStrokeCanvas.width = r.width; 
-    tempStrokeCanvas.height = r.height; 
-    
-    strokesCtx.fillStyle = '#FFFFFF'; 
-    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height); 
-    if (state.currentTemplateSource) rasterizeTemplate(state.currentTemplateSource); 
-    redrawAll(); 
-  }
-
   function initUI() {
-    const pal = document.getElementById('color-palette'); 
-    if (pal.children.length === 0) { 
-      colors.forEach(c => { 
-        const s = document.createElement('div'); 
-        s.className = 'color-swatch' + (c === state.color ? ' active' : ''); 
-        s.style.backgroundColor = c; 
-        if (c === '#FFFFFF') s.style.border = '2px solid #ccc'; 
-        s.onclick = () => { 
-          document.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active')); 
-          s.classList.add('active'); 
-          state.color = c; 
-        }; 
-        pal.appendChild(s); 
-      }); 
-    }
-    
-    document.querySelectorAll('.tool-btn').forEach(b => { 
-      b.onclick = () => { 
-        if (state.viewOnly) return; 
-        document.querySelectorAll('.tool-btn').forEach(x => x.classList.remove('active')); 
-        document.querySelectorAll('.shape-btn').forEach(x => x.classList.remove('active')); 
-        b.classList.add('active'); 
-        state.tool = b.dataset.tool; 
-        state.shape = null; 
-        state.selectedShape = null; 
-      }; 
-    });
-    
-    document.querySelectorAll('.shape-btn').forEach(b => { 
-      b.onclick = () => { 
-        if (state.viewOnly) return; 
-        document.querySelectorAll('.tool-btn').forEach(x => x.classList.remove('active')); 
-        document.querySelectorAll('.shape-btn').forEach(x => x.classList.remove('active')); 
-        b.classList.add('active'); 
-        state.shape = b.dataset.shape; 
-        state.tool = 'shape'; 
-        state.selectedShape = null; 
-      }; 
-    });
-    
-    document.getElementById('brush-size').addEventListener('input', e => { 
-      state.brushSize = parseInt(e.target.value); 
-    });
+    const pal = document.getElementById('color-palette');
+    if (pal.children.length === 0) { colors.forEach(c => { const s = document.createElement('div'); s.className = 'color-swatch' + (c === state.color ? ' active' : ''); s.style.backgroundColor = c; if (c === '#FFFFFF') s.style.border = '2px solid #ccc'; s.onclick = () => { document.querySelectorAll('.color-swatch').forEach(x=>x.classList.remove('active')); s.classList.add('active'); state.color = c; }; pal.appendChild(s); }); }
+    document.querySelectorAll('.tool-btn').forEach(b => { b.onclick = () => { if (state.viewOnly) return; document.querySelectorAll('.tool-btn').forEach(x=>x.classList.remove('active')); document.querySelectorAll('.shape-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.tool = b.dataset.tool; state.shape = null; state.selectedShape = null; }; });
+    document.querySelectorAll('.shape-btn').forEach(b => { b.onclick = () => { if (state.viewOnly) return; document.querySelectorAll('.tool-btn').forEach(x=>x.classList.remove('active')); document.querySelectorAll('.shape-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.shape = b.dataset.shape; state.tool = 'shape'; state.selectedShape = null; }; });
+    document.getElementById('brush-size').addEventListener('input', e => { state.brushSize = parseInt(e.target.value); });
   }
-  
-  function getPos(e) { 
-    const r = canvas.getBoundingClientRect(); 
-    const sx = canvas.width / r.width, sy = canvas.height / r.height; 
-    const cx = e.touches ? e.touches[0].clientX : e.clientX;
-    const cy = e.touches ? e.touches[0].clientY : e.clientY; 
-    return { x: (cx - r.left) * sx, y: (cy - r.top) * sy }; 
+  function getPos(e) { const r = canvas.getBoundingClientRect(); const sx = canvas.width / r.width, sy = canvas.height / r.height; const cx = e.touches ? e.touches[0].clientX : e.clientX; const cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: (cx - r.left) * sx, y: (cy - r.top) * sy }; }
+  function startDraw(e) {
+    if (state.viewOnly) return; e.preventDefault(); const p = getPos(e); state.isDrawing = true;
+    if (state.tool === 'fill') { floodFill(Math.floor(p.x), Math.floor(p.y), state.color); state.isDrawing = false; broadcastCanvas(); return; }
+    if (state.tool === 'select') { const ti = findTapeAt(p.x, p.y); if (ti >= 0) { removeTapeAtIndex(ti); state.isDrawing = false; return; } const sh = findShapeAt(p.x, p.y); if (sh) { state.selectedShape = sh; state.originalShape = {...sh}; state.dragOffset = { x: p.x - sh.x1, y: p.y - sh.y1 }; state.isDrawing = true; redrawAll(); return; } else { state.selectedShape = null; state.isDrawing = false; redrawAll(); return; } }
+    if (state.tool.startsWith('mandala-')) { placeMirroredStamps(p.x, p.y); saveState(); broadcastCanvas(); state.isDrawing = false; return; }
+    if (state.tool === 'tape') { state.tapeStart = { x: p.x, y: p.y }; state.tapePreview = null; return; }
+    if (state.tool === 'shape') { state.startX = p.x; state.startY = p.y; state.lastX = p.x; state.lastY = p.y; return; }
+    if (['brush','pen','eraser'].includes(state.tool)) tempStrokeCtx.clearRect(0,0,tempStrokeCanvas.width,tempStrokeCanvas.height);
+    state.lastX = p.x; state.lastY = p.y;
   }
-  
-  function startDraw(e) { 
-    if (state.viewOnly) return;
-    e.preventDefault(); 
-    const p = getPos(e); 
-    state.isDrawing = true;
-    
-    if (state.tool === 'fill') { 
-      floodFill(Math.floor(p.x), Math.floor(p.y), state.color); 
-      state.isDrawing = false; 
-      broadcastCanvas(); 
-      return; 
-    }
-    
-    if (state.tool === 'select') { 
-      const ti = findTapeAt(p.x, p.y); 
-      if (ti >= 0) { removeTapeAtIndex(ti); state.isDrawing = false; return; } 
-      const sh = findShapeAt(p.x, p.y); 
-      if (sh) { 
-        state.selectedShape = sh; 
-        state.originalShape = {...sh}; 
-        state.dragOffset = { x: p.x - sh.x1, y: p.y - sh.y1 }; 
-        state.isDrawing = true; 
-        redrawAll(); 
-        return; 
-      } else { 
-        state.selectedShape = null; 
-        state.isDrawing = false; 
-        redrawAll(); 
-        return; 
-      } 
-    }
-    
-    if (state.tool.startsWith('mandala-')) { 
-      placeMirroredStamps(p.x, p.y); 
-      saveState(); 
-      broadcastCanvas(); 
-      state.isDrawing = false; 
-      return; 
-    }
-    
-    if (state.tool === 'tape') { 
-      state.tapeStart = { x: p.x, y: p.y }; 
-      state.tapePreview = null; 
-      return; 
-    }
-    
-    if (state.tool === 'shape') { 
-      state.startX = p.x; 
-      state.startY = p.y; 
-      state.lastX = p.x; 
-      state.lastY = p.y; 
-      return; 
-    }
-    
-    if (['brush', 'pen', 'eraser'].includes(state.tool)) {
-      tempStrokeCtx.clearRect(0, 0, tempStrokeCanvas.width, tempStrokeCanvas.height);
-    }
-    state.lastX = p.x; 
-    state.lastY = p.y;
+  function draw(e) {
+    if (state.viewOnly) return; e.preventDefault(); if (!state.isDrawing) return; const p = getPos(e);
+    if (state.tool === 'select' && state.selectedShape) { const w = state.originalShape.x2 - state.originalShape.x1, h = state.originalShape.y2 - state.originalShape.y1; state.selectedShape.x1 = p.x - state.dragOffset.x; state.selectedShape.y1 = p.y - state.dragOffset.y; state.selectedShape.x2 = state.selectedShape.x1 + w; state.selectedShape.y2 = state.selectedShape.y1 + h; redrawAll(); return; }
+    if (state.tool === 'tape' && state.tapeStart) { state.tapePreview = { x1: state.tapeStart.x, y1: state.tapeStart.y, x2: p.x, y2: p.y, width: state.brushSize }; redrawAll(); return; }
+    if (state.tool === 'shape') { redrawAll(); drawShape(state.startX, state.startY, p.x, p.y, state.color, true); state.lastX = p.x; state.lastY = p.y; return; }
+    if (['brush','pen','eraser'].includes(state.tool)) { drawLineToContext(tempStrokeCtx, state.lastX, state.lastY, p.x, p.y); redrawAll(); }
+    state.lastX = p.x; state.lastY = p.y;
   }
-
-  function draw(e) { 
-    if (state.viewOnly) return;
-    e.preventDefault(); 
-    if (!state.isDrawing) return; 
-    const p = getPos(e);
-    
-    if (state.tool === 'select' && state.selectedShape) { 
-      const w = state.originalShape.x2 - state.originalShape.x1;
-      const h = state.originalShape.y2 - state.originalShape.y1; 
-      state.selectedShape.x1 = p.x - state.dragOffset.x; 
-      state.selectedShape.y1 = p.y - state.dragOffset.y; 
-      state.selectedShape.x2 = state.selectedShape.x1 + w; 
-      state.selectedShape.y2 = state.selectedShape.y1 + h; 
-      redrawAll(); 
-      return; 
-    }
-    
-    if (state.tool === 'tape' && state.tapeStart) { 
-      state.tapePreview = { x1: state.tapeStart.x, y1: state.tapeStart.y, x2: p.x, y2: p.y, width: state.brushSize }; 
-      redrawAll(); 
-      return; 
-    }
-    
-    if (state.tool === 'shape') { 
-      redrawAll(); 
-      drawShape(state.startX, state.startY, p.x, p.y, state.color, true); 
-      state.lastX = p.x; 
-      state.lastY = p.y; 
-      return; 
-    }
-    
-    if (['brush', 'pen', 'eraser'].includes(state.tool)) {
-      drawLineToContext(tempStrokeCtx, state.lastX, state.lastY, p.x, p.y);
-      redrawAll();
-    }
-    state.lastX = p.x; 
-    state.lastY = p.y;
-  }
-
-  function stopDraw() { 
+  function stopDraw() {
     if (state.viewOnly || !state.isDrawing) return;
-    
-    if (state.tool === 'shape') { 
-      state.shapes.push({ type: state.shape, x1: state.startX, y1: state.startY, x2: state.lastX, y2: state.lastY, color: state.color }); 
-      redrawAll(); 
-      saveState(); 
-      broadcastCanvas(); 
-    } else if (state.tool === 'select' && state.selectedShape) { 
-      saveState(); 
-      broadcastCanvas(); 
-    } else if (state.tool === 'tape' && state.tapePreview) { 
-      state.tapes.push({...state.tapePreview}); 
-      drawTapeShape(maskCtx, state.tapePreview, true);
-      state.tapePreview = null; 
-      state.tapeStart = null; 
-      redrawAll(); 
-      broadcastCanvas(); 
-    } else if (['brush', 'pen', 'eraser'].includes(state.tool)) { 
-      tempStrokeCtx.globalCompositeOperation = 'destination-out';
-      tempStrokeCtx.drawImage(maskCanvas, 0, 0);
-      tempStrokeCtx.globalCompositeOperation = 'source-over';
-      strokesCtx.drawImage(tempStrokeCanvas, 0, 0);
-      tempStrokeCtx.clearRect(0, 0, tempStrokeCanvas.width, tempStrokeCanvas.height);
-      redrawAll(); 
-      saveState(); 
-      broadcastCanvas(); 
-    }
+    if (state.tool === 'shape') { state.shapes.push({ type: state.shape, x1: state.startX, y1: state.startY, x2: state.lastX, y2: state.lastY, color: state.color }); redrawAll(); saveState(); broadcastCanvas(); }
+    else if (state.tool === 'select' && state.selectedShape) { saveState(); broadcastCanvas(); }
+    else if (state.tool === 'tape' && state.tapePreview) { state.tapes.push({...state.tapePreview}); drawTapeShape(maskCtx, state.tapePreview, true); state.tapePreview = null; state.tapeStart = null; redrawAll(); broadcastCanvas(); }
+    else if (['brush','pen','eraser'].includes(state.tool)) { tempStrokeCtx.globalCompositeOperation = 'destination-out'; tempStrokeCtx.drawImage(maskCanvas, 0, 0); tempStrokeCtx.globalCompositeOperation = 'source-over'; strokesCtx.drawImage(tempStrokeCanvas, 0, 0); tempStrokeCtx.clearRect(0,0,tempStrokeCanvas.width,tempStrokeCanvas.height); redrawAll(); saveState(); broadcastCanvas(); }
     state.isDrawing = false;
   }
+  function drawLineToContext(targetCtx, x1, y1, x2, y2) { targetCtx.beginPath(); targetCtx.moveTo(x1, y1); targetCtx.lineTo(x2, y2); targetCtx.strokeStyle = state.tool === 'eraser' ? '#FFFFFF' : state.color; targetCtx.lineWidth = state.tool === 'pen' ? 2 : (state.tool === 'eraser' ? 20 : state.brushSize); targetCtx.lineCap = 'round'; targetCtx.lineJoin = 'round'; targetCtx.globalAlpha = state.tool === 'brush' ? 0.8 : 1.0; targetCtx.stroke(); targetCtx.globalAlpha = 1.0; }
+  function redrawAll() { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(strokesCanvas,0,0); if (state.isDrawing && ['brush','pen','eraser'].includes(state.tool)) ctx.drawImage(tempStrokeCanvas,0,0); drawAllTapes(); drawAllShapes(); }
+  function drawAllShapes() {
+    state.shapes.forEach(sh => { ctx.strokeStyle = sh.color; ctx.lineWidth = 3; ctx.lineCap='round'; ctx.lineJoin='round'; const w=Math.abs(sh.x2-sh.x1), h=Math.abs(sh.y2-sh.y1), cx=(sh.x1+sh.x2)/2, cy=(sh.y1+sh.y2)/2; ctx.beginPath(); if (sh.type==='circle') ctx.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI); else if (sh.type==='square') ctx.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h); else if (sh.type==='star') drawStar(ctx,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4); ctx.stroke(); });
+    if (state.selectedShape) { const a=Math.min(state.selectedShape.x1,state.selectedShape.x2), b=Math.max(state.selectedShape.x1,state.selectedShape.x2), c=Math.min(state.selectedShape.y1,state.selectedShape.y2), d=Math.max(state.selectedShape.y1,state.selectedShape.y2); ctx.strokeStyle='#5C715E'; ctx.lineWidth=2; ctx.setLineDash([5,5]); ctx.strokeRect(a-5,c-5,b-a+10,d-c+10); ctx.setLineDash([]); }
+  }
+  function drawShape(x1,y1,x2,y2,color,preview){ const t=preview?ctx:strokesCtx; t.strokeStyle=color; t.lineWidth=3; t.lineCap='round'; t.lineJoin='round'; const w=Math.abs(x2-x1),h=Math.abs(y2-y1),cx=(x1+x2)/2,cy=(y1+y2)/2; t.beginPath(); if(state.shape==='circle') t.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI); else if(state.shape==='square') t.rect(Math.min(x1,x2),Math.min(y1,y2),w,h); else if(state.shape==='star') drawStar(t,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4); t.stroke(); }
+  function drawStar(c,cx,cy,sp,oR,iR){ let r=Math.PI/2*3; const st=Math.PI/sp; c.moveTo(cx,cy-oR); for(let i=0;i<sp;i++){ c.lineTo(cx+Math.cos(r)*oR,cy+Math.sin(r)*oR); r+=st; c.lineTo(cx+Math.cos(r)*iR,cy+Math.sin(r)*iR); r+=st; } c.closePath(); }
+  function findShapeAt(x,y){ for(let i=state.shapes.length-1;i>=0;i--){ const s=state.shapes[i]; if(x>=Math.min(s.x1,s.x2)-5&&x<=Math.max(s.x1,s.x2)+5&&y>=Math.min(s.y1,s.y2)-5&&y<=Math.max(s.y1,s.y2)+5) return s; } return null; }
+  function drawSingleStamp(c,x,y){ const s=state.brushSize; const cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; const ang=Math.atan2(cy-y,cx-x)-Math.PI/2; c.save(); c.translate(x,y); c.rotate(ang); c.fillStyle=state.color; if(state.tool==='mandala-dot'){ c.beginPath(); c.arc(0,0,s/2,0,2*Math.PI); c.fill(); } else if(state.tool==='mandala-petal'){ for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; c.beginPath(); c.ellipse(Math.cos(a)*s/2,Math.sin(a)*s/2,s/4,s/2,a,0,2*Math.PI); c.fill(); } } else if(state.tool==='mandala-leaf'){ c.beginPath(); c.moveTo(0,-s); c.quadraticCurveTo(s/2,0,0,s); c.quadraticCurveTo(-s/2,0,0,-s); c.fill(); } else if(state.tool==='mandala-diamond'){ c.beginPath(); c.moveTo(0,-s); c.lineTo(s/2,0); c.lineTo(0,s); c.lineTo(-s/2,0); c.closePath(); c.fill(); } c.restore(); }
+  function placeMirroredStamps(x,y){ const N=state.mirrorCount; const cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; const dx=x-cx,dy=y-cy,r=Math.sqrt(dx*dx+dy*dy),base=Math.atan2(dy,dx); for(let i=0;i<N;i++){ const a=base+i*2*Math.PI/N; drawSingleStamp(strokesCtx,cx+r*Math.cos(a),cy+r*Math.sin(a)); } redrawAll(); }
+  function drawTapeShape(targetCtx,tape,isMask=false){ const dx=tape.x2-tape.x1,dy=tape.y2-tape.y1,len=Math.sqrt(dx*dx+dy*dy); if(len<1)return; const ang=Math.atan2(dy,dx); targetCtx.save(); targetCtx.translate(tape.x1,tape.y1); targetCtx.rotate(ang); if(isMask){ targetCtx.fillStyle='#FFFFFF'; targetCtx.fillRect(0,-tape.width/2,len,tape.width); } else { targetCtx.fillStyle='rgba(255,215,0,0.7)'; targetCtx.fillRect(0,-tape.width/2,len,tape.width); targetCtx.strokeStyle='rgba(180,140,0,0.8)'; targetCtx.lineWidth=1; targetCtx.strokeRect(0,-tape.width/2,len,tape.width); } targetCtx.restore(); }
+  function drawAllTapes(){ state.tapes.forEach(t=>drawTapeShape(ctx,t,false)); if(state.tapePreview) drawTapeShape(ctx,state.tapePreview,false); }
+  function findTapeAt(x,y){ for(let i=state.tapes.length-1;i>=0;i--){ const t=state.tapes[i],dx=t.x2-t.x1,dy=t.y2-t.y1,len=Math.sqrt(dx*dx+dy*dy),ang=Math.atan2(dy,dx),rx=x-t.x1,ry=y-t.y1,ca=Math.cos(-ang),sa=Math.sin(-ang),lx=rx*ca-ry*sa,ly=rx*sa+ry*ca; if(lx>=0&&lx<=len&&Math.abs(ly)<=t.width/2) return i; } return -1; }
+  function removeLastTape(){ if(state.tapes.length){ const tape=state.tapes.pop(); maskCtx.globalCompositeOperation='destination-out'; drawTapeShape(maskCtx,tape,true); maskCtx.globalCompositeOperation='source-over'; redrawAll(); broadcastCanvas(); } }
+  function removeTapeAtIndex(index){ const tape=state.tapes[index]; state.tapes.splice(index,1); maskCtx.globalCompositeOperation='destination-out'; drawTapeShape(maskCtx,tape,true); maskCtx.globalCompositeOperation='source-over'; redrawAll(); broadcastCanvas(); }
+  function clearAllTapes(){ if(state.tapes.length===0)return; state.tapes=[]; maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height); redrawAll(); broadcastCanvas(); }
+  function saveState(){ if(state.history.length>=20)state.history.shift(); state.history.push(strokesCanvas.toDataURL()); }
+  function undoAction(){ if(state.history.length>1){ state.history.pop(); if(state.shapes.length)state.shapes.pop(); state.selectedShape=null; const img=new Image(); img.src=state.history[state.history.length-1]; img.onload=()=>{ strokesCtx.clearRect(0,0,strokesCanvas.width,strokesCanvas.height); strokesCtx.drawImage(img,0,0); redrawAll(); broadcastCanvas(); }; } }
+  function clearCanvas(){ strokesCtx.fillStyle='#FFFFFF'; strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height); state.shapes=[]; state.selectedShape=null; redrawAll(); saveState(); broadcastCanvas(); }
+  function freshStart(){ if(!confirm('Clear everything and start fresh?'))return; strokesCtx.fillStyle='#FFFFFF'; strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height); state.shapes=[]; state.tapes=[]; state.selectedShape=null; state.history=[]; maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height); clearCurrentTemplate(); saveState(); redrawAll(); broadcastCanvas(); }
+  function downloadCanvas(){ const l=document.createElement('a'); l.download=`artroom-${state.sessionToken||'art'}.png`; l.href=getCompositeCanvas(true).toDataURL('image/png'); l.click(); }
+  function getCompositeCanvas(forExport=false){ const comp=document.createElement('canvas'); comp.width=canvas.width; comp.height=canvas.height; const c=comp.getContext('2d'); c.fillStyle='#FFFFFF'; c.fillRect(0,0,comp.width,comp.height); c.drawImage(strokesCanvas,0,0); state.shapes.forEach(sh=>{ c.strokeStyle=sh.color; c.lineWidth=3; c.lineCap='round'; c.lineJoin='round'; const w=Math.abs(sh.x2-sh.x1),h=Math.abs(sh.y2-sh.y1),cx=(sh.x1+sh.x2)/2,cy=(sh.y1+sh.y2)/2; c.beginPath(); if(sh.type==='circle') c.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI); else if(sh.type==='square') c.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h); else if(sh.type==='star') drawStar(c,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4); c.stroke(); }); let drawTpl=state.templateReady; if(forExport&&state.activity==='mandala') drawTpl=false; if(drawTpl) c.drawImage(templateCanvas,0,0); return comp; }
+  function floodFill(sx,sy,fillColor){ const mainId=ctx.getImageData(0,0,canvas.width,canvas.height); const mainData=mainId.data; const td=templateCtx.getImageData(0,0,templateCanvas.width,templateCanvas.height); const t=td.data; const maskId=maskCtx.getImageData(0,0,canvas.width,canvas.height); const maskData=maskId.data; const W=canvas.width,H=canvas.height; const sp=(sy*W+sx)*4; const tgt=[mainData[sp],mainData[sp+1],mainData[sp+2]]; const f=hexToRgb(fillColor); if(tgt[0]===f.r&&tgt[1]===f.g&&tgt[2]===f.b)return; const strokesId=strokesCtx.getImageData(0,0,W,H); const d=strokesId.data; const stack=[[sx,sy]]; const vis=new Uint8Array(W*H); while(stack.length){ const [x,y]=stack.pop(); if(x<0||x>=W||y<0||y>=H)continue; const idx=y*W+x; if(vis[idx])continue; const pos=idx*4; if(maskData[pos+3]>128)continue; const alpha=t[pos+3]; if(alpha>50){ const lum=0.299*t[pos]+0.587*t[pos+1]+0.114*t[pos+2]; if(lum<128)continue; } if(Math.abs(mainData[pos]-tgt[0])>15||Math.abs(mainData[pos+1]-tgt[1])>15||Math.abs(mainData[pos+2]-tgt[2])>15)continue; d[pos]=f.r; d[pos+1]=f.g; d[pos+2]=f.b; d[pos+3]=255; vis[idx]=1; stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]); } strokesCtx.putImageData(strokesId,0,0); redrawAll(); }
 
-  function drawLineToContext(targetCtx, x1, y1, x2, y2) {
-    targetCtx.beginPath();
-    targetCtx.moveTo(x1, y1);
-    targetCtx.lineTo(x2, y2);
-    targetCtx.strokeStyle = state.tool === 'eraser' ? '#FFFFFF' : state.color;
-    targetCtx.lineWidth = state.tool === 'pen' ? 2 : (state.tool === 'eraser' ? 20 : state.brushSize);
-    targetCtx.lineCap = 'round';
-    targetCtx.lineJoin = 'round';
-    targetCtx.globalAlpha = state.tool === 'brush' ? 0.8 : 1.0;
-    targetCtx.stroke();
-    targetCtx.globalAlpha = 1.0;
-  }
-
-  function redrawAll() { 
-    ctx.clearRect(0, 0, canvas.width, canvas.height); 
-    ctx.fillStyle = '#FFFFFF'; 
-    ctx.fillRect(0, 0, canvas.width, canvas.height); 
-    ctx.drawImage(strokesCanvas, 0, 0); 
-    if (state.isDrawing && ['brush', 'pen', 'eraser'].includes(state.tool)) {
-       ctx.drawImage(tempStrokeCanvas, 0, 0);
-    }
-    drawAllTapes(); 
-    drawAllShapes(); 
-  }
-
-  function drawAllShapes() { 
-    state.shapes.forEach(sh => {
-      ctx.strokeStyle = sh.color; 
-      ctx.lineWidth = 3; 
-      ctx.lineCap = 'round'; 
-      ctx.lineJoin = 'round';
-      const w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
-      const cx = (sh.x1 + sh.x2) / 2, cy = (sh.y1 + sh.y2) / 2;
-      ctx.beginPath();
-      if (sh.type === 'circle') ctx.arc(cx, cy, Math.min(w, h) / 2, 0, 2 * Math.PI);
-      else if (sh.type === 'square') ctx.rect(Math.min(sh.x1, sh.x2), Math.min(sh.y1, sh.y2), w, h);
-      else if (sh.type === 'star') drawStar(ctx, cx, cy, 5, Math.max(w, h) / 2, Math.max(w, h) / 4);
-      ctx.stroke();
-    }); 
-    if (state.selectedShape) { 
-      const a = Math.min(state.selectedShape.x1, state.selectedShape.x2);
-      const b = Math.max(state.selectedShape.x1, state.selectedShape.x2);
-      const c = Math.min(state.selectedShape.y1, state.selectedShape.y2);
-      const d = Math.max(state.selectedShape.y1, state.selectedShape.y2); 
-      ctx.strokeStyle = '#5C715E'; 
-      ctx.lineWidth = 2; 
-      ctx.setLineDash([5, 5]); 
-      ctx.strokeRect(a - 5, c - 5, b - a + 10, d - c + 10); 
-      ctx.setLineDash([]); 
-    } 
-  }
-  
-  function drawShape(x1, y1, x2, y2, color, preview) { 
-    const t = preview ? ctx : strokesCtx; 
-    t.strokeStyle = color; 
-    t.lineWidth = 3; 
-    t.lineCap = 'round'; 
-    t.lineJoin = 'round'; 
-    const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
-    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2; 
-    t.beginPath(); 
-    if (state.shape === 'circle') t.arc(cx, cy, Math.min(w, h) / 2, 0, 2 * Math.PI); 
-    else if (state.shape === 'square') t.rect(Math.min(x1, x2), Math.min(y1, y2), w, h); 
-    else if (state.shape === 'star') drawStar(t, cx, cy, 5, Math.max(w, h) / 2, Math.max(w, h) / 4); 
-    t.stroke(); 
-  }
-  
-  function drawStar(c, cx, cy, sp, oR, iR) { 
-    let r = Math.PI / 2 * 3; 
-    const st = Math.PI / sp; 
-    c.moveTo(cx, cy - oR); 
-    for (let i = 0; i < sp; i++) { 
-      c.lineTo(cx + Math.cos(r) * oR, cy + Math.sin(r) * oR); 
-      r += st; 
-      c.lineTo(cx + Math.cos(r) * iR, cy + Math.sin(r) * iR); 
-      r += st; 
-    } 
-    c.closePath(); 
-  }
-  
-  function findShapeAt(x, y) { 
-    for (let i = state.shapes.length - 1; i >= 0; i--) { 
-      const s = state.shapes[i]; 
-      if (x >= Math.min(s.x1, s.x2) - 5 && x <= Math.max(s.x1, s.x2) + 5 && 
-          y >= Math.min(s.y1, s.y2) - 5 && y <= Math.max(s.y1, s.y2) + 5) return s; 
-    } 
-    return null; 
-  }
-  
-  function drawSingleStamp(c, x, y) { 
-    const s = state.brushSize; 
-    const cx = strokesCanvas.width / 2, cy = strokesCanvas.height / 2; 
-    const ang = Math.atan2(cy - y, cx - x) - Math.PI / 2; 
-    c.save(); 
-    c.translate(x, y); 
-    c.rotate(ang); 
-    c.fillStyle = state.color; 
-    if (state.tool === 'mandala-dot') { 
-      c.beginPath(); 
-      c.arc(0, 0, s / 2, 0, 2 * Math.PI); 
-      c.fill(); 
-    } else if (state.tool === 'mandala-petal') { 
-      for (let i = 0; i < 6; i++) { 
-        const a = i / 6 * Math.PI * 2; 
-        c.beginPath(); 
-        c.ellipse(Math.cos(a) * s / 2, Math.sin(a) * s / 2, s / 4, s / 2, a, 0, 2 * Math.PI); 
-        c.fill();
-      } 
-    } else if (state.tool === 'mandala-leaf') { 
-      c.beginPath(); 
-      c.moveTo(0, -s); 
-      c.quadraticCurveTo(s / 2, 0, 0, s); 
-      c.quadraticCurveTo(-s / 2, 0, 0, -s); 
-      c.fill(); 
-    } else if (state.tool === 'mandala-diamond') { 
-      c.beginPath(); 
-      c.moveTo(0, -s); 
-      c.lineTo(s / 2, 0); 
-      c.lineTo(0, s); 
-      c.lineTo(-s / 2, 0); 
-      c.closePath(); 
-      c.fill(); 
-    } 
-    c.restore(); 
-  }
-  
-  function placeMirroredStamps(x, y) { 
-    const N = state.mirrorCount;
-    const cx = strokesCanvas.width / 2, cy = strokesCanvas.height / 2; 
-    const dx = x - cx, dy = y - cy;
-    const r = Math.sqrt(dx * dx + dy * dy);
-    const base = Math.atan2(dy, dx); 
-    for (let i = 0; i < N; i++) { 
-      const a = base + i * 2 * Math.PI / N; 
-      drawSingleStamp(strokesCtx, cx + r * Math.cos(a), cy + r * Math.sin(a)); 
-    } 
-    redrawAll(); 
-  }
-  
-  function drawTapeShape(targetCtx, tape, isMask = false) {
-    const dx = tape.x2 - tape.x1, dy = tape.y2 - tape.y1;
-    const len = Math.sqrt(dx * dx + dy * dy); 
-    if (len < 1) return; 
-    const ang = Math.atan2(dy, dx); 
-    targetCtx.save(); 
-    targetCtx.translate(tape.x1, tape.y1); 
-    targetCtx.rotate(ang); 
-    if (isMask) {
-      targetCtx.fillStyle = '#FFFFFF';
-      targetCtx.fillRect(0, -tape.width / 2, len, tape.width);
-    } else {
-      targetCtx.fillStyle = 'rgba(255,215,0,0.7)'; 
-      targetCtx.fillRect(0, -tape.width / 2, len, tape.width); 
-      targetCtx.strokeStyle = 'rgba(180,140,0,0.8)'; 
-      targetCtx.lineWidth = 1; 
-      targetCtx.strokeRect(0, -tape.width / 2, len, tape.width); 
-    }
-    targetCtx.restore(); 
-  }
-
-  function drawAllTapes() { 
-    state.tapes.forEach(t => drawTapeShape(ctx, t, false)); 
-    if (state.tapePreview) drawTapeShape(ctx, state.tapePreview, false); 
-  }
-  
-  function findTapeAt(x, y) { 
-    for (let i = state.tapes.length - 1; i >= 0; i--) { 
-      const t = state.tapes[i];
-      const dx = t.x2 - t.x1, dy = t.y2 - t.y1;
-      const len = Math.sqrt(dx * dx + dy * dy);
-      const ang = Math.atan2(dy, dx); 
-      const rx = x - t.x1, ry = y - t.y1;
-      const ca = Math.cos(-ang), sa = Math.sin(-ang);
-      const lx = rx * ca - ry * sa, ly = rx * sa + ry * ca; 
-      if (lx >= 0 && lx <= len && Math.abs(ly) <= t.width / 2) return i; 
-    } 
-    return -1; 
-  }
-  
-  function removeLastTape() { 
-    if (state.tapes.length) { 
-      const tape = state.tapes.pop(); 
-      maskCtx.globalCompositeOperation = 'destination-out';
-      drawTapeShape(maskCtx, tape, true);
-      maskCtx.globalCompositeOperation = 'source-over';
-      redrawAll(); 
-      broadcastCanvas(); 
-    } 
-  }
-  
-  function removeTapeAtIndex(index) {
-    const tape = state.tapes[index];
-    state.tapes.splice(index, 1);
-    maskCtx.globalCompositeOperation = 'destination-out';
-    drawTapeShape(maskCtx, tape, true);
-    maskCtx.globalCompositeOperation = 'source-over';
-    redrawAll(); 
-    broadcastCanvas();
-  }
-
-  function clearAllTapes() { 
-    if (state.tapes.length === 0) return; 
-    state.tapes = []; 
-    maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height); 
-    redrawAll(); 
-    broadcastCanvas(); 
-  }
-  
-  function saveState() { 
-    if (state.history.length >= 20) state.history.shift(); 
-    state.history.push(strokesCanvas.toDataURL()); 
-  }
-  
-  function undoAction() { 
-    if (state.history.length > 1) { 
-      state.history.pop(); 
-      if (state.shapes.length) state.shapes.pop(); 
-      state.selectedShape = null; 
-      const img = new Image(); 
-      img.src = state.history[state.history.length - 1]; 
-      img.onload = () => { 
-        strokesCtx.clearRect(0, 0, strokesCanvas.width, strokesCanvas.height); 
-        strokesCtx.drawImage(img, 0, 0); 
-        redrawAll(); 
-        broadcastCanvas(); 
-      }; 
-    } 
-  }
-  
-  function clearCanvas() { 
-    strokesCtx.fillStyle = '#FFFFFF'; 
-    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height); 
-    state.shapes = []; 
-    state.selectedShape = null; 
-    redrawAll(); 
-    saveState(); 
-    broadcastCanvas(); 
-  }
-  
-  function freshStart() {
-    if (!confirm('Clear everything and start fresh?')) return;
-    strokesCtx.fillStyle = '#FFFFFF';
-    strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
-    state.shapes = [];
-    state.tapes = [];
-    state.selectedShape = null;
-    state.history = [];
-    maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
-    clearCurrentTemplate();
-    saveState();
-    redrawAll();
-    broadcastCanvas();
-  }
-  
-  function downloadCanvas() { 
-    const l = document.createElement('a'); 
-    l.download = `artroom-${state.sessionToken || 'art'}.png`; 
-    l.href = getCompositeCanvas(true).toDataURL('image/png'); 
-    l.click(); 
-  }
-  
-  function getCompositeCanvas(forExport = false) {
-    const comp = document.createElement('canvas'); 
-    comp.width = canvas.width; 
-    comp.height = canvas.height;
-    const c = comp.getContext('2d');
-    c.fillStyle = '#FFFFFF'; 
-    c.fillRect(0, 0, comp.width, comp.height);
-    c.drawImage(strokesCanvas, 0, 0);
-    state.shapes.forEach(sh => {
-      c.strokeStyle = sh.color; 
-      c.lineWidth = 3; 
-      c.lineCap = 'round'; 
-      c.lineJoin = 'round';
-      const w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
-      const cx = (sh.x1 + sh.x2) / 2, cy = (sh.y1 + sh.y2) / 2;
-      c.beginPath();
-      if (sh.type === 'circle') c.arc(cx, cy, Math.min(w, h) / 2, 0, 2 * Math.PI);
-      else if (sh.type === 'square') c.rect(Math.min(sh.x1, sh.x2), Math.min(sh.y1, sh.y2), w, h);
-      else if (sh.type === 'star') drawStar(c, cx, cy, 5, Math.max(w, h) / 2, Math.max(w, h) / 4);
-      c.stroke();
-    });
-    
-    let shouldDrawTemplate = state.templateReady;
-    if (forExport && state.activity === 'mandala') shouldDrawTemplate = false;
-    
-    if (shouldDrawTemplate) c.drawImage(templateCanvas, 0, 0);
-    return comp;
-  }
-
-  function floodFill(sx, sy, fillColor) { 
-    const mainId = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const mainData = mainId.data;
-    const td = templateCtx.getImageData(0, 0, templateCanvas.width, templateCanvas.height);
-    const t = td.data;
-    const maskId = maskCtx.getImageData(0, 0, canvas.width, canvas.height);
-    const maskData = maskId.data;
-    
-    const W = canvas.width, H = canvas.height;
-    const sp = (sy * W + sx) * 4;
-    const tgt = [mainData[sp], mainData[sp + 1], mainData[sp + 2]];
-    const f = hexToRgb(fillColor);
-    if (tgt[0] === f.r && tgt[1] === f.g && tgt[2] === f.b) return;
-    const strokesId = strokesCtx.getImageData(0, 0, W, H);
-    const d = strokesId.data;
-    const stack = [[sx, sy]];
-    const vis = new Uint8Array(W * H);
-    while (stack.length) {
-      const [x, y] = stack.pop();
-      if (x < 0 || x >= W || y < 0 || y >= H) continue;
-      const idx = y * W + x;
-      if (vis[idx]) continue;
-      const pos = idx * 4;
-      
-      if (maskData[pos + 3] > 128) continue; 
-      
-      const alpha = t[pos + 3];
-      if (alpha > 50) {
-        const lum = 0.299 * t[pos] + 0.587 * t[pos + 1] + 0.114 * t[pos + 2];
-        if (lum < 128) continue;
-      }
-      if (Math.abs(mainData[pos] - tgt[0]) > 15 || Math.abs(mainData[pos + 1] - tgt[1]) > 15 || Math.abs(mainData[pos + 2] - tgt[2]) > 15) continue;
-      d[pos] = f.r; 
-      d[pos + 1] = f.g; 
-      d[pos + 2] = f.b; 
-      d[pos + 3] = 255;
-      vis[idx] = 1;
-      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-    }
-    strokesCtx.putImageData(strokesId, 0, 0);
-    redrawAll();
-  }
-
-  canvas.addEventListener('mousedown', startDraw); 
-  canvas.addEventListener('mousemove', draw); 
-  canvas.addEventListener('mouseup', stopDraw); 
-  canvas.addEventListener('mouseleave', stopDraw);
-  canvas.addEventListener('touchstart', startDraw, { passive: false }); 
-  canvas.addEventListener('touchmove', draw, { passive: false }); 
-  canvas.addEventListener('touchend', stopDraw);
+  canvas.addEventListener('mousedown', startDraw); canvas.addEventListener('mousemove', draw); canvas.addEventListener('mouseup', stopDraw); canvas.addEventListener('mouseleave', stopDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false }); canvas.addEventListener('touchmove', draw, { passive: false }); canvas.addEventListener('touchend', stopDraw);
   window.addEventListener('resize', () => { if (state.userName) initCanvas(); });
 
-  // AUTO-ENTRY & BURGER REMOVAL
   window.addEventListener('DOMContentLoaded', () => {
     const urlToken = new URLSearchParams(window.location.search).get('token');
     const hostForm = document.getElementById('host-create-form');
-    
     if (urlToken && urlToken.trim() !== '') {
-      // GUEST MODE: Auto-fill and join, hide host form
       document.getElementById('user-name').value = 'User-' + Math.random().toString(36).substring(2,6);
       document.getElementById('session-token-input').value = urlToken;
       if (hostForm) hostForm.classList.add('hidden');
-      handleJoin();
+      handleJoin(false);
     } else {
-      // HOST MODE: Show creation form
       if (hostForm) hostForm.classList.remove('hidden');
     }
-
-    // REMOVE ONLY THE BURGER TOGGLE BUTTON
     const sidebarToggle = document.getElementById('sidebar-toggle');
     if (sidebarToggle) sidebarToggle.remove();
   });
