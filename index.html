@@ -67,7 +67,6 @@
   let brushColor = '#333333';
   let brushSize = 8;
 
-  // FIXED INITSESSION WITH PROPER TRY/CATCH
   async function initSession(token) {
     let data, error;
     
@@ -117,10 +116,20 @@
     setupDrawing();
   }
 
+  // UPDATED REALTIME WITH EXPLICIT CONFIG & STATUS LOGGING
   function setupRealtime(token) {
-    supabaseClient.channel(`art-${token}`)
+    const channel = supabaseClient.channel(`art-${token}`, {
+      config: {
+        broadcast: { self: true },
+        presence: { key: token }
+      }
+    });
+
+    channel
       .on('postgres_changes', { 
-        event: 'UPDATE', schema: 'public', table: 'art_sessions',
+        event: 'UPDATE', 
+        schema: 'public', 
+        table: 'art_sessions',
         filter: `session_token=eq.${token}`
       }, payload => {
         const newRow = payload.new;
@@ -142,7 +151,12 @@
           }
         }
       })
-      .subscribe();
+      .subscribe(status => {
+        console.log('REALTIME STATUS:', status);
+        if (status === 'CHANNEL_ERROR') {
+          showError('Realtime connection failed. Check console for details.');
+        }
+      });
   }
 
   function applyTemplate(svg) {
