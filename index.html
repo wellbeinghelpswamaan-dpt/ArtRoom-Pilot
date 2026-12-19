@@ -126,6 +126,8 @@
 <div id="auth-screen">
   <div class="auth-box">
     <h2>🎨 Art Room</h2>
+    
+    <!-- JOIN FORM -->
     <div id="join-form">
       <input type="text" id="user-name" placeholder="Your Name" maxlength="20">
       <input type="text" id="session-token-input" placeholder="Session Token (optional)" style="text-transform:lowercase;">
@@ -133,6 +135,13 @@
       <button onclick="handleJoin()">Enter Art Room</button>
       <p style="margin-top:12px;font-size:.85rem;color:var(--text-muted);">Leave token blank to create a new session</p>
     </div>
+
+    <!-- HOST CREATION FORM (SIBLING TO JOIN-FORM) -->
+    <div id="host-create-form" class="hidden" style="margin-top:20px; padding-top:20px; border-top:1px solid var(--border);">
+      <h3 style="margin-bottom:12px; font-size:1rem;">Or Create New Session</h3>
+      <button onclick="createHostSession()" style="width:100%; padding:12px; background:var(--accent); color:white; border:none; border-radius:6px; font-size:1rem; cursor:pointer;">▶️ Start New Session</button>
+    </div>
+    
   </div>
 </div>
 
@@ -325,16 +334,14 @@
     
     if (!name) return showError('join-error', 'Please enter your name');
     
-    // Generate or use existing token
     const token = tokenInput || 'session-' + Math.random().toString(36).substring(2, 10);
     
     state.userName = name;
     state.sessionToken = token;
     state.guestId = 'guest-' + Math.random().toString(36).substring(2, 9);
-    state.isHost = !tokenInput; // If no token provided, user is creating/hosting
+    state.isHost = !tokenInput;
     
     try {
-      // Check if session exists
       const { data: existing } = await supabaseClient
         .from('art_sessions')
         .select('session_token')
@@ -345,7 +352,6 @@
         return showError('join-error', 'Invalid session token');
       }
       
-      // Create session if host
       if (state.isHost) {
         await supabaseClient.from('art_sessions').upsert({
           session_token: token,
@@ -356,6 +362,26 @@
       enterApp();
     } catch (err) {
       showError('join-error', err.message);
+    }
+  }
+
+  // NEW: HOST SESSION CREATION FUNCTION
+  async function createHostSession() {
+    const name = document.getElementById('user-name').value.trim() || 'Host';
+    const code = 'ART-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+    
+    try {
+      await supabaseClient.from('art_sessions').upsert({
+        session_token: code.toLowerCase(),
+        canvas_data: [],
+        is_active: true
+      }, { onConflict: 'session_token' });
+      
+      document.getElementById('user-name').value = name;
+      document.getElementById('session-token-input').value = code.toLowerCase();
+      handleJoin();
+    } catch (err) {
+      showError('join-error', 'Failed to create session: ' + err.message);
     }
   }
 
@@ -430,7 +456,6 @@
     }, payload => {
       const newData = payload.new.canvas_data;
       if (Array.isArray(newData)) {
-        // Replay all strokes for simplicity in token-based model
         redrawFromData(newData);
       }
     });
@@ -444,7 +469,6 @@
     if (now - state.lastBroadcast < 500) return; 
     state.lastBroadcast = now;
     
-    // Get current strokes as data
     const currentStrokes = getStrokesFromHistory();
     
     supabaseClient.from('art_sessions').upsert({
@@ -454,12 +478,10 @@
   }
 
   function getStrokesFromHistory() {
-    // Simplified: return history as stroke data
     return state.history.map(h => ({ type: 'stroke', data: h }));
   }
 
   function redrawFromData(strokeData) {
-    // Clear and replay
     strokesCtx.fillStyle = '#FFFFFF';
     strokesCtx.fillRect(0, 0, strokesCanvas.width, strokesCanvas.height);
     state.shapes = [];
@@ -1158,15 +1180,27 @@
   canvas.addEventListener('touchmove', draw, { passive: false }); 
   canvas.addEventListener('touchend', stopDraw);
   window.addEventListener('resize', () => { if (state.userName) initCanvas(); });
-  // Auto-enter if token exists in URL
-window.addEventListener('DOMContentLoaded', () => {
-  const urlToken = new URLSearchParams(window.location.search).get('token');
-  if (urlToken) {
-    document.getElementById('user-name').value = 'User-' + Math.random().toString(36).substring(2,6);
-    document.getElementById('session-token-input').value = urlToken;
-    handleJoin();
-  }
-});
+
+  // AUTO-ENTRY & BURGER REMOVAL
+  window.addEventListener('DOMContentLoaded', () => {
+    const urlToken = new URLSearchParams(window.location.search).get('token');
+    const hostForm = document.getElementById('host-create-form');
+    
+    if (urlToken && urlToken.trim() !== '') {
+      // GUEST MODE: Auto-fill and join, hide host form
+      document.getElementById('user-name').value = 'User-' + Math.random().toString(36).substring(2,6);
+      document.getElementById('session-token-input').value = urlToken;
+      if (hostForm) hostForm.classList.add('hidden');
+      handleJoin();
+    } else {
+      // HOST MODE: Show creation form
+      if (hostForm) hostForm.classList.remove('hidden');
+    }
+
+    // REMOVE ONLY THE BURGER TOGGLE BUTTON
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    if (sidebarToggle) sidebarToggle.remove();
+  });
 </script>
 </body>
 </html>
