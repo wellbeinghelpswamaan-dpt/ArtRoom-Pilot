@@ -27,7 +27,6 @@
 </div>
 
 <script>
-  // SUPABASE CONFIGURATION
   const SUPABASE_URL = 'https://onvierszfarwsxcwskbf.supabase.co';
   const SUPABASE_PUBLIC_KEY = '[sb_publishable_qXYs-Ss5ozwzjcPHPUzIXA_ly_5wHmw]';
   
@@ -68,6 +67,7 @@
   let brushColor = '#333333';
   let brushSize = 8;
 
+  // FIXED INITSESSION WITH PROPER TRY/CATCH
   async function initSession(token) {
     let data, error;
     
