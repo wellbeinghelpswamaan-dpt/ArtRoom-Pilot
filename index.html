@@ -393,6 +393,7 @@
     updateActivityBadge();
     
     if (state.isHost) {
+      document.getElementById('new-session-btn').style.display = 'inline-block';
       document.getElementById('host-sidebar').classList.remove('hidden');
       document.getElementById('activity-section').style.display = 'block';
       document.getElementById('template-section').style.display = 'block';
@@ -404,6 +405,7 @@
       applyActivity(state.activity);
       renderTemplates();
     } else {
+      document.getElementById('new-session-btn').style.display = 'none';
       document.getElementById('session-display').classList.remove('hidden');
       document.getElementById('session-code-display').textContent = state.sessionToken;
     }
