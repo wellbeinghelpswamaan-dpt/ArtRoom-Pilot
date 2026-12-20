@@ -209,6 +209,12 @@
         <button class="shape-btn" data-shape="circle"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#333" stroke-width="2"/></svg></button>
         <button class="shape-btn" data-shape="square"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="none" stroke="#333" stroke-width="2"/></svg></button>
         <button class="shape-btn" data-shape="star"><svg viewBox="0 0 20 20"><path d="M10 2 L12 8 L18 8 L13 12 L15 18 L10 14 L5 18 L7 12 L2 8 L8 8 Z" fill="none" stroke="#333" stroke-width="1.5"/></svg></button>
+        <button class="shape-btn" data-shape="triangle"><svg viewBox="0 0 20 20"><path d="M10 3 L17 17 L3 17 Z" fill="none" stroke="#333" stroke-width="1.5"/></svg></button>
+<button class="shape-btn" data-shape="rectangle"><svg viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="10" fill="none" stroke="#333" stroke-width="1.5"/></svg></button>
+<button class="shape-btn" data-shape="heart"><svg viewBox="0 0 20 20"><path d="M10 17 C5 13 2 10 2 7 C2 4 5 3 7 5 L10 8 L13 5 C15 3 18 4 18 7 C18 10 15 13 10 17 Z" fill="none" stroke="#333" stroke-width="1.5"/></svg></button>
+<button class="shape-btn" data-shape="arrow"><svg viewBox="0 0 20 20"><path d="M3 10 L14 10 M10 6 L14 10 L10 14" fill="none" stroke="#333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="shape-btn" data-shape="cross"><svg viewBox="0 0 20 20"><path d="M10 3 L10 17 M3 10 L17 10" fill="none" stroke="#333" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+<button class="shape-btn" data-shape="hexagon"><svg viewBox="0 0 20 20"><path d="M5 3 L15 3 L18 10 L15 17 L5 17 L2 10 Z" fill="none" stroke="#333" stroke-width="1.5"/></svg></button>
       </div>
       <div class="tool-group"><div class="color-palette" id="color-palette"></div></div>
       <div class="tool-group" id="tape-actions" style="display:none;">
@@ -617,10 +623,16 @@
       } else {
         const w=Math.abs(sh.x2-sh.x1), h=Math.abs(sh.y2-sh.y1), cx=(sh.x1+sh.x2)/2, cy=(sh.y1+sh.y2)/2;
         ctx.beginPath();
-        if(sh.type==='circle') ctx.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI);
-        else if(sh.type==='square') ctx.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h);
-        else if(sh.type==='star') drawStar(ctx,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4);
-        ctx.stroke();
+       if(sh.type==='circle') ctx.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI);
+else if(sh.type==='square') ctx.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h);
+else if(sh.type==='star') drawStar(ctx,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4);
+else if(sh.type==='triangle'){ ctx.moveTo(cx,cy-Math.min(w,h)/2); ctx.lineTo(cx+Math.min(w,h)/2,cy+Math.min(w,h)/2); ctx.lineTo(cx-Math.min(w,h)/2,cy+Math.min(w,h)/2); ctx.closePath(); }
+else if(sh.type==='rectangle'){ const rx=Math.min(sh.x1,sh.x2), ry=Math.min(sh.y1,sh.y2); ctx.rect(rx,ry,w,h); }
+else if(sh.type==='heart'){ drawHeart(ctx,cx,cy,Math.min(w,h)/2); }
+else if(sh.type==='arrow'){ ctx.moveTo(sh.x1,sh.y1); ctx.lineTo(sh.x2,sh.y2); const ang=Math.atan2(sh.y2-sh.y1,sh.x2-sh.x1); const hl=15; ctx.moveTo(sh.x2,sh.y2); ctx.lineTo(sh.x2-hl*Math.cos(ang-Math.PI/6),sh.y2-hl*Math.sin(ang-Math.PI/6)); ctx.moveTo(sh.x2,sh.y2); ctx.lineTo(sh.x2-hl*Math.cos(ang+Math.PI/6),sh.y2-hl*Math.sin(ang+Math.PI/6)); }
+else if(sh.type==='cross'){ ctx.moveTo(cx,cy-Math.min(w,h)/2); ctx.lineTo(cx,cy+Math.min(w,h)/2); ctx.moveTo(cx-Math.min(w,h)/2,cy); ctx.lineTo(cx+Math.min(w,h)/2,cy); }
+else if(sh.type==='hexagon'){ const hr=Math.min(w,h)/2; ctx.moveTo(cx+hr,cy); for(let i=1;i<=6;i++){ const a=i*Math.PI/3; ctx.lineTo(cx+hr*Math.cos(a),cy+hr*Math.sin(a)); } ctx.closePath(); }
+ctx.stroke();
       }
     }); 
     if(state.selectedShape){ 
@@ -643,7 +655,12 @@
   }
   function drawShape(x1,y1,x2,y2,color,preview){ const t=preview?ctx:strokesCtx; t.strokeStyle=color; t.lineWidth=3; t.lineCap='round'; t.lineJoin='round'; const w=Math.abs(x2-x1),h=Math.abs(y2-y1),cx=(x1+x2)/2,cy=(y1+y2)/2; t.beginPath(); if(state.shape==='circle') t.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI); else if(state.shape==='square') t.rect(Math.min(x1,x2),Math.min(y1,y2),w,h); else if(state.shape==='star') drawStar(t,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4); t.stroke(); }
   function drawStar(c,cx,cy,sp,oR,iR){ let r=Math.PI/2*3; const st=Math.PI/sp; c.moveTo(cx,cy-oR); for(let i=0;i<sp;i++){ c.lineTo(cx+Math.cos(r)*oR,cy+Math.sin(r)*oR); r+=st; c.lineTo(cx+Math.cos(r)*iR,cy+Math.sin(r)*iR); r+=st; } c.closePath(); }
-  
+  function drawHeart(c,cx,cy,size){
+  c.moveTo(cx,cy+size*0.8);
+  c.bezierCurveTo(cx-size*1.2,cy+size*0.2, cx-size,cy-size*0.8, cx,cy-size*0.3);
+  c.bezierCurveTo(cx+size,cy-size*0.8, cx+size*1.2,cy+size*0.2, cx,cy+size*0.8);
+  c.closePath();
+}
   function findShapeAt(x,y){ 
     for(let i=state.shapes.length-1;i>=0;i--){ 
       const s=state.shapes[i]; 
@@ -660,7 +677,7 @@
           if(Math.sqrt((x-bx)**2+(y-by)**2)<10) return s;
         }
       } else {
-        if(x>=Math.min(s.x1,s.x2)-5&&x<=Math.max(s.x1,s.x2)+5&&y>=Math.min(s.y1,s.y2)-5&&y<=Math.max(s.y1,s.y2)+5) return s; 
+        if(x>=Math.min(s.x1,s.x2)-10&&x<=Math.max(s.x1,s.x2)+10&&y>=Math.min(s.y1,s.y2)-10&&y<=Math.max(s.y1,s.y2)+10) return s;
       }
     } 
     return null; 
@@ -724,10 +741,16 @@
       else {
         const w=Math.abs(sh.x2-sh.x1),h=Math.abs(sh.y2-sh.y1),cx=(sh.x1+sh.x2)/2,cy=(sh.y1+sh.y2)/2;
         c.beginPath();
-        if(sh.type==='circle') c.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI);
-        else if(sh.type==='square') c.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h);
-        else if(sh.type==='star') drawStar(c,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4);
-        c.stroke();
+       if(state.shape==='circle') t.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI); 
+else if(state.shape==='square') t.rect(Math.min(x1,x2),Math.min(y1,y2),w,h); 
+else if(state.shape==='star') drawStar(t,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4); 
+else if(state.shape==='triangle'){ t.moveTo(cx,cy-Math.min(w,h)/2); t.lineTo(cx+Math.min(w,h)/2,cy+Math.min(w,h)/2); t.lineTo(cx-Math.min(w,h)/2,cy+Math.min(w,h)/2); t.closePath(); }
+else if(state.shape==='rectangle'){ t.rect(Math.min(x1,x2),Math.min(y1,y2),w,h); }
+else if(state.shape==='heart') drawHeart(t,cx,cy,Math.min(w,h)/2);
+else if(state.shape==='arrow'){ t.moveTo(x1,y1); t.lineTo(x2,y2); const ang=Math.atan2(y2-y1,x2-x1); const hl=15; t.moveTo(x2,y2); t.lineTo(x2-hl*Math.cos(ang-Math.PI/6),y2-hl*Math.sin(ang-Math.PI/6)); t.moveTo(x2,y2); t.lineTo(x2-hl*Math.cos(ang+Math.PI/6),y2-hl*Math.sin(ang+Math.PI/6)); }
+else if(state.shape==='cross'){ t.moveTo(cx,cy-Math.min(w,h)/2); t.lineTo(cx,cy+Math.min(w,h)/2); t.moveTo(cx-Math.min(w,h)/2,cy); t.lineTo(cx+Math.min(w,h)/2,cy); }
+else if(state.shape==='hexagon'){ const hr=Math.min(w,h)/2; t.moveTo(cx+hr,cy); for(let i=1;i<=6;i++){ const a=i*Math.PI/3; t.lineTo(cx+hr*Math.cos(a),cy+hr*Math.sin(a)); } t.closePath(); }
+t.stroke();
       }
     });
     let shouldDrawTemplate=state.templateReady;
