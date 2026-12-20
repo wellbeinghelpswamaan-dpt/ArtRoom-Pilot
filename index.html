@@ -222,7 +222,7 @@
         <button class="action-btn warn" onclick="clearAllTapes()" style="font-size:.7rem;" title="Remove all tapes">🗑️ All</button>
       </div>
       <div class="tool-group" style="margin-left:auto;border-right:none;">
-        <button class="action-btn" onclick="undoAction()" title="Undo">↩️</button>
+        <button class="action-btn" onclick="deselectShape()" title="Deselect">✕ Deselect</button>
         <button class="action-btn" onclick="clearCanvas()" title="Clear colors">🧹</button>
         <button class="action-btn fresh" onclick="freshStart()" title="Fresh Start">🔄 Fresh</button>
         <button class="action-btn" onclick="downloadCanvas()" title="Save">💾</button>
@@ -486,10 +486,20 @@
     if(state.viewOnly)return;
     e.preventDefault(); const p=getPos(e); state.isDrawing=true;
     if(state.tool==='fill'){ floodFill(Math.floor(p.x),Math.floor(p.y),state.color); state.isDrawing=false; return; }
-    if(state.tool==='select'){ 
-      const sh=findShapeAt(p.x,p.y); 
-      if(sh){ state.selectedShape=sh; state.originalShape={...sh}; state.dragOffset={x:p.x-sh.x1, y:p.y-sh.y1}; state.isDrawing=true; redrawAll(); return; } 
-      else { state.selectedShape=null; state.isDrawing=false; redrawAll(); return; } 
+   if(state.tool==='select'){ 
+  const sh=findShapeAt(p.x,p.y); 
+  if(sh){ 
+    state.selectedShape=sh; 
+    state.originalShape={...sh}; 
+    state.dragOffset={x:p.x-sh.x1, y:p.y-sh.y1}; 
+    state.isDrawing=true; 
+    redrawAll(); 
+    return; 
+  } else { 
+    deselectShape(); 
+    return; 
+  } 
+} 
     }
     if(state.tool.startsWith('mandala-')){ placeMirroredStamps(p.x,p.y); saveState(); state.isDrawing=false; return; }
     if(state.tool==='tape'){ state.tapeStart={x:p.x,y:p.y}; state.tapePreview=null; return; }
@@ -570,7 +580,11 @@
       state.shapes.push({type:'curve',x1:state.startX,y1:state.startY,cx,cy,x2:state.lastX,y2:state.lastY,color:state.color});
       redrawAll(); saveState(); return;
     }
-    if(state.tool==='select'&&state.selectedShape){ saveState(); return; }
+   if(state.tool==='select'&&state.selectedShape){ 
+  saveState(); 
+  deselectShape(); 
+  return; 
+}
     if(state.tool==='tape'&&state.tapePreview){ 
       state.tapes.push({...state.tapePreview}); 
       drawTapeShape(maskCtx, state.tapePreview, true);
@@ -717,6 +731,11 @@ ctx.stroke();
   
   function saveState(){ if(state.history.length>=20)state.history.shift(); state.history.push(strokesCanvas.toDataURL()); }
   function undoAction(){ if(state.history.length>1){ state.history.pop(); if(state.shapes.length)state.shapes.pop(); state.selectedShape=null; const img=new Image(); img.src=state.history[state.history.length-1]; img.onload=()=>{ strokesCtx.clearRect(0,0,strokesCanvas.width,strokesCanvas.height); strokesCtx.drawImage(img,0,0); redrawAll(); }; } }
+  function deselectShape(){
+  state.selectedShape=null;
+  state.originalShape=null;
+  redrawAll();
+}
   function clearCanvas(){ strokesCtx.fillStyle='#FFFFFF'; strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height); state.shapes=[]; state.selectedShape=null; redrawAll(); saveState(); }
   
   function freshStart(){
