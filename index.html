@@ -530,7 +530,11 @@
       redrawAll(); return; 
     }
     if(state.tool==='tape'&&state.tapeStart){ state.tapePreview={x1:state.tapeStart.x,y1:state.tapeStart.y,x2:p.x,y2:p.y,width:state.brushSize}; redrawAll(); return; }
-    if(state.tool==='shape'){ redrawAll(); drawShape(state.startX,state.startY,p.x,p.y,state.color,true); state.lastX=p.x; state.lastY=p.y; return; }
+    if(state.tool==='shape'){ 
+  state.lastX=p.x; 
+  state.lastY=p.y; 
+  return; 
+}
     if(state.tool==='line'){ 
       redrawAll(); 
       ctx.beginPath(); ctx.moveTo(state.startX,state.startY); ctx.lineTo(p.x,p.y);
