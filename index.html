@@ -21,7 +21,6 @@
   .auth-box input{width:100%;padding:12px;margin-bottom:12px;border:1px solid var(--border);border-radius:6px;font-size:1rem;}
   .auth-box button{width:100%;padding:12px;background:var(--accent);color:white;border:none;border-radius:6px;font-size:1rem;cursor:pointer;margin-bottom:10px;}
   .auth-box button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);}
-  .toggle-link{color:var(--accent);cursor:pointer;font-size:.9rem;text-decoration:underline;}
   .error-msg{color:#c0392b;font-size:.9rem;margin-bottom:10px;display:none;}
   .success-msg{color:#27ae60;font-size:.9rem;margin-bottom:10px;display:none;}
 
@@ -29,7 +28,6 @@
   header h1{font-size:1rem;font-weight:600;color:var(--accent);white-space:nowrap;}
   .header-left{display:flex;align-items:center;gap:8px;flex-shrink:0;}
   .header-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;}
-  .session-code-display{background:var(--accent-light);padding:4px 10px;border-radius:6px;font-weight:700;color:var(--accent);font-size:.9rem;letter-spacing:1px;border:1px dashed var(--accent);}
   .action-btn{padding:6px 10px;background:transparent;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.8rem;white-space:nowrap;}
   .action-btn:hover{background:var(--bg-main);}
   .action-btn.warn{color:#c0392b;border-color:#e6b8b3;}
@@ -70,12 +68,6 @@
   .template-card.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-light);}
   .template-card svg,.template-card img{width:80%;height:80%;object-fit:contain;}
   
-  .guest-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  .guest-thumb{border:2px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;background:var(--bg-main);position:relative;}
-  .guest-thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:white;}
-  .guest-thumb .guest-name{padding:4px;font-size:.75rem;font-weight:600;text-align:center;}
-  .live-badge{position:absolute;top:4px;right:4px;background:#27ae60;color:white;font-size:.6rem;padding:2px 6px;border-radius:10px;font-weight:bold;}
-
   .template-list{display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto;}
   .template-item{display:flex;align-items:center;gap:8px;padding:6px;background:var(--bg-main);border-radius:6px;font-size:.85rem;cursor:pointer;}
   .template-item img{width:30px;height:30px;object-fit:cover;border-radius:4px;}
@@ -103,9 +95,6 @@
   #main-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;}
   #template-overlay{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:2;}
   #template-overlay svg,#template-overlay img{width:90%;height:90%;object-fit:contain;}
-  #host-demo-overlay{position:absolute;inset:0;pointer-events:none;display:none;z-index:3;}
-  #host-demo-overlay.show{display:block;}
-  #host-demo-overlay img{width:100%;height:100%;object-fit:contain;opacity:0.5;}
   
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:3000;justify-content:center;align-items:center;padding:20px;}
   .modal-overlay.show{display:flex;}
@@ -135,15 +124,6 @@
       <div class="success-msg" id="host-success"></div>
       <button onclick="handleHostLogin()">Log In</button>
       <button class="secondary" onclick="handleHostSignup()">Create Host Account</button>
-      <p style="margin-top:12px;font-size:.9rem;">Not a host? <span class="toggle-link" onclick="showGuestJoin()">Join as Guest</span></p>
-    </div>
-    <div id="guest-join-form" class="hidden">
-      <h3 style="margin-bottom:12px;font-size:1.1rem;">Join Session</h3>
-      <input type="text" id="guest-name" placeholder="Your Name">
-      <input type="text" id="session-code-input" placeholder="Session Code (e.g., ART-1234)" style="text-transform:uppercase;">
-      <div class="error-msg" id="guest-error"></div>
-      <button onclick="handleGuestJoin()">Join Session</button>
-      <p style="margin-top:12px;font-size:.9rem;">Are you a therapist? <span class="toggle-link" onclick="showHostLogin()">Log In as Host</span></p>
     </div>
   </div>
 </div>
@@ -156,12 +136,7 @@
   </div>
   <div class="header-controls">
     <span id="user-display" style="font-size:.75rem;color:var(--text-muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;"></span>
-    <div id="session-display" class="hidden" style="display:flex;align-items:center;gap:6px;">
-      <span style="font-size:.75rem;">Code:</span>
-      <span class="session-code-display" id="session-code-display"></span>
-    </div>
     <button class="action-btn" id="view-only-btn" onclick="toggleViewOnly()" style="display:none;">👁️ View Only</button>
-    <button class="action-btn" id="toggle-demo-btn" onclick="toggleHostDemo()" style="display:none;">👁️ Show Demo</button>
     <button class="action-btn warn" onclick="logout()">Logout</button>
   </div>
 </header>
@@ -171,16 +146,11 @@
 <main id="app-main" class="hidden">
   <aside id="host-sidebar" class="hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;">Host Controls</h3>
+      <h3 style="margin:0;">Controls</h3>
       <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
     </div>
 
-    <div class="sidebar-section" id="session-control-section">
-      <button class="action-btn primary" onclick="createSession()" style="width:100%;font-weight:600;" id="start-session-btn">▶️ Start New Session</button>
-      <button class="action-btn warn" onclick="endSession()" style="width:100%;display:none;margin-top:8px;" id="end-session-btn">⏹ End Session</button>
-    </div>
-
-    <div class="sidebar-section" id="activity-section" style="display:none;">
+    <div class="sidebar-section" id="activity-section">
       <h3>Activity</h3>
       <div class="option-grid" id="activity-options">
         <div class="option-btn active" data-val="free-draw">Free Draw</div>
@@ -190,22 +160,16 @@
       </div>
     </div>
 
-    <div class="sidebar-section" id="template-section" style="display:none;">
+    <div class="sidebar-section" id="template-section">
       <h3>Templates</h3>
       <div class="template-grid" id="template-grid"></div>
     </div>
 
-    <div class="sidebar-section" id="custom-section" style="display:none;">
+    <div class="sidebar-section" id="custom-section">
       <h3>My Templates (<span id="template-count">0</span>/5)</h3>
       <div class="template-list" id="template-list"></div>
       <button class="upload-btn" id="upload-template-btn" onclick="document.getElementById('template-file').click()">+ Upload Image</button>
       <input type="file" id="template-file" hidden accept="image/*" onchange="handleTemplateUpload(event)">
-    </div>
-
-    <div class="sidebar-section" id="guests-section" style="display:none;">
-      <h3>Live Guests <span id="guest-count" style="background:var(--accent-light);padding:2px 8px;border-radius:10px;font-size:.75rem;">0</span></h3>
-      <div class="guest-grid" id="guest-grid"></div>
-      <p style="font-size:.75rem;color:var(--text-muted);margin-top:8px;text-align:center;">Tap a thumbnail to view full size</p>
     </div>
   </aside>
 
@@ -214,15 +178,20 @@
       <div class="tool-group" id="main-tools">
         <button class="tool-btn active" data-tool="brush" title="Brush">🖌️</button>
         <button class="tool-btn" data-tool="pen" title="Pen">✒️</button>
+        <button class="tool-btn" data-tool="line" title="Line">📏</button>
+        <button class="tool-btn" data-tool="curve" title="Curve">〰️</button>
         <button class="tool-btn" data-tool="fill" title="Fill">🪣</button>
         <button class="tool-btn" data-tool="eraser" title="Eraser">🧽</button>
-        <button class="tool-btn" data-tool="select" title="Select/Remove Tape">↖️</button>
+        <button class="tool-btn" data-tool="select" title="Select/Move">↖️</button>
       </div>
       <div class="tool-group" id="mandala-tools" style="display:none;">
         <button class="tool-btn" data-tool="mandala-dot">●</button>
         <button class="tool-btn" data-tool="mandala-petal">🌸</button>
         <button class="tool-btn" data-tool="mandala-leaf">🍃</button>
         <button class="tool-btn" data-tool="mandala-diamond">◆</button>
+        <button class="tool-btn" data-tool="mandala-teardrop">💧</button>
+        <button class="tool-btn" data-tool="mandala-stroke">➖</button>
+        <button class="tool-btn" data-tool="mandala-wavy">〰️</button>
       </div>
       <div class="tool-group" id="mirror-group" style="display:none;">
         <select class="mirror-select" id="mirror-count">
@@ -244,13 +213,12 @@
       <div class="tool-group"><div class="color-palette" id="color-palette"></div></div>
       <div class="tool-group" id="tape-actions" style="display:none;">
         <button class="action-btn warn" onclick="removeLastTape()" style="font-size:.7rem;" title="Remove last tape">↩️ Peel</button>
-        <button class="action-btn warn" onclick="clearAllTapes()" style="font-size:.7rem;" title="Remove all tapes to reveal art">🗑️ All</button>
+        <button class="action-btn warn" onclick="clearAllTapes()" style="font-size:.7rem;" title="Remove all tapes">🗑️ All</button>
       </div>
       <div class="tool-group" style="margin-left:auto;border-right:none;">
         <button class="action-btn" onclick="undoAction()" title="Undo">↩️</button>
         <button class="action-btn" onclick="clearCanvas()" title="Clear colors">🧹</button>
-        <button class="action-btn fresh" onclick="freshStart()" title="Clear everything and start fresh">🔄 Fresh</button>
-        <button class="action-btn" onclick="printCanvas()" title="Print">🖨️</button>
+        <button class="action-btn fresh" onclick="freshStart()" title="Fresh Start">🔄 Fresh</button>
         <button class="action-btn" onclick="downloadCanvas()" title="Save">💾</button>
       </div>
     </div>
@@ -258,7 +226,6 @@
       <div id="drawing-area">
         <canvas id="main-canvas"></canvas>
         <div id="template-overlay"></div>
-        <div id="host-demo-overlay"><img id="host-demo-img" src="" alt="Host Demo"></div>
       </div>
     </div>
   </section>
@@ -271,29 +238,19 @@
   </div>
 </div>
 
-<div id="print-overlay" class="modal-overlay">
-  <div class="modal-box">
-    <img id="print-image" src="" alt="Artwork">
-    <div style="display:flex;gap:10px;justify-content:center;">
-      <button class="action-btn primary" onclick="window.print()">🖨️ Print</button>
-      <button class="action-btn" onclick="closePrintOverlay()">✕ Close</button>
-    </div>
-  </div>
-</div>
-
 <script>
   const SUPABASE_URL='https://onvierszfarwsxcwskbf.supabase.co';
   const SUPABASE_KEY='sb_publishable_tUCKmo4SjWkWVoNMp8VGIg_33quRwAp';
   let supabaseClient;
   try{ supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
 
-  const state={user:null,sessionCode:null,isHost:false,activity:'free-draw',template:null,
+  const state={user:null,isHost:false,activity:'free-draw',template:null,
     tool:'brush',color:'#333333',brushSize:8,mirrorCount:6,shape:null,
     isDrawing:false,lastX:0,lastY:0,startX:0,startY:0,
     history:[],shapes:[],selectedShape:null,dragOffset:{x:0,y:0},originalShape:null,
-    tapes:[],tapePreview:null,tapeStart:null,customTemplates:[],channel:null,guestCanvases:{},
-    currentTemplateSource:null,templateReady:false,viewOnly:false,showHostDemo:false,
-    lastBroadcast:0,guestId:null};
+    tapes:[],tapePreview:null,tapeStart:null,customTemplates:[],
+    currentTemplateSource:null,templateReady:false,viewOnly:false,
+    lastBroadcast:0};
 
   const colors=['#333333','#E74C3C','#E67E22','#F1C40F','#2ECC71','#3498DB','#9B59B6','#FFFFFF'];
   const canvas=document.getElementById('main-canvas');
@@ -309,15 +266,36 @@
   const tempStrokeCanvas=document.createElement('canvas');
   const tempStrokeCtx=tempStrokeCanvas.getContext('2d');
 
+  // MANDALA TEMPLATES (reduced line thickness to 1)
   const mandalaTemplates={
-    easy:[{id:'me1',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="30" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="15" fill="none" stroke="#000" stroke-width="2"/></svg>`},{id:'me2',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`},{id:'me3',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="2"/></svg>`}],
-    medium:[{id:'mm1',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="32" fill="none" stroke="#000" stroke-width="2"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="2"/></svg>`}],
-    complex:[{id:'mc1',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="35" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="25" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="1"/></svg>`}]
+    easy:[
+      {id:'me1',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="30" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="15" fill="none" stroke="#000" stroke-width="1"/></svg>`},
+      {id:'me2',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="1"/></svg>`},
+      {id:'me3',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="1"/></svg>`}
+    ],
+    medium:[
+      {id:'mm1',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="32" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50" stroke="#000" stroke-width="1"/></svg>`},
+      {id:'mm2',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><polygon points="50,5 61,35 95,35 68,55 79,90 50,70 21,90 32,55 5,35 39,35" fill="none" stroke="#000" stroke-width="1"/></svg>`}
+    ],
+    complex:[
+      {id:'mc1',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="35" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="25" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="#000" stroke-width="1"/></svg>`},
+      {id:'mc2',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 Q70 30 95 50 Q70 70 50 95 Q30 70 5 50 Q30 30 50 5" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="20" fill="none" stroke="#000" stroke-width="1"/></svg>`},
+      {id:'mc3',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#000" stroke-width="1"/><path d="M50 5 L55 45 L95 50 L55 55 L50 95 L45 55 L5 50 L45 45 Z" fill="none" stroke="#000" stroke-width="1"/><circle cx="50" cy="50" r="15" fill="none" stroke="#000" stroke-width="1"/></svg>`}
+    ]
   };
+
+  // COLORING TEMPLATES (added 8 new shapes)
   const coloringTemplates=[
     {id:'c1',svg:`<svg viewBox="0 0 100 100"><path d="M50 5 L61 35 L95 35 L68 55 L79 90 L50 70 L21 90 L32 55 L5 35 L39 35 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`},
     {id:'c2',svg:`<svg viewBox="0 0 100 100"><path d="M50 20 C30 20 20 40 20 60 C20 80 35 90 50 90 C65 90 80 80 80 60 C80 40 70 20 50 20 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`},
-    {id:'c3',svg:`<svg viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="none" stroke="#000" stroke-width="2"/><path d="M20 40 L80 40 M20 60 L80 60 M40 20 L40 80 M60 20 L60 80" stroke="#000" stroke-width="2"/></svg>`}
+    {id:'c3',svg:`<svg viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="none" stroke="#000" stroke-width="2"/><path d="M20 40 L80 40 M20 60 L80 60 M40 20 L40 80 M60 20 L60 80" stroke="#000" stroke-width="2"/></svg>`},
+    {id:'c4',svg:`<svg viewBox="0 0 100 100"><path d="M50 20 C40 10 20 20 20 40 C20 60 50 80 50 80 C50 80 80 60 80 40 C80 20 60 10 50 20" fill="none" stroke="#000" stroke-width="2"/><path d="M50 40 L50 60 M40 50 L60 50" stroke="#000" stroke-width="2"/></svg>`},
+    {id:'c5',svg:`<svg viewBox="0 0 100 100"><path d="M50 15 L55 40 L80 40 L60 55 L65 80 L50 65 L35 80 L40 55 L20 40 L45 40 Z" fill="none" stroke="#000" stroke-width="2"/></svg>`},
+    {id:'c6',svg:`<svg viewBox="0 0 100 100"><path d="M30 70 Q30 30 50 30 Q70 30 70 70 Q70 85 50 85 Q30 85 30 70" fill="none" stroke="#000" stroke-width="2"/><path d="M50 30 L50 20 M45 25 L55 25" stroke="#000" stroke-width="2"/></svg>`},
+    {id:'c7',svg:`<svg viewBox="0 0 100 100"><path d="M20 80 L20 40 L50 20 L80 40 L80 80 Z" fill="none" stroke="#000" stroke-width="2"/><rect x="35" y="55" width="15" height="25" fill="none" stroke="#000" stroke-width="2"/><rect x="55" y="55" width="15" height="25" fill="none" stroke="#000" stroke-width="2"/><polygon points="50,20 35,40 65,40" fill="none" stroke="#000" stroke-width="2"/></svg>`},
+    {id:'c8',svg:`<svg viewBox="0 0 100 100"><path d="M50 30 Q30 30 30 50 Q30 70 50 70 Q70 70 70 50 Q70 30 50 30" fill="none" stroke="#000" stroke-width="2"/><path d="M50 70 L50 85 M40 85 L60 85" stroke="#000" stroke-width="2"/><circle cx="42" cy="45" r="3" fill="#000"/><circle cx="58" cy="45" r="3" fill="#000"/></svg>`},
+    {id:'c9',svg:`<svg viewBox="0 0 100 100"><path d="M50 20 Q20 50 50 80 Q80 50 50 20" fill="none" stroke="#000" stroke-width="2"/><path d="M50 20 L50 80" stroke="#000" stroke-width="1" stroke-dasharray="3,3"/></svg>`},
+    {id:'c10',svg:`<svg viewBox="0 0 100 100"><path d="M50 10 L60 40 L90 40 L65 60 L75 90 L50 70 L25 90 L35 60 L10 40 L40 40 Z" fill="none" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="15" fill="none" stroke="#000" stroke-width="1"/></svg>`}
   ];
 
   function ensureSvgNamespace(s){ return s.includes('xmlns=')?s:s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'); }
@@ -336,13 +314,11 @@
     img.src = source.startsWith('<svg')?svgToDataUrl(source):source;
   }
 
-  function showGuestJoin(){ document.getElementById('host-login-form').classList.add('hidden'); document.getElementById('guest-join-form').classList.remove('hidden'); }
-  function showHostLogin(){ document.getElementById('guest-join-form').classList.add('hidden'); document.getElementById('host-login-form').classList.remove('hidden'); }
   function showError(id,m){ const e=document.getElementById(id); e.textContent=m; e.style.display='block'; }
   function showSuccess(id,m){ const e=document.getElementById(id); e.textContent=m; e.style.display='block'; }
   function clearMessages(){ document.querySelectorAll('.error-msg,.success-msg').forEach(e=>{e.style.display='none';e.textContent='';}); }
 
-   async function handleHostSignup(){
+  async function handleHostSignup(){
     clearMessages();
     const email=document.getElementById('host-email').value.trim();
     const password=document.getElementById('host-password').value;
@@ -374,48 +350,25 @@
       enterApp();
     }catch(err){ showError('host-error',err.message); }
   }
-  async function handleGuestJoin(){
-    clearMessages();
-    const name=document.getElementById('guest-name').value.trim();
-    const code=document.getElementById('session-code-input').value.trim().toUpperCase();
-    if(!name||!code) return showError('guest-error','Fill all fields');
-    try{
-      const {data:session,error}=await supabaseClient.from('sessions').select('*').eq('code',code).eq('is_active',true).single();
-      if(error||!session) return showError('guest-error','Invalid code.');
-      state.user={name,role:'guest'};
-      state.sessionCode=code;
-      state.isHost=false;
-      state.guestId='guest-'+Math.random().toString(36).substring(2,9);
-      enterApp();
-    }catch(err){ showError('guest-error',err.message); }
-  }
 
   function enterApp(){
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('app-header').classList.remove('hidden');
     document.getElementById('app-main').classList.remove('hidden');
-    document.getElementById('user-display').textContent=(state.isHost?'Host: ':'Guest: ')+(state.user.email||state.user.name);
+    document.getElementById('user-display').textContent='Host: '+(state.user.email||'');
     updateActivityBadge();
-    if(state.isHost){
-      document.getElementById('host-sidebar').classList.remove('hidden');
-      document.getElementById('activity-section').style.display='block';
-      document.getElementById('template-section').style.display='block';
-      document.getElementById('custom-section').style.display='block';
-      document.getElementById('view-only-btn').style.display='block';
-      if(window.innerWidth <= 768) {
-        document.getElementById('host-sidebar').classList.add('open');
-        document.getElementById('sidebar-overlay').classList.add('show');
-      }
-      loadCustomTemplates();
-      applyActivity(state.activity);
-      renderTemplates();
-    }else{
-      document.getElementById('session-display').classList.remove('hidden');
-      document.getElementById('session-code-display').textContent=state.sessionCode;
-      document.getElementById('toggle-demo-btn').style.display='block';
-      joinSessionRealtime(state.sessionCode,false);
-      applyActivity(state.activity);
+    document.getElementById('host-sidebar').classList.remove('hidden');
+    document.getElementById('activity-section').style.display='block';
+    document.getElementById('template-section').style.display='block';
+    document.getElementById('custom-section').style.display='block';
+    document.getElementById('view-only-btn').style.display='block';
+    if(window.innerWidth <= 768) {
+      document.getElementById('host-sidebar').classList.add('open');
+      document.getElementById('sidebar-overlay').classList.add('show');
     }
+    loadCustomTemplates();
+    applyActivity(state.activity);
+    renderTemplates();
     initCanvas();
     initUI();
   }
@@ -427,111 +380,14 @@
     badge.classList.remove('hidden');
   }
 
-  function logout(){ if(state.channel)state.channel.unsubscribe(); supabaseClient.auth.signOut(); location.reload(); }
+  function logout(){ supabaseClient.auth.signOut(); location.reload(); }
   function toggleSidebar(){ document.getElementById('host-sidebar').classList.toggle('open'); document.getElementById('sidebar-overlay').classList.toggle('show'); }
   function toggleViewOnly(){
     state.viewOnly=!state.viewOnly;
     const btn=document.getElementById('view-only-btn');
-    const badge=document.getElementById('view-only-badge');
     const toolbar=document.getElementById('toolbar');
-    if(state.viewOnly){ btn.textContent='🔓 Unlock'; btn.classList.add('locked'); badge.classList.remove('hidden'); toolbar.style.opacity='0.4'; toolbar.style.pointerEvents='none'; }
-    else{ btn.textContent='👁️ View Only'; btn.classList.remove('locked'); badge.classList.add('hidden'); toolbar.style.opacity='1'; toolbar.style.pointerEvents='auto'; }
-  }
-  function toggleHostDemo(){
-    state.showHostDemo=!state.showHostDemo;
-    const btn=document.getElementById('toggle-demo-btn');
-    const overlay=document.getElementById('host-demo-overlay');
-    if(state.showHostDemo){ btn.textContent='🙈 Hide Demo'; overlay.classList.add('show'); }
-    else{ btn.textContent='👁️ Show Demo'; overlay.classList.remove('show'); }
-  }
-  function closePrintOverlay(){ document.getElementById('print-overlay').classList.remove('show'); }
-
-  async function createSession(){
-    const code='ART-'+Math.random().toString(36).substring(2,6).toUpperCase();
-    const {error}=await supabaseClient.from('sessions').insert({code,host_id:state.user.id,host_email:state.user.email});
-    if(error) return alert('Error: '+error.message);
-    state.sessionCode=code;
-    document.getElementById('session-display').classList.remove('hidden');
-    document.getElementById('session-code-display').textContent=code;
-    document.getElementById('start-session-btn').style.display='none';
-    document.getElementById('end-session-btn').style.display='block';
-    document.getElementById('guests-section').style.display='block';
-    joinSessionRealtime(code,true);
-    if(window.innerWidth <= 768) toggleSidebar();
-  }
-  async function endSession(){
-    if(!confirm('End session?'))return;
-    await supabaseClient.from('sessions').update({is_active:false}).eq('code',state.sessionCode);
-    if(state.channel)state.channel.send({type:'broadcast',event:'session-end',payload:{}});
-    if(state.channel)state.channel.unsubscribe();
-    state.sessionCode=null;state.guestCanvases={};
-    document.getElementById('session-display').classList.add('hidden');
-    document.getElementById('start-session-btn').style.display='block';
-    document.getElementById('end-session-btn').style.display='none';
-    document.getElementById('guests-section').style.display='none';
-    document.getElementById('guest-grid').innerHTML='';
-    clearCanvas();
-  }
-
-  function joinSessionRealtime(code,isHost){
-    state.channel=supabaseClient.channel(`session-${code}`);
-    state.channel.on('broadcast',{event:'canvas-update'},p=>{
-      if(isHost){ state.guestCanvases[p.payload.guestId||p.payload.email]={dataUrl:p.payload.dataUrl,composite:p.payload.composite}; renderGuestGrid(); } 
-      else if(p.payload.isHostDemo && state.showHostDemo){ document.getElementById('host-demo-img').src=p.payload.dataUrl; document.getElementById('host-demo-overlay').classList.add('show'); }
-    });
-    state.channel.on('broadcast',{event:'setup-update'},p=>{
-      if(!isHost){ 
-        applyActivity(p.payload.activity); 
-        if(p.payload.templateSvg){ 
-          state.currentTemplateSource=p.payload.templateSvg; 
-          templateOverlay.innerHTML=p.payload.templateSvg; 
-          rasterizeTemplate(p.payload.templateSvg);
-        } else {
-          state.currentTemplateSource=null;
-          state.template=null;
-          state.templateReady=false;
-          templateOverlay.innerHTML='';
-          templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height);
-        }
-      }
-    });
-    state.channel.on('broadcast',{event:'request-setup'},()=>{ if(isHost) broadcastSetup(); });
-    state.channel.on('broadcast',{event:'session-end'},()=>{ if(!isHost){ alert('Session ended.'); logout(); } });
-    state.channel.subscribe();
-    if(!isHost) setTimeout(()=>state.channel.send({type:'broadcast',event:'request-setup',payload:{}}),800);
-  }
-
-  function broadcastCanvas(){ 
-    if(!state.channel||!state.sessionCode)return; 
-    const now=Date.now(); if(now-state.lastBroadcast<500) return; state.lastBroadcast=now;
-    const composite=getCompositeCanvas(false); const thumbnail=getThumbnailCanvas(200);
-    state.channel.send({type:'broadcast',event:'canvas-update',payload:{guestId:state.guestId||state.user.email,email:state.user.email,dataUrl:thumbnail.toDataURL('image/jpeg',0.7),composite:composite.toDataURL('image/jpeg',0.7),isHostDemo:state.isHost}}); 
-  }
-  function getThumbnailCanvas(size){ const thumb=document.createElement('canvas'); thumb.width=size; thumb.height=size*0.75; const t=thumb.getContext('2d'); t.drawImage(canvas,0,0,size,size*0.75); return thumb; }
-  function broadcastSetup(){ if(!state.channel||!state.sessionCode)return; state.channel.send({type:'broadcast',event:'setup-update',payload:{activity:state.activity,templateSvg:state.currentTemplateSource}}); }
-
-  function getCompositeCanvas(forExport = false){
-    const comp=document.createElement('canvas'); comp.width=canvas.width; comp.height=canvas.height;
-    const c=comp.getContext('2d');
-    c.fillStyle='#FFFFFF'; c.fillRect(0,0,comp.width,comp.height);
-    c.drawImage(strokesCanvas,0,0);
-    state.shapes.forEach(sh=>{
-      c.strokeStyle=sh.color; c.lineWidth=3; c.lineCap='round'; c.lineJoin='round';
-      const w=Math.abs(sh.x2-sh.x1), h=Math.abs(sh.y2-sh.y1), cx=(sh.x1+sh.x2)/2, cy=(sh.y1+sh.y2)/2;
-      c.beginPath();
-      if(sh.type==='circle') c.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI);
-      else if(sh.type==='square') c.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h);
-      else if(sh.type==='star') drawStar(c,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4);
-      c.stroke();
-    });
-    
-    let shouldDrawTemplate = state.templateReady;
-    if (forExport && state.activity === 'mandala') {
-      shouldDrawTemplate = false;
-    }
-    
-    if (shouldDrawTemplate) c.drawImage(templateCanvas,0,0);
-    return comp;
+    if(state.viewOnly){ btn.textContent='🔓 Unlock'; btn.classList.add('locked'); toolbar.style.opacity='0.4'; toolbar.style.pointerEvents='none'; }
+    else{ btn.textContent='👁️ View Only'; btn.classList.remove('locked'); toolbar.style.opacity='1'; toolbar.style.pointerEvents='auto'; }
   }
 
   function applyActivity(activity){
@@ -542,7 +398,7 @@
     document.getElementById('zentangle-tools').style.display=activity==='zentangle'?'flex':'none';
     document.getElementById('tape-actions').style.display=activity==='zentangle'?'flex':'none';
     document.getElementById('shapes-group').style.display=(activity==='free-draw'||activity==='coloring')?'flex':'none';
-    if(state.isHost) renderTemplates();
+    renderTemplates();
     updateActivityBadge();
   }
 
@@ -565,11 +421,11 @@
       ['easy','medium','complex'].forEach(level=>{
         if(!mandalaTemplates[level])return;
         const h=document.createElement('div'); h.style.gridColumn='1/-1'; h.style.fontWeight='600'; h.style.fontSize='.8rem'; h.style.color='var(--accent)'; h.textContent=level[0].toUpperCase()+level.slice(1); grid.appendChild(h);
-        mandalaTemplates[level].forEach(t=>{ const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); broadcastSetup(); }; grid.appendChild(c); });
+        mandalaTemplates[level].forEach(t=>{ const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); }; grid.appendChild(c); });
       });
     } else if(state.activity==='coloring'){
       createBlankCard();
-      coloringTemplates.forEach(t=>{ const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); broadcastSetup(); }; grid.appendChild(c); });
+      coloringTemplates.forEach(t=>{ const c=document.createElement('div'); c.className='template-card'+(state.template===t.id?' active':''); c.innerHTML=t.svg; c.onclick=()=>{ document.querySelectorAll('.template-card').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.template=t.id; state.currentTemplateSource=t.svg; templateOverlay.innerHTML=t.svg; rasterizeTemplate(t.svg); }; grid.appendChild(c); });
     } else {
       const c=document.createElement('div'); c.className='template-card active'; c.innerHTML='<div style="color:var(--text-muted);font-size:.8rem;">Blank</div>'; c.onclick=()=>{ clearCurrentTemplate(); }; grid.appendChild(c);
     }
@@ -583,11 +439,10 @@
     templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height);
     document.querySelectorAll('.template-card').forEach(c=>c.classList.remove('active'));
     setTimeout(()=>renderTemplates(), 50);
-    broadcastSetup();
     redrawAll();
   }
 
-  document.addEventListener('click',e=>{ const b=e.target.closest('#activity-options .option-btn'); if(b){ applyActivity(b.dataset.val); broadcastSetup(); } });
+  document.addEventListener('click',e=>{ const b=e.target.closest('#activity-options .option-btn'); if(b) applyActivity(b.dataset.val); });
   document.addEventListener('change',e=>{ if(e.target.id==='mirror-count') state.mirrorCount=parseInt(e.target.value); });
 
   async function loadCustomTemplates(){ if(!state.user||!state.user.id)return; const {data}=await supabaseClient.from('custom_templates').select('*').eq('host_id',state.user.id); state.customTemplates=data||[]; renderTemplateList(); }
@@ -595,26 +450,10 @@
     const list=document.getElementById('template-list'); if(!list)return; list.innerHTML='';
     document.getElementById('template-count').textContent=state.customTemplates.length;
     const ub=document.getElementById('upload-template-btn'); ub.disabled=state.customTemplates.length>=5;
-    state.customTemplates.forEach(t=>{ const d=document.createElement('div'); d.className='template-item'; d.innerHTML=`<img src="${t.image_data}"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;">${t.name}</span><span class="delete-btn">×</span>`; d.querySelector('.delete-btn').onclick=(ev)=>{ev.stopPropagation();deleteTemplate(t.id);}; d.onclick=()=>{ state.currentTemplateSource=t.image_data; templateOverlay.innerHTML=`<img src="${t.image_data}" style="width:90%;height:90%;object-fit:contain;">`; rasterizeTemplate(t.image_data); broadcastSetup(); }; list.appendChild(d); });
+    state.customTemplates.forEach(t=>{ const d=document.createElement('div'); d.className='template-item'; d.innerHTML=`<img src="${t.image_data}"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;">${t.name}</span><span class="delete-btn">×</span>`; d.querySelector('.delete-btn').onclick=(ev)=>{ev.stopPropagation();deleteTemplate(t.id);}; d.onclick=()=>{ state.currentTemplateSource=t.image_data; templateOverlay.innerHTML=`<img src="${t.image_data}" style="width:90%;height:90%;object-fit:contain;">`; rasterizeTemplate(t.image_data); }; list.appendChild(d); });
   }
   async function handleTemplateUpload(ev){ const f=ev.target.files[0]; if(!f||state.customTemplates.length>=5)return; const rd=new FileReader(); rd.onload=async e=>{ const img=e.target.result; const {error}=await supabaseClient.from('custom_templates').insert({host_id:state.user.id,name:f.name,image_data:img}); if(error)alert('Error: '+error.message); else loadCustomTemplates(); }; rd.readAsDataURL(f); ev.target.value=''; }
   async function deleteTemplate(id){ if(!confirm('Delete?'))return; await supabaseClient.from('custom_templates').delete().eq('id',id); loadCustomTemplates(); }
-
-  function renderGuestGrid(){
-    const grid=document.getElementById('guest-grid'); if(!grid)return; grid.innerHTML='';
-    addThumb(grid,'You (Host)',getCompositeCanvas(false).toDataURL('image/jpeg',0.7),true);
-    const guests=Object.keys(state.guestCanvases).filter(id=>id!==(state.guestId||state.user.email));
-    guests.forEach(id=>{ const g=state.guestCanvases[id]; addThumb(grid,id.startsWith('guest-')?id.substring(6):id.split('@')[0],g.composite||g.dataUrl,false); });
-    document.getElementById('guest-count').textContent=guests.length;
-  }
-  function addThumb(container,name,url,isSelf){ 
-    const d=document.createElement('div'); d.className='guest-thumb'+(isSelf?' active':''); 
-    d.innerHTML=`${!isSelf?'<div class="live-badge">LIVE</div>':''}<img src="${url}"><div class="guest-name">${name}</div>`; 
-    d.onclick=()=>{ document.querySelectorAll('.guest-thumb').forEach(x=>x.classList.remove('active')); d.classList.add('active'); if(!isSelf) openViewer(url); }; 
-    container.appendChild(d); 
-  }
-  function openViewer(url){ document.getElementById('viewer-img').src=url; document.getElementById('viewer-modal').classList.add('show'); }
-  function closeViewer(){ document.getElementById('viewer-modal').classList.remove('show'); }
 
   function initCanvas(){ 
     const r=canvas.parentElement.getBoundingClientRect(); 
@@ -640,17 +479,15 @@
   function startDraw(e){ 
     if(state.viewOnly)return;
     e.preventDefault(); const p=getPos(e); state.isDrawing=true;
-    if(state.tool==='fill'){ floodFill(Math.floor(p.x),Math.floor(p.y),state.color); state.isDrawing=false; broadcastCanvas(); return; }
+    if(state.tool==='fill'){ floodFill(Math.floor(p.x),Math.floor(p.y),state.color); state.isDrawing=false; return; }
     if(state.tool==='select'){ 
-      const ti=findTapeAt(p.x,p.y); 
-      if(ti>=0){ removeTapeAtIndex(ti); state.isDrawing=false; return; } 
       const sh=findShapeAt(p.x,p.y); 
       if(sh){ state.selectedShape=sh; state.originalShape={...sh}; state.dragOffset={x:p.x-sh.x1, y:p.y-sh.y1}; state.isDrawing=true; redrawAll(); return; } 
       else { state.selectedShape=null; state.isDrawing=false; redrawAll(); return; } 
     }
-    if(state.tool.startsWith('mandala-')){ placeMirroredStamps(p.x,p.y); saveState(); broadcastCanvas(); state.isDrawing=false; return; }
+    if(state.tool.startsWith('mandala-')){ placeMirroredStamps(p.x,p.y); saveState(); state.isDrawing=false; return; }
     if(state.tool==='tape'){ state.tapeStart={x:p.x,y:p.y}; state.tapePreview=null; return; }
-    if(state.tool==='shape'){ state.startX=p.x; state.startY=p.y; state.lastX=p.x; state.lastY=p.y; return; }
+    if(state.tool==='shape'||state.tool==='line'||state.tool==='curve'){ state.startX=p.x; state.startY=p.y; state.lastX=p.x; state.lastY=p.y; return; }
     
     if(['brush','pen','eraser'].includes(state.tool)) {
       tempStrokeCtx.clearRect(0,0,tempStrokeCanvas.width,tempStrokeCanvas.height);
@@ -661,9 +498,45 @@
   function draw(e){ 
     if(state.viewOnly)return;
     e.preventDefault(); if(!state.isDrawing)return; const p=getPos(e);
-    if(state.tool==='select'&&state.selectedShape){ const w=state.originalShape.x2-state.originalShape.x1, h=state.originalShape.y2-state.originalShape.y1; state.selectedShape.x1=p.x-state.dragOffset.x; state.selectedShape.y1=p.y-state.dragOffset.y; state.selectedShape.x2=state.selectedShape.x1+w; state.selectedShape.y2=state.selectedShape.y1+h; redrawAll(); return; }
+    if(state.tool==='select'&&state.selectedShape){ 
+      const dx=p.x-state.dragOffset.x-state.selectedShape.x1;
+      const dy=p.y-state.dragOffset.y-state.selectedShape.y1;
+      if(state.selectedShape.type==='line'){
+        state.selectedShape.x1+=dx; state.selectedShape.y1+=dy;
+        state.selectedShape.x2+=dx; state.selectedShape.y2+=dy;
+      } else if(state.selectedShape.type==='curve'){
+        state.selectedShape.x1+=dx; state.selectedShape.y1+=dy;
+        state.selectedShape.cx+=dx; state.selectedShape.cy+=dy;
+        state.selectedShape.x2+=dx; state.selectedShape.y2+=dy;
+      } else {
+        const w=state.originalShape.x2-state.originalShape.x1, h=state.originalShape.y2-state.originalShape.y1;
+        state.selectedShape.x1=p.x-state.dragOffset.x; state.selectedShape.y1=p.y-state.dragOffset.y;
+        state.selectedShape.x2=state.selectedShape.x1+w; state.selectedShape.y2=state.selectedShape.y1+h;
+      }
+      redrawAll(); return; 
+    }
     if(state.tool==='tape'&&state.tapeStart){ state.tapePreview={x1:state.tapeStart.x,y1:state.tapeStart.y,x2:p.x,y2:p.y,width:state.brushSize}; redrawAll(); return; }
     if(state.tool==='shape'){ redrawAll(); drawShape(state.startX,state.startY,p.x,p.y,state.color,true); state.lastX=p.x; state.lastY=p.y; return; }
+    if(state.tool==='line'){ 
+      redrawAll(); 
+      ctx.beginPath(); ctx.moveTo(state.startX,state.startY); ctx.lineTo(p.x,p.y);
+      ctx.strokeStyle=state.color; ctx.lineWidth=3; ctx.lineCap='round'; ctx.stroke();
+      state.lastX=p.x; state.lastY=p.y; return; 
+    }
+    if(state.tool==='curve'){
+      redrawAll();
+      const mx=(state.startX+p.x)/2, my=(state.startY+p.y)/2;
+      const dx=p.x-state.startX, dy=p.y-state.startY;
+      const len=Math.sqrt(dx*dx+dy*dy);
+      if(len>0){
+        const perpX=-dy/len, perpY=dx/len;
+        const cx=mx+perpX*len*0.25, cy=my+perpY*len*0.25;
+        ctx.beginPath(); ctx.moveTo(state.startX,state.startY);
+        ctx.quadraticCurveTo(cx,cy,p.x,p.y);
+        ctx.strokeStyle=state.color; ctx.lineWidth=3; ctx.lineCap='round'; ctx.stroke();
+      }
+      state.lastX=p.x; state.lastY=p.y; return;
+    }
     
     if(['brush','pen','eraser'].includes(state.tool)) {
       drawLineToContext(tempStrokeCtx, state.lastX, state.lastY, p.x, p.y);
@@ -674,13 +547,29 @@
 
   function stopDraw(){ 
     if(state.viewOnly||!state.isDrawing)return;
-    if(state.tool==='shape'){ state.shapes.push({type:state.shape,x1:state.startX,y1:state.startY,x2:state.lastX,y2:state.lastY,color:state.color}); redrawAll(); saveState(); broadcastCanvas(); }
-    else if(state.tool==='select'&&state.selectedShape){ saveState(); broadcastCanvas(); }
-    else if(state.tool==='tape'&&state.tapePreview){ 
+    if(state.tool==='shape'){ state.shapes.push({type:state.shape,x1:state.startX,y1:state.startY,x2:state.lastX,y2:state.lastY,color:state.color}); redrawAll(); saveState(); return; }
+    if(state.tool==='line'){ 
+      const dx=state.lastX-state.startX, dy=state.lastY-state.startY;
+      if(Math.sqrt(dx*dx+dy*dy)<5) return;
+      state.shapes.push({type:'line',x1:state.startX,y1:state.startY,x2:state.lastX,y2:state.lastY,color:state.color});
+      redrawAll(); saveState(); return; 
+    }
+    if(state.tool==='curve'){
+      const dx=state.lastX-state.startX, dy=state.lastY-state.startY;
+      if(Math.sqrt(dx*dx+dy*dy)<5) return;
+      const mx=(state.startX+state.lastX)/2, my=(state.startY+state.lastY)/2;
+      const len=Math.sqrt(dx*dx+dy*dy);
+      const perpX=-dy/len, perpY=dx/len;
+      const cx=mx+perpX*len*0.25, cy=my+perpY*len*0.25;
+      state.shapes.push({type:'curve',x1:state.startX,y1:state.startY,cx,cy,x2:state.lastX,y2:state.lastY,color:state.color});
+      redrawAll(); saveState(); return;
+    }
+    if(state.tool==='select'&&state.selectedShape){ saveState(); return; }
+    if(state.tool==='tape'&&state.tapePreview){ 
       state.tapes.push({...state.tapePreview}); 
       drawTapeShape(maskCtx, state.tapePreview, true);
       state.tapePreview=null; state.tapeStart=null; 
-      redrawAll(); broadcastCanvas(); 
+      redrawAll(); 
     }
     else if(['brush','pen','eraser'].includes(state.tool)){ 
       tempStrokeCtx.globalCompositeOperation = 'destination-out';
@@ -688,7 +577,7 @@
       tempStrokeCtx.globalCompositeOperation = 'source-over';
       strokesCtx.drawImage(tempStrokeCanvas, 0, 0);
       tempStrokeCtx.clearRect(0,0,tempStrokeCanvas.width,tempStrokeCanvas.height);
-      redrawAll(); saveState(); broadcastCanvas(); 
+      redrawAll(); saveState(); 
     }
     state.isDrawing=false;
   }
@@ -721,139 +610,153 @@
   function drawAllShapes(){ 
     state.shapes.forEach(sh=>{
       ctx.strokeStyle=sh.color; ctx.lineWidth=3; ctx.lineCap='round'; ctx.lineJoin='round';
-      const w=Math.abs(sh.x2-sh.x1), h=Math.abs(sh.y2-sh.y1), cx=(sh.x1+sh.x2)/2, cy=(sh.y1+sh.y2)/2;
-      ctx.beginPath();
-      if(sh.type==='circle') ctx.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI);
-      else if(sh.type==='square') ctx.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h);
-      else if(sh.type==='star') drawStar(ctx,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4);
-      ctx.stroke();
+      if(sh.type==='line'){
+        ctx.beginPath(); ctx.moveTo(sh.x1,sh.y1); ctx.lineTo(sh.x2,sh.y2); ctx.stroke();
+      } else if(sh.type==='curve'){
+        ctx.beginPath(); ctx.moveTo(sh.x1,sh.y1); ctx.quadraticCurveTo(sh.cx,sh.cy,sh.x2,sh.y2); ctx.stroke();
+      } else {
+        const w=Math.abs(sh.x2-sh.x1), h=Math.abs(sh.y2-sh.y1), cx=(sh.x1+sh.x2)/2, cy=(sh.y1+sh.y2)/2;
+        ctx.beginPath();
+        if(sh.type==='circle') ctx.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI);
+        else if(sh.type==='square') ctx.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h);
+        else if(sh.type==='star') drawStar(ctx,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4);
+        ctx.stroke();
+      }
     }); 
-    if(state.selectedShape){ const a=Math.min(state.selectedShape.x1,state.selectedShape.x2),b=Math.max(state.selectedShape.x1,state.selectedShape.x2),c=Math.min(state.selectedShape.y1,state.selectedShape.y2),d=Math.max(state.selectedShape.y1,state.selectedShape.y2); ctx.strokeStyle='#5C715E'; ctx.lineWidth=2; ctx.setLineDash([5,5]); ctx.strokeRect(a-5,c-5,b-a+10,d-c+10); ctx.setLineDash([]); } 
+    if(state.selectedShape){ 
+      let a,b,c,d;
+      if(state.selectedShape.type==='line'||state.selectedShape.type==='curve'){
+        const pts=[state.selectedShape.x1,state.selectedShape.y1,state.selectedShape.x2,state.selectedShape.y2];
+        if(state.selectedShape.type==='curve') pts.push(state.selectedShape.cx,state.selectedShape.cy);
+        a=Math.min(...pts.filter((_,i)=>i%2===0))-10;
+        b=Math.max(...pts.filter((_,i)=>i%2===0))+10;
+        c=Math.min(...pts.filter((_,i)=>i%2===1))-10;
+        d=Math.max(...pts.filter((_,i)=>i%2===1))+10;
+      } else {
+        a=Math.min(state.selectedShape.x1,state.selectedShape.x2)-5;
+        b=Math.max(state.selectedShape.x1,state.selectedShape.x2)+5;
+        c=Math.min(state.selectedShape.y1,state.selectedShape.y2)-5;
+        d=Math.max(state.selectedShape.y1,state.selectedShape.y2)+5;
+      }
+      ctx.strokeStyle='#5C715E'; ctx.lineWidth=2; ctx.setLineDash([5,5]); ctx.strokeRect(a,c,b-a,d-c); ctx.setLineDash([]); 
+    } 
   }
   function drawShape(x1,y1,x2,y2,color,preview){ const t=preview?ctx:strokesCtx; t.strokeStyle=color; t.lineWidth=3; t.lineCap='round'; t.lineJoin='round'; const w=Math.abs(x2-x1),h=Math.abs(y2-y1),cx=(x1+x2)/2,cy=(y1+y2)/2; t.beginPath(); if(state.shape==='circle') t.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI); else if(state.shape==='square') t.rect(Math.min(x1,x2),Math.min(y1,y2),w,h); else if(state.shape==='star') drawStar(t,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4); t.stroke(); }
   function drawStar(c,cx,cy,sp,oR,iR){ let r=Math.PI/2*3; const st=Math.PI/sp; c.moveTo(cx,cy-oR); for(let i=0;i<sp;i++){ c.lineTo(cx+Math.cos(r)*oR,cy+Math.sin(r)*oR); r+=st; c.lineTo(cx+Math.cos(r)*iR,cy+Math.sin(r)*iR); r+=st; } c.closePath(); }
-  function findShapeAt(x,y){ for(let i=state.shapes.length-1;i>=0;i--){ const s=state.shapes[i]; if(x>=Math.min(s.x1,s.x2)-5&&x<=Math.max(s.x1,s.x2)+5&&y>=Math.min(s.y1,s.y2)-5&&y<=Math.max(s.y1,s.y2)+5)return s; } return null; }
-  function drawSingleStamp(c,x,y){ const s=state.brushSize; const cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; const ang=Math.atan2(cy-y,cx-x)-Math.PI/2; c.save(); c.translate(x,y); c.rotate(ang); c.fillStyle=state.color; if(state.tool==='mandala-dot'){ c.beginPath(); c.arc(0,0,s/2,0,2*Math.PI); c.fill(); } else if(state.tool==='mandala-petal'){ for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; c.beginPath(); c.ellipse(Math.cos(a)*s/2,Math.sin(a)*s/2,s/4,s/2,a,0,2*Math.PI); c.fill();} } else if(state.tool==='mandala-leaf'){ c.beginPath(); c.moveTo(0,-s); c.quadraticCurveTo(s/2,0,0,s); c.quadraticCurveTo(-s/2,0,0,-s); c.fill(); } else if(state.tool==='mandala-diamond'){ c.beginPath(); c.moveTo(0,-s); c.lineTo(s/2,0); c.lineTo(0,s); c.lineTo(-s/2,0); c.closePath(); c.fill(); } c.restore(); }
+  
+  function findShapeAt(x,y){ 
+    for(let i=state.shapes.length-1;i>=0;i--){ 
+      const s=state.shapes[i]; 
+      if(s.type==='line'){
+        const dx=s.x2-s.x1, dy=s.y2-s.y1, len2=dx*dx+dy*dy;
+        if(len2===0){ if(Math.sqrt((x-s.x1)**2+(y-s.y1)**2)<10) return s; continue; }
+        let t=((x-s.x1)*dx+(y-s.y1)*dy)/len2; t=Math.max(0,Math.min(1,t));
+        const nx=s.x1+t*dx, ny=s.y1+t*dy;
+        if(Math.sqrt((x-nx)**2+(y-ny)**2)<10) return s;
+      } else if(s.type==='curve'){
+        for(let t=0;t<=1;t+=0.05){
+          const bx=(1-t)**2*s.x1+2*(1-t)*t*s.cx+t**2*s.x2;
+          const by=(1-t)**2*s.y1+2*(1-t)*t*s.cy+t**2*s.y2;
+          if(Math.sqrt((x-bx)**2+(y-by)**2)<10) return s;
+        }
+      } else {
+        if(x>=Math.min(s.x1,s.x2)-5&&x<=Math.max(s.x1,s.x2)+5&&y>=Math.min(s.y1,s.y2)-5&&y<=Math.max(s.y1,s.y2)+5) return s; 
+      }
+    } 
+    return null; 
+  }
+
+  function drawSingleStamp(c,x,y){ 
+    const s=state.brushSize; 
+    const cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; 
+    const ang=Math.atan2(cy-y,cx-x)-Math.PI/2; 
+    c.save(); c.translate(x,y); c.rotate(ang); c.fillStyle=state.color; c.strokeStyle=state.color;
+    if(state.tool==='mandala-dot'){ c.beginPath(); c.arc(0,0,s/2,0,2*Math.PI); c.fill(); }
+    else if(state.tool==='mandala-petal'){ for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; c.beginPath(); c.ellipse(Math.cos(a)*s/2,Math.sin(a)*s/2,s/4,s/2,a,0,2*Math.PI); c.fill();} }
+    else if(state.tool==='mandala-leaf'){ c.beginPath(); c.moveTo(0,-s); c.quadraticCurveTo(s/2,0,0,s); c.quadraticCurveTo(-s/2,0,0,-s); c.fill(); }
+    else if(state.tool==='mandala-diamond'){ c.beginPath(); c.moveTo(0,-s); c.lineTo(s/2,0); c.lineTo(0,s); c.lineTo(-s/2,0); c.closePath(); c.fill(); }
+    else if(state.tool==='mandala-teardrop'){ c.beginPath(); c.moveTo(0,-s); c.bezierCurveTo(s/2,-s/2,s/2,s/2,0,s); c.bezierCurveTo(-s/2,s/2,-s/2,-s/2,0,-s); c.fill(); }
+    else if(state.tool==='mandala-stroke'){ c.beginPath(); c.moveTo(-s/2,0); c.lineTo(s/2,0); c.lineWidth=3; c.lineCap='round'; c.stroke(); }
+    else if(state.tool==='mandala-wavy'){ c.beginPath(); c.moveTo(-s,0); for(let i=-s;i<=s;i+=1) c.lineTo(i,Math.sin(i*0.3)*s/3); c.lineWidth=2; c.lineCap='round'; c.stroke(); }
+    c.restore(); 
+  }
   function placeMirroredStamps(x,y){ const N=state.mirrorCount,cx=strokesCanvas.width/2,cy=strokesCanvas.height/2; const dx=x-cx,dy=y-cy,r=Math.sqrt(dx*dx+dy*dy),base=Math.atan2(dy,dx); for(let i=0;i<N;i++){ const a=base+i*2*Math.PI/N; drawSingleStamp(strokesCtx,cx+r*Math.cos(a),cy+r*Math.sin(a)); } redrawAll(); }
   
   function drawTapeShape(targetCtx, tape, isMask = false) {
     const dx=tape.x2-tape.x1, dy=tape.y2-tape.y1, len=Math.sqrt(dx*dx+dy*dy); 
     if(len<1)return; 
     const ang=Math.atan2(dy,dx); 
-    targetCtx.save(); 
-    targetCtx.translate(tape.x1,tape.y1); 
-    targetCtx.rotate(ang); 
-    if (isMask) {
-      targetCtx.fillStyle = '#FFFFFF';
-      targetCtx.fillRect(0, -tape.width/2, len, tape.width);
-    } else {
-      targetCtx.fillStyle='rgba(255,215,0,0.7)'; 
-      targetCtx.fillRect(0,-tape.width/2,len,tape.width); 
-      targetCtx.strokeStyle='rgba(180,140,0,0.8)'; 
-      targetCtx.lineWidth=1; 
-      targetCtx.strokeRect(0,-tape.width/2,len,tape.width); 
-    }
+    targetCtx.save(); targetCtx.translate(tape.x1,tape.y1); targetCtx.rotate(ang); 
+    if (isMask) { targetCtx.fillStyle='#FFFFFF'; targetCtx.fillRect(0,-tape.width/2,len,tape.width); }
+    else { targetCtx.fillStyle='rgba(255,215,0,0.7)'; targetCtx.fillRect(0,-tape.width/2,len,tape.width); targetCtx.strokeStyle='rgba(180,140,0,0.8)'; targetCtx.lineWidth=1; targetCtx.strokeRect(0,-tape.width/2,len,tape.width); }
     targetCtx.restore(); 
   }
 
-  function drawAllTapes(){ 
-    state.tapes.forEach(t=>drawTapeShape(ctx, t, false)); 
-    if(state.tapePreview) drawTapeShape(ctx, state.tapePreview, false); 
-  }
-  
+  function drawAllTapes(){ state.tapes.forEach(t=>drawTapeShape(ctx,t,false)); if(state.tapePreview) drawTapeShape(ctx,state.tapePreview,false); }
   function findTapeAt(x,y){ for(let i=state.tapes.length-1;i>=0;i--){ const t=state.tapes[i],dx=t.x2-t.x1,dy=t.y2-t.y1,len=Math.sqrt(dx*dx+dy*dy),ang=Math.atan2(dy,dx); const rx=x-t.x1,ry=y-t.y1,ca=Math.cos(-ang),sa=Math.sin(-ang),lx=rx*ca-ry*sa,ly=rx*sa+ry*ca; if(lx>=0&&lx<=len&&Math.abs(ly)<=t.width/2)return i; } return -1; }
-  
-  function removeLastTape(){ 
-    if(state.tapes.length){ 
-      const tape = state.tapes.pop(); 
-      maskCtx.globalCompositeOperation = 'destination-out';
-      drawTapeShape(maskCtx, tape, true);
-      maskCtx.globalCompositeOperation = 'source-over';
-      redrawAll(); broadcastCanvas(); 
-    } 
-  }
-  
-  function removeTapeAtIndex(index) {
-    const tape = state.tapes[index];
-    state.tapes.splice(index, 1);
-    maskCtx.globalCompositeOperation = 'destination-out';
-    drawTapeShape(maskCtx, tape, true);
-    maskCtx.globalCompositeOperation = 'source-over';
-    redrawAll(); broadcastCanvas();
-  }
-
-  function clearAllTapes(){ 
-    if(state.tapes.length===0)return; 
-    state.tapes=[]; 
-    maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height); 
-    redrawAll(); broadcastCanvas(); 
-  }
+  function removeLastTape(){ if(state.tapes.length){ const tape=state.tapes.pop(); maskCtx.globalCompositeOperation='destination-out'; drawTapeShape(maskCtx,tape,true); maskCtx.globalCompositeOperation='source-over'; redrawAll(); } }
+  function removeTapeAtIndex(index){ const tape=state.tapes[index]; state.tapes.splice(index,1); maskCtx.globalCompositeOperation='destination-out'; drawTapeShape(maskCtx,tape,true); maskCtx.globalCompositeOperation='source-over'; redrawAll(); }
+  function clearAllTapes(){ if(state.tapes.length===0)return; state.tapes=[]; maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height); redrawAll(); }
   
   function saveState(){ if(state.history.length>=20)state.history.shift(); state.history.push(strokesCanvas.toDataURL()); }
-  function undoAction(){ if(state.history.length>1){ state.history.pop(); if(state.shapes.length)state.shapes.pop(); state.selectedShape=null; const img=new Image(); img.src=state.history[state.history.length-1]; img.onload=()=>{ strokesCtx.clearRect(0,0,strokesCanvas.width,strokesCanvas.height); strokesCtx.drawImage(img,0,0); redrawAll(); broadcastCanvas(); }; } }
-  function clearCanvas(){ strokesCtx.fillStyle='#FFFFFF'; strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height); state.shapes=[]; state.selectedShape=null; redrawAll(); saveState(); broadcastCanvas(); }
+  function undoAction(){ if(state.history.length>1){ state.history.pop(); if(state.shapes.length)state.shapes.pop(); state.selectedShape=null; const img=new Image(); img.src=state.history[state.history.length-1]; img.onload=()=>{ strokesCtx.clearRect(0,0,strokesCanvas.width,strokesCanvas.height); strokesCtx.drawImage(img,0,0); redrawAll(); }; } }
+  function clearCanvas(){ strokesCtx.fillStyle='#FFFFFF'; strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height); state.shapes=[]; state.selectedShape=null; redrawAll(); saveState(); }
   
   function freshStart(){
     if(!confirm('Clear everything and start fresh?'))return;
-    strokesCtx.fillStyle='#FFFFFF';
-    strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height);
-    state.shapes=[];
-    state.tapes=[];
-    state.selectedShape=null;
-    state.history=[];
+    strokesCtx.fillStyle='#FFFFFF'; strokesCtx.fillRect(0,0,strokesCanvas.width,strokesCanvas.height);
+    state.shapes=[]; state.tapes=[]; state.selectedShape=null; state.history=[];
     maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height);
-    clearCurrentTemplate();
-    saveState();
-    redrawAll();
-    broadcastCanvas();
+    clearCurrentTemplate(); saveState(); redrawAll();
   }
   
-  function downloadCanvas(){ const l=document.createElement('a'); l.download=`artroom-${state.sessionCode||'art'}.png`; l.href=getCompositeCanvas(true).toDataURL('image/png'); l.click(); }
+  function downloadCanvas(){ const l=document.createElement('a'); l.download='artroom.png'; l.href=getCompositeCanvas(true).toDataURL('image/png'); l.click(); }
   
-  function printCanvas(){
-    const comp = getCompositeCanvas(true);
-    document.getElementById('print-image').src = comp.toDataURL('image/png');
-    document.getElementById('print-overlay').classList.add('show');
+  function getCompositeCanvas(forExport=false){
+    const comp=document.createElement('canvas'); comp.width=canvas.width; comp.height=canvas.height;
+    const c=comp.getContext('2d');
+    c.fillStyle='#FFFFFF'; c.fillRect(0,0,comp.width,comp.height);
+    c.drawImage(strokesCanvas,0,0);
+    state.shapes.forEach(sh=>{
+      c.strokeStyle=sh.color; c.lineWidth=3; c.lineCap='round'; c.lineJoin='round';
+      if(sh.type==='line'){ c.beginPath(); c.moveTo(sh.x1,sh.y1); c.lineTo(sh.x2,sh.y2); c.stroke(); }
+      else if(sh.type==='curve'){ c.beginPath(); c.moveTo(sh.x1,sh.y1); c.quadraticCurveTo(sh.cx,sh.cy,sh.x2,sh.y2); c.stroke(); }
+      else {
+        const w=Math.abs(sh.x2-sh.x1),h=Math.abs(sh.y2-sh.y1),cx=(sh.x1+sh.x2)/2,cy=(sh.y1+sh.y2)/2;
+        c.beginPath();
+        if(sh.type==='circle') c.arc(cx,cy,Math.min(w,h)/2,0,2*Math.PI);
+        else if(sh.type==='square') c.rect(Math.min(sh.x1,sh.x2),Math.min(sh.y1,sh.y2),w,h);
+        else if(sh.type==='star') drawStar(c,cx,cy,5,Math.max(w,h)/2,Math.max(w,h)/4);
+        c.stroke();
+      }
+    });
+    let shouldDrawTemplate=state.templateReady;
+    if(forExport&&state.activity==='mandala') shouldDrawTemplate=false;
+    if(shouldDrawTemplate) c.drawImage(templateCanvas,0,0);
+    return comp;
   }
 
   function floodFill(sx,sy,fillColor){ 
-    const mainId = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const mainData = mainId.data;
-    const td = templateCtx.getImageData(0, 0, templateCanvas.width, templateCanvas.height);
-    const t = td.data;
-    const maskId = maskCtx.getImageData(0, 0, canvas.width, canvas.height);
-    const maskData = maskId.data;
-    
-    const W = canvas.width, H = canvas.height;
-    const sp = (sy * W + sx) * 4;
-    const tgt = [mainData[sp], mainData[sp+1], mainData[sp+2]];
-    const f = hexToRgb(fillColor);
-    if (tgt[0]===f.r && tgt[1]===f.g && tgt[2]===f.b) return;
-    const strokesId = strokesCtx.getImageData(0, 0, W, H);
-    const d = strokesId.data;
-    const stack = [[sx, sy]];
-    const vis = new Uint8Array(W * H);
-    while (stack.length) {
-      const [x, y] = stack.pop();
-      if (x < 0 || x >= W || y < 0 || y >= H) continue;
-      const idx = y * W + x;
-      if (vis[idx]) continue;
-      const pos = idx * 4;
-      
-      if (maskData[pos+3] > 128) continue; 
-      
-      const alpha = t[pos+3];
-      if (alpha > 50) {
-        const lum = 0.299*t[pos] + 0.587*t[pos+1] + 0.114*t[pos+2];
-        if (lum < 128) continue;
-      }
-      if (Math.abs(mainData[pos] - tgt[0]) > 15 || Math.abs(mainData[pos+1] - tgt[1]) > 15 || Math.abs(mainData[pos+2] - tgt[2]) > 15) continue;
-      d[pos] = f.r; d[pos+1] = f.g; d[pos+2] = f.b; d[pos+3] = 255;
-      vis[idx] = 1;
-      stack.push([x+1,y], [x-1,y], [x,y+1], [x,y-1]);
+    const mainId=ctx.getImageData(0,0,canvas.width,canvas.height); const mainData=mainId.data;
+    const td=templateCtx.getImageData(0,0,templateCanvas.width,templateCanvas.height); const t=td.data;
+    const maskId=maskCtx.getImageData(0,0,canvas.width,canvas.height); const maskData=maskId.data;
+    const W=canvas.width,H=canvas.height; const sp=(sy*W+sx)*4;
+    const tgt=[mainData[sp],mainData[sp+1],mainData[sp+2]]; const f=hexToRgb(fillColor);
+    if(tgt[0]===f.r&&tgt[1]===f.g&&tgt[2]===f.b) return;
+    const strokesId=strokesCtx.getImageData(0,0,W,H); const d=strokesId.data;
+    const stack=[[sx,sy]]; const vis=new Uint8Array(W*H);
+    while(stack.length){
+      const [x,y]=stack.pop();
+      if(x<0||x>=W||y<0||y>=H) continue;
+      const idx=y*W+x; if(vis[idx]) continue; const pos=idx*4;
+      if(maskData[pos+3]>128) continue;
+      const alpha=t[pos+3];
+      if(alpha>50){ const lum=0.299*t[pos]+0.587*t[pos+1]+0.114*t[pos+2]; if(lum<128) continue; }
+      if(Math.abs(mainData[pos]-tgt[0])>15||Math.abs(mainData[pos+1]-tgt[1])>15||Math.abs(mainData[pos+2]-tgt[2])>15) continue;
+      d[pos]=f.r; d[pos+1]=f.g; d[pos+2]=f.b; d[pos+3]=255; vis[idx]=1;
+      stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
     }
-    strokesCtx.putImageData(strokesId, 0, 0);
-    redrawAll();
+    strokesCtx.putImageData(strokesId,0,0); redrawAll();
   }
 
   canvas.addEventListener('mousedown',startDraw); canvas.addEventListener('mousemove',draw); canvas.addEventListener('mouseup',stopDraw); canvas.addEventListener('mouseleave',stopDraw);
