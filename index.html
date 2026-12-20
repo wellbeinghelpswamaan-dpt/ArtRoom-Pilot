@@ -563,10 +563,9 @@
     state.lastX=p.x; state.lastY=p.y;
   }
 
-    function stopDraw(){ 
+  function stopDraw(){ 
     if(state.viewOnly || !state.isDrawing) return;
     
-    // CRITICAL FIX: Always reset drawing state immediately
     state.isDrawing = false; 
 
     if(state.tool==='shape'){
@@ -621,7 +620,7 @@
       redrawAll(); 
       saveState(); 
     }
- 
+  } 
   function drawLineToContext(targetCtx, x1, y1, x2, y2) {
     targetCtx.beginPath();
     targetCtx.moveTo(x1, y1);
