@@ -113,7 +113,7 @@
 </head>
 <body>
 
-<div id="auth-screen"class="hidden">
+<div id="auth-screen">
   <div class="auth-box">
     <h2>🎨 Art Room</h2>
     <div id="host-login-form">
@@ -137,6 +137,7 @@
   <div class="header-controls">
     <span id="user-display" style="font-size:.75rem;color:var(--text-muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;"></span>
     <button class="action-btn" id="view-only-btn" onclick="toggleViewOnly()" style="display:none;">👁️ View Only</button>
+    <button class="action-btn warn" onclick="logout()">Logout</button>
   </div>
 </header>
 
@@ -359,7 +360,7 @@
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('app-header').classList.remove('hidden');
     document.getElementById('app-main').classList.remove('hidden');
-        document.getElementById('user-display').textContent='';
+    document.getElementById('user-display').textContent='Host: '+(state.user.email||'');
     updateActivityBadge();
     document.getElementById('host-sidebar').classList.remove('hidden');
     document.getElementById('activity-section').style.display='block';
@@ -449,14 +450,15 @@
   document.addEventListener('click',e=>{ const b=e.target.closest('#activity-options .option-btn'); if(b) applyActivity(b.dataset.val); });
   document.addEventListener('change',e=>{ if(e.target.id==='mirror-count') state.mirrorCount=parseInt(e.target.value); });
 
-    function loadCustomTemplates(){ try{ state.customTemplates=JSON.parse(localStorage.getItem('artroom_templates')||'[]'); }catch(e){ state.customTemplates=[]; } renderTemplateList(); }
+  async function loadCustomTemplates(){ if(!state.user||!state.user.id)return; const {data}=await supabaseClient.from('custom_templates').select('*').eq('host_id',state.user.id); state.customTemplates=data||[]; renderTemplateList(); }
+  function renderTemplateList(){
     const list=document.getElementById('template-list'); if(!list)return; list.innerHTML='';
     document.getElementById('template-count').textContent=state.customTemplates.length;
     const ub=document.getElementById('upload-template-btn'); ub.disabled=state.customTemplates.length>=5;
     state.customTemplates.forEach(t=>{ const d=document.createElement('div'); d.className='template-item'; d.innerHTML=`<img src="${t.image_data}"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;">${t.name}</span><span class="delete-btn">×</span>`; d.querySelector('.delete-btn').onclick=(ev)=>{ev.stopPropagation();deleteTemplate(t.id);}; d.onclick=()=>{ state.currentTemplateSource=t.image_data; templateOverlay.innerHTML=`<img src="${t.image_data}" style="width:90%;height:90%;object-fit:contain;">`; rasterizeTemplate(t.image_data); }; list.appendChild(d); });
   }
-    function handleTemplateUpload(ev){ const f=ev.target.files[0]; if(!f||state.customTemplates.length>=5)return; const rd=new FileReader(); rd.onload=e=>{ const img=e.target.result; state.customTemplates.push({id:Date.now().toString(),name:f.name,image_data:img}); try{ localStorage.setItem('artroom_templates',JSON.stringify(state.customTemplates)); }catch(err){ alert('Storage full — try a smaller image.'); } renderTemplateList(); }; rd.readAsDataURL(f); ev.target.value=''; }
-    function deleteTemplate(id){ if(!confirm('Delete?'))return; state.customTemplates=state.customTemplates.filter(t=>String(t.id)!==String(id)); try{ localStorage.setItem('artroom_templates',JSON.stringify(state.customTemplates)); }catch(e){} renderTemplateList(); }
+  async function handleTemplateUpload(ev){ const f=ev.target.files[0]; if(!f||state.customTemplates.length>=5)return; const rd=new FileReader(); rd.onload=async e=>{ const img=e.target.result; const {error}=await supabaseClient.from('custom_templates').insert({host_id:state.user.id,name:f.name,image_data:img}); if(error)alert('Error: '+error.message); else loadCustomTemplates(); }; rd.readAsDataURL(f); ev.target.value=''; }
+  async function deleteTemplate(id){ if(!confirm('Delete?'))return; await supabaseClient.from('custom_templates').delete().eq('id',id); loadCustomTemplates(); }
 
   function initCanvas(){ 
     const r=canvas.parentElement.getBoundingClientRect(); 
@@ -839,12 +841,7 @@
 
   canvas.addEventListener('mousedown',startDraw); canvas.addEventListener('mousemove',draw); canvas.addEventListener('mouseup',stopDraw); canvas.addEventListener('mouseleave',stopDraw);
   canvas.addEventListener('touchstart',startDraw,{passive:false}); canvas.addEventListener('touchmove',draw,{passive:false}); canvas.addEventListener('touchend',stopDraw);
-    window.addEventListener('resize',()=>{ if(state.user)initCanvas(); });
-
-  // Auto-enter for all visitors — no login required (screen-share model)
-  state.user={id:'local',email:'',role:'guest'};
-  state.isHost=true;
-  enterApp();
+  window.addEventListener('resize',()=>{ if(state.user)initCanvas(); });
 </script>
 </body>
 </html>
